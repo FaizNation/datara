@@ -1,0 +1,104 @@
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { useCatering } from '../../context/CateringContext';
+
+export default function AdminLoginPage() {
+  const navigate = useNavigate();
+  const { loginAdmin, adminUser } = useCatering();
+
+  const [email, setEmail] = useState('admin@rezacatering.com');
+  const [password, setPassword] = useState('admin123');
+  const [error, setError] = useState('');
+
+  // If already logged in, redirect to /admin
+  if (adminUser) {
+    navigate('/admin');
+    return null;
+  }
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const result = loginAdmin(email, password);
+    if (result.success) {
+      navigate('/admin');
+    } else {
+      setError(result.message);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-primary flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 space-y-8 border-2 border-gold-dark/40">
+        <div className="text-center space-y-2">
+          <Link to="/" className="inline-flex items-center gap-1 text-xs text-slate-muted hover:text-primary mb-2">
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda Website</span>
+          </Link>
+          <div className="w-14 h-14 mx-auto rounded-full bg-primary text-gold-light flex items-center justify-center shadow-md">
+            <ShieldCheck className="w-8 h-8 text-gold-accent" />
+          </div>
+          <h1 className="font-serif text-2xl font-bold text-primary">
+            Portal Masuk Admin
+          </h1>
+          <p className="text-xs text-slate-muted">
+            Masuk untuk mengelola reservasi tamu, kalender kapasitas, dan perubahan katalog harga.
+          </p>
+        </div>
+
+        {error && (
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded text-xs text-rose-800 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-5">
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-primary uppercase">Email Admin</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-muted absolute left-3 top-3" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@rezacatering.com"
+                className="w-full pl-9 pr-3 py-2.5 rounded border border-slate-border text-sm focus:border-primary outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-primary uppercase">Kata Sandi</label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-muted absolute left-3 top-3" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full pl-9 pr-3 py-2.5 rounded border border-slate-border text-sm focus:border-primary outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 bg-primary hover:bg-navy-dark text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow transition-colors cursor-pointer"
+          >
+            <span>Masuk ke Dashboard</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+
+        <div className="p-3 bg-surface-container rounded text-[11px] text-slate-muted space-y-1">
+          <p className="font-semibold text-primary">Kredensial Default Uji Coba:</p>
+          <p>Email: <code className="font-mono text-primary">admin@rezacatering.com</code></p>
+          <p>Kata Sandi: <code className="font-mono text-primary">admin123</code></p>
+        </div>
+      </div>
+    </div>
+  );
+}
