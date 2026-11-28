@@ -1,1 +1,322 @@
-# buat backend
+# Reza Catering — Backend API Documentation & Contract
+
+Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** untuk sistem pemesanan dan rekomendasi **Reza Catering**.
+
+---
+
+## 1. Setup Lokal & Menjalankan Server
+
+1. Pastikan **MySQL 8.x** berjalan dan buat database `reza_catering` serta `reza_catering_test`.
+2. Salin `.env.example` menjadi `.env` dan isi konfigurasi lokal Anda (jangan pernah commit `.env` ke Git):
+   ```env
+   PORT=5000
+   NODE_ENV=development
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=root
+   DB_PASSWORD=
+   DB_NAME=reza_catering
+   DB_TEST_NAME=reza_catering_test
+   API_KEY=<isi-api-key-lokal-anda>
+   JWT_SECRET=<isi-jwt-secret-anda>
+   JWT_EXPIRES_IN=15m
+   JWT_REFRESH_SECRET=<isi-jwt-refresh-secret-berbeda>
+   JWT_REFRESH_EXPIRES_IN=7d
+   CORS_ORIGIN=*
+   ```
+3. Install dependencies, jalankan migrasi per tabel, dan isi data awal (seeder):
+   ```powershell
+   npm install
+   npm run db:migrate
+   npm run db:seed
+   ```
+4. Jalankan server:
+   ```powershell
+   npm run dev
+   ```
+5. Jalankan pengujian:
+   - `npm run test:unit` — Unit test (tanpa database)
+   - `npm run test:integration` — Integration test pada database `reza_catering_test`
+   - `npm test` — Seluruh unit + integration test
+   - `npm run test:ps` — End-to-end endpoint test via PowerShell
+
+---
+
+## 2. Panduan Integrasi untuk Frontend (FE)
+
+### Base URL & Global Headers
+- **Base URL**: `http://localhost:5000/api`
+- **Header Wajib di Semua Endpoint** *(kecuali `GET /api/health`)*:
+  ```http
+  x-api-key: <API_KEY_DARI_ENV>
+  Content-Type: application/json
+  ```
+- **Header Tambahan untuk Endpoint Terproteksi**:
+  ```http
+  Authorization: Bearer <access_token>
+  ```
+
+### Format Response Standar
+**Success (List dengan Pagination):**
+```json
+{
+  "success": true,
+  "message": "...",
+  "data": [ ... ],
+  "meta": {
+    "pagination": {
+      "total": 9,
+      "page": 1,
+      "limit": 10,
+      "total_pages": 1,
+      "has_next_page": false,
+      "has_prev_page": false
+    }
+  }
+}
+```
+
+**Error Response:**
+```json
+{
+  "success": false,
+  "code": "ERROR_CODE",
+  "message": "Penjelasan error",
+  "details": [{ "path": "field", "message": "detail validasi" }]
+}
+```
+
+### Aturan Bisnis Penting untuk UI/FE
+1. **Minimum Undangan**: `100` undangan (`< 100` ditolak `400 MIN_INVITATIONS_NOT_MET`).
+2. **Estimasi Tamu**:
+   - `wedding`: `U * 2 * 0.8` (100 undangan = 160 tamu).
+   - `non_wedding`: `U * 2` (100 undangan = 200 tamu).
+3. **Sumber Kebenaran Harga**: FE tidak boleh menentukan harga final. Jika FE mengirim `client_total_amount` saat `POST /api/bookings` dan nilainya berbeda dengan kalkulasi backend, request ditolak (`400 PRICE_MANIPULATION_DETECTED`).
+4. **Bundling (MVP)**: Paket bundling bersifat tetap (`is_customizable: false`). Kapasitas bundling dibandingkan dengan `invitation_quantity`, bukan estimasi tamu.
+5. **Kapasitas Kalender**: Maksimal `3` booking berstatus `confirmed` per tanggal (lintas semua jenis acara). Status `pending` dan `cancelled` tidak mengurangi kuota.
+6. **Pembayaran DP**: Minimal DP `Rp1.000.000` (`400 MIN_DP_NOT_MET`) dan tidak boleh melebihi sisa tagihan (`400 PAYMENT_EXCEEDS_TOTAL`). Upload bukti bayar tidak otomatis mengubah status booking menjadi `confirmed`.
+7. **Token Lifecycle**: `access_token` berumur singkat (`15m`). Jika FE menerima `401` karena token kedaluwarsa, panggil `POST /api/auth/refresh` dengan `refresh_token` untuk mendapatkan pasangan token baru (rotasi token). Jangan gunakan ulang `refresh_token` lama yang sudah di-rotate karena akan memicu *reuse detection* dan me-revoke seluruh sesi user.
+
+---
+
+## 3. API Contract
+
+### A. Health Check
+| Method | Endpoint | Auth | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public (tanpa `x-api-key`) | Cek status server |
+
+---
+
+### B. Authentication (`/api/auth`)
+Semua endpoint di bawah wajib menyertakan header `x-api-key`.
+
+#### 1. `POST /api/auth/register`
+- **Body**:
+  ```json
+  {
+    "name": "Budi Santoso",
+    "email": "budi@example.com",
+    "password": "Password123!",
+    "phone": "081234567890"
+  }
+  ```
+- **Response `201`**:
+  ```json
+  {
+    "success": true,
+    "message": "Registration successful",
+    "data": {
+      "user": { "id": 1, "name": "Budi Santoso", "email": "budi@example.com", "phone": "081234567890", "role": "customer", "is_active": true },
+      "access_token": "<jwt_access_token>",
+      "refresh_token": "<jwt_refresh_token>",
+      "token_type": "Bearer",
+      "expires_in": "15m"
+    }
+  }
+  ```
+
+#### 2. `POST /api/auth/login`
+- **Body**: `{ "email": "budi@example.com", "password": "Password123!" }`
+- **Response `200`**: Sama seperti payload `register`.
+
+#### 3. `POST /api/auth/refresh`
+- **Body**: `{ "refresh_token": "<jwt_refresh_token>" }`
+- **Response `200`**: Mengembalikan `user`, `access_token` baru, dan `refresh_token` baru (token lama otomatis di-revoke).
+- **Error `401`**: `INVALID_REFRESH_TOKEN`, `REFRESH_TOKEN_REVOKED`, `REFRESH_TOKEN_EXPIRED`.
+
+#### 4. `POST /api/auth/logout`
+- **Body**: `{ "refresh_token": "<jwt_refresh_token>" }`
+- **Response `200`**: `{ "success": true, "message": "Logged out successfully", "data": { "logged_out": true } }`
+
+#### 5. `GET /api/auth/me`
+- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Response `200`**: Data profil user yang sedang login.
+
+---
+
+### C. Public Catalog (`/api/catalog`)
+Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit=10` (maksimal `limit=100`).
+
+| Method | Endpoint | Query Params Opsional | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/catalog/event-types` | `page`, `limit` | Daftar jenis acara aktif (`wedding`, `non_wedding`) |
+| `GET` | `/api/catalog/services` | `page`, `limit` | Daftar layanan (`prasmanan`, `joglo`) beserta `prices` |
+| `GET` | `/api/catalog/menus` | `page`, `limit`, `service_code`, `category_slug` | Daftar menu aktif beserta kategori & harga per porsi |
+| `GET` | `/api/catalog/bundles` | `page`, `limit` | Daftar paket bundling tetap |
+
+---
+
+### D. Dynamic Pricing & Recommendation Engine
+
+#### 1. `POST /api/pricing/calculate`
+- **Header**: `x-api-key`
+- **Body (Mode Custom / Recommendation)**:
+  ```json
+  {
+    "event_type": "wedding",
+    "invitation_quantity": 100,
+    "mode": "custom",
+    "items": [
+      { "menu_id": 1, "slot_index": 1 },
+      { "menu_id": 5, "slot_index": 2 }
+    ]
+  }
+  ```
+- **Body (Mode Bundle)**:
+  ```json
+  {
+    "event_type": "wedding",
+    "invitation_quantity": 200,
+    "mode": "bundle",
+    "bundle_id": 1
+  }
+  ```
+- **Response `200`**: Mengembalikan `event_summary`, `configuration_type`, `bundle`, `items` (dengan `portions` & `subtotal`), dan `total_amount`.
+- **Error `400`**: `MIN_INVITATIONS_NOT_MET`, `BUNDLE_CAPACITY_EXCEEDED`, `BUNDLE_CUSTOMIZATION_NOT_ALLOWED`, `INVALID_OR_INACTIVE_MENU`, `INSUFFICIENT_PORTIONS`.
+
+#### 2. `POST /api/recommendations`
+- **Header**: `x-api-key`
+- **Body**:
+  ```json
+  {
+    "event_type": "wedding",
+    "invitation_quantity": 100,
+    "budget": 7000000,
+    "service_preferences": ["buffet", "joglo", "bundle"],
+    "menu_preferences": [1, 5]
+  }
+  ```
+- **Response `200`**:
+  *(Catatan: struktur response endpoint ini mengembalikan field langsung di root)*
+  ```json
+  {
+    "success": true,
+    "event_summary": {
+      "event_type": "wedding",
+      "event_type_name": "Pernikahan",
+      "invitation_quantity": 100,
+      "estimated_attendees": 160,
+      "budget": 7000000
+    },
+    "recommendations": {
+      "within_budget": [ ... ],
+      "above_budget": [ ... ]
+    },
+    "counts": { "within_budget": 2, "above_budget": 5 },
+    "message": "Recommendation generated successfully"
+  }
+  ```
+
+---
+
+### E. Booking & Payment (Customer)
+
+#### 1. `GET /api/bookings/availability`
+- **Header**: `x-api-key`
+- **Query**:
+  - Cek satu tanggal: `?date=2027-01-15` -> `{ date, max_capacity: 3, confirmed_count, remaining_slots, status: "Available" | "Fully booked", is_available }`
+  - Cek rentang tanggal (default rolling 1 tahun): `?start_date=2026-12-01&end_date=2027-11-30` -> `{ range, max_capacity_per_date: 3, booked_dates: [...] }`
+
+#### 2. `POST /api/bookings`
+- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Body**:
+  ```json
+  {
+    "event_type": "wedding",
+    "event_date": "2027-01-15",
+    "event_time": "11:00 WIB",
+    "location": "Gedung Graha Saba",
+    "invitation_quantity": 100,
+    "budget": 10000000,
+    "configuration_type": "custom",
+    "items": [{ "menu_id": 1, "slot_index": 1 }],
+    "client_total_amount": 4640000,
+    "notes": "Catatan opsional"
+  }
+  ```
+- **Response `201`**: Detail booking beserta `items` snapshot.
+- **Error**: `400 PRICE_MANIPULATION_DETECTED`, `400 INVALID_EVENT_DATE`, `409 DATE_FULLY_BOOKED`.
+
+#### 3. `GET /api/my-bookings`
+- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Query**: `?status=pending|confirmed|cancelled|completed&page=1&limit=10`
+- **Response `200`**: Daftar booking milik user yang login beserta `meta.pagination`.
+
+#### 4. `GET /api/bookings/:id`
+- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Response `200`**: Detail booking (`403` jika bukan pemilik dan bukan admin).
+
+#### 5. `POST /api/bookings/:id/payments`
+- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Body**:
+  ```json
+  {
+    "amount": 1500000,
+    "payment_type": "dp",
+    "proof_url": "https://storage.example.com/bukti-transfer.jpg"
+  }
+  ```
+- **Response `201`**: Record pembayaran berstatus `verification_status: "pending"`.
+- **Error `400`**: `MIN_DP_NOT_MET`, `PAYMENT_EXCEEDS_TOTAL`.
+
+---
+
+### F. Admin Endpoints (`/api/admin`)
+Semua endpoint di bawah wajib `x-api-key` + `Authorization: Bearer <admin_access_token>` (role `admin`, selain admin mendapat `403 FORBIDDEN`).
+
+| Method | Endpoint | Keterangan |
+| :--- | :--- | :--- |
+| `GET` | `/api/admin/dashboard` | Ringkasan jumlah booking per status, pembayaran, dan total revenue terverifikasi |
+| `GET` | `/api/admin/bookings` | Daftar semua booking (`?status=...&event_date=YYYY-MM-DD&page=1&limit=20`) |
+| `PATCH` | `/api/admin/bookings/:id/status` | Ubah status booking (`{ "status": "confirmed" \| "cancelled" \| "completed" \| "pending" }`). Menggunakan lock kapasitas tanggal (`409 DATE_FULLY_BOOKED` jika penuh) |
+| `GET` | `/api/admin/services` | Daftar layanan (`?page=1&limit=10`) |
+| `POST` | `/api/admin/services` | Tambah layanan (`code`, `name`, `service_type`, `description?`) |
+| `PUT` / `PATCH` | `/api/admin/services/:id` | Update layanan |
+| `DELETE` | `/api/admin/services/:id` | Hapus layanan |
+| `GET` | `/api/admin/menus` | Daftar menu (`?page=1&limit=10`) |
+| `POST` | `/api/admin/menus` | Tambah menu (`service_id`, `category_id`, `name`, `price_per_portion`, `description?`) |
+| `PUT` / `PATCH` | `/api/admin/menus/:id` | Update menu |
+| `DELETE` | `/api/admin/menus/:id` | Hapus menu |
+| `GET` | `/api/admin/bundles` | Daftar bundling (`?page=1&limit=10`) |
+| `POST` | `/api/admin/bundles` | Tambah bundling (`code`, `name`, `price`, `capacity_invitations`, `description?`) |
+| `PUT` / `PATCH` | `/api/admin/bundles/:id` | Update bundling (`is_customizable` tetap dikunci `false` pada MVP) |
+| `DELETE` | `/api/admin/bundles/:id` | Hapus bundling |
+| `GET` | `/api/admin/recommendation-rules` | Daftar aturan rekomendasi (`?page=1&limit=10`) |
+| `POST` | `/api/admin/recommendation-rules` | Tambah aturan (`code`, `name`, `components_json`, `priority?`) |
+| `PUT` / `PATCH` | `/api/admin/recommendation-rules/:id` | Update aturan rekomendasi |
+| `DELETE` | `/api/admin/recommendation-rules/:id` | Hapus aturan rekomendasi |
+| `GET` | `/api/admin/payments` | Daftar pembayaran (`?verification_status=pending\|verified\|rejected&booking_id=...&page=1&limit=10`) |
+| `PATCH` | `/api/admin/payments/:id/verify` | Verifikasi/tolak pembayaran (`{ "verification_status": "verified" \| "rejected", "rejection_reason"?: "..." }`) |
+
+---
+
+## 4. Daftar Kode Error HTTP
+
+| HTTP Status | Kapan Terjadi |
+| :--- | :--- |
+| `400 Bad Request` | Validasi Zod gagal (`VALIDATION_ERROR`), undangan `< 100`, manipulasi harga, DP `< Rp1.000.000`, pembayaran melebihi sisa tagihan, atau kustomisasi bundle MVP |
+| `401 Unauthorized` | `x-api-key` hilang/salah (`API_KEY_REQUIRED`, `INVALID_API_KEY`), JWT access token invalid/expired, atau refresh token invalid/revoked |
+| `403 Forbidden` | Role bukan `admin` mengakses `/api/admin/*`, atau customer mengakses booking milik user lain |
+| `404 Not Found` | Resource atau route tidak ditemukan |
+| `409 Conflict` | Email sudah terdaftar (`EMAIL_EXISTS`) atau kuota 3 booking confirmed pada tanggal tersebut sudah penuh (`DATE_FULLY_BOOKED`) |
