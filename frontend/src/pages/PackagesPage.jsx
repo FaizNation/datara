@@ -32,7 +32,7 @@ export default function PackagesPage() {
       }
     });
 
-    navigate('/calendar');
+    navigate('/calendar', { state: { fromFlow: true } });
   };
 
   return (
@@ -40,7 +40,6 @@ export default function PackagesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <StatusBadge type="bestseller" label="Koleksi Resepsi Siap Saji" />
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Katalog Paket Bundling All-In
           </h1>
@@ -93,13 +92,13 @@ export default function PackagesPage() {
                 }`}
               >
                 <div className="p-6 sm:p-8 space-y-6">
-                  {/* Top Badges */}
+                  {/* Top Capacity Indicator */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gold-dark bg-gold-soft px-3 py-1 rounded">
-                      {bundle.highlight}
+                    <span className="text-xs font-medium text-slate-muted">
+                      Kapasitas {bundle.max_invitations} Undangan
                     </span>
-                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                      isCapacitySufficient ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+                    <span className={`text-xs font-semibold ${
+                      isCapacitySufficient ? 'text-emerald-700' : 'text-rose-700'
                     }`}>
                       {isCapacitySufficient ? 'Kapasitas Cukup' : 'Kapasitas Kurang'}
                     </span>

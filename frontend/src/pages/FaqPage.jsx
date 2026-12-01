@@ -16,7 +16,6 @@ export default function FaqPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
-          <StatusBadge type="luxury" label="Pusat Bantuan Calon Pengantin" />
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Pertanyaan yang Sering Diajukan (FAQ)
           </h1>

@@ -39,7 +39,6 @@ export default function TestimonialsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <StatusBadge type="luxury" label="Kepercayaan Calon Pengantin" />
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Testimoni Pengantin & Galeri Dokumentasi Resepsi
           </h1>

@@ -1,22 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Calendar, Sparkles, Phone, ShieldCheck, Utensils } from 'lucide-react';
+import { Menu, X, Calendar, Sparkles, ShieldCheck, ChevronDown, ClipboardList, Lock } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const dropdownRef = useRef(null);
   const location = useLocation();
   const { adminUser } = useCatering();
 
-  const navLinks = [
+  const primaryLinks = [
     { label: 'Beranda', to: '/' },
-    { label: 'Menu & Brosur', to: '/menu' },
-    { label: 'Rekomendasi Pintar', to: '/recommendation', highlight: true },
-    { label: 'Kalender Kuota', to: '/calendar' },
-    { label: 'Paket Bundling', to: '/packages' },
+    { label: 'Menu', to: '/menu' },
+    { label: 'Bundling', to: '/packages' },
+    { label: 'Kalender', to: '/calendar' },
+  ];
+
+  const infoLinks = [
     { label: 'Cara Pesan & DP', to: '/cara-pesan' },
-    { label: 'Testimoni', to: '/testimoni' },
-    { label: 'FAQ', to: '/faq' },
+    { label: 'Testimoni Pengantin', to: '/testimoni' },
+    { label: 'FAQ & Tanya Jawab', to: '/faq' },
   ];
 
   const isActive = (path) => {
@@ -25,94 +30,178 @@ export default function Navbar() {
     return false;
   };
 
+  const isInfoActive = infoLinks.some((l) => isActive(l.to));
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setInfoOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-50 glass-header border-b border-gold-dark/20 transition-all duration-300">
-      {/* Top Banner: Operational Notice & Halal Guarantee */}
-      <div className="bg-primary text-gold-light text-[11px] sm:text-xs py-1.5 px-4 text-center font-sans tracking-widest uppercase flex items-center justify-center gap-3">
-        <span className="flex items-center gap-1 font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-gold-accent" />
-          100% Halal & Bersertifikat
+    <header
+      className={`sticky top-0 z-50 transition-all duration-300 border-b ${
+        isScrolled
+          ? 'bg-surface/95 backdrop-blur-md shadow-md border-gold-dark/30'
+          : 'glass-header border-gold-dark/20'
+      }`}
+    >
+      {/* Top Banner: Operational Notice & Halal Guarantee (collapses on scroll) */}
+      <div
+        className={`bg-primary text-gold-light text-xs px-4 font-sans tracking-wide flex flex-wrap items-center justify-center gap-x-4 gap-y-1 transition-all duration-300 overflow-hidden ${
+          isScrolled ? 'max-h-0 py-0 opacity-0' : 'max-h-16 py-2 opacity-100'
+        }`}
+      >
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <ShieldCheck className="w-3.5 h-3.5 text-gold-accent shrink-0" />
+          <span>100% Halal & Bersertifikat</span>
         </span>
-        <span className="hidden md:inline text-gold-dark">•</span>
-        <span className="hidden md:inline">
-          Disiplin Higienis: Kuota Maksimal 3 Acara Per Tanggal
+        <span className="hidden md:inline text-gold-dark/70">•</span>
+        <span className="hidden md:inline text-slate-200">
+          Maksimal 3 Acara Terkonfirmasi Per Tanggal
         </span>
-        <span className="hidden sm:inline text-gold-dark">•</span>
+        <span className="hidden sm:inline text-gold-dark/70">•</span>
         <a
           href="https://wa.me/6281234567890?text=Halo%20Reza%20Catering,%20saya%20ingin%20konsultasi%20acara"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-white transition-colors"
+          className="text-gold-light hover:text-white underline underline-offset-2 transition-colors"
         >
-          WhatsApp Hotline: 0812-3456-7890
+          WhatsApp: 0812-3456-7890
         </a>
       </div>
 
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div
+          className={`flex items-center justify-between gap-4 transition-all duration-300 ${
+            isScrolled ? 'h-[60px]' : 'h-[72px]'
+          }`}
+        >
           {/* Brand Logo */}
-          <Link to="/" className="flex flex-col group">
-            <span className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-primary group-hover:text-gold-dark transition-colors">
+          <Link to="/" className="flex flex-col shrink-0 group">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary group-hover:text-gold-dark transition-colors leading-none">
               REZA CATERING
             </span>
-            <span className="text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.25em] text-slate-muted uppercase">
+            <span className="text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.2em] text-slate-muted uppercase mt-1">
               Surabaya • Wedding & Event
             </span>
           </Link>
 
           {/* Desktop Nav Links */}
           <div className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {navLinks.map((link) => (
+            {primaryLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`px-3 py-1.5 rounded text-sm transition-all duration-200 ${
+                className={`px-3.5 py-2 rounded-md text-sm whitespace-nowrap transition-all duration-200 inline-flex items-center gap-1.5 ${
                   isActive(link.to)
-                    ? 'font-semibold text-primary border-b-2 border-gold-accent'
-                    : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
-                } ${link.highlight ? 'text-amber-800 font-medium' : ''}`}
+                    ? 'font-semibold text-primary bg-surface-container border-b-2 border-gold-accent'
+                    : 'font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                }`}
               >
                 {link.highlight && (
-                  <Sparkles className="inline-block w-3.5 h-3.5 mr-1 text-gold-accent" />
+                  <Sparkles className="w-3.5 h-3.5 text-gold-dark shrink-0" />
                 )}
-                {link.label}
+                <span>{link.label}</span>
               </Link>
             ))}
+
+            {/* Dropdown Informasi */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setInfoOpen((prev) => !prev)}
+                className={`px-3.5 py-2 rounded-md text-sm whitespace-nowrap transition-all duration-200 inline-flex items-center gap-1 ${
+                  isInfoActive
+                    ? 'font-semibold text-primary bg-surface-container border-b-2 border-gold-accent'
+                    : 'font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                }`}
+              >
+                <span>Informasi</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${infoOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {infoOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-slate-border py-1.5 z-50">
+                  {infoLinks.map((sub) => (
+                    <Link
+                      key={sub.to}
+                      to={sub.to}
+                      onClick={() => setInfoOpen(false)}
+                      className={`block px-4 py-2.5 text-sm transition-colors ${
+                        isActive(sub.to)
+                          ? 'bg-surface-container font-semibold text-primary'
+                          : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary'
+                      }`}
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Action & Admin Portal Link */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <Link
-              to="/recommendation"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-navy-dark text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded shadow-sm hover:shadow transition-all border border-gold-dark/40"
+              to="/my-bookings"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                isActive('/my-bookings')
+                  ? 'bg-surface-container text-primary font-semibold'
+                  : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+              }`}
             >
-              <Sparkles className="w-4 h-4 text-gold-accent" />
-              <span>Hitung Rekomendasi</span>
+              <ClipboardList className="w-4 h-4 text-gold-dark shrink-0" />
+              <span>Pesanan Saya</span>
             </Link>
 
             <Link
-              to={adminUser ? "/admin" : "/admin/login"}
-              className="p-2 text-slate-muted hover:text-primary rounded hover:bg-surface-container transition-colors"
-              title={adminUser ? "Dashboard Admin (Login Aktif)" : "Login Khusus Admin"}
+              to="/recommendation"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm hover:shadow transition-all border border-gold-dark/40 whitespace-nowrap"
             >
-              <span className="material-symbols-outlined text-[20px]">
-                {adminUser ? 'admin_panel_settings' : 'lock'}
-              </span>
+              <Sparkles className="w-4 h-4 text-gold-accent shrink-0" />
+              <span>Simulasi & Rekomendasi</span>
+            </Link>
+
+            <Link
+              to={adminUser ? '/admin' : '/admin/login'}
+              className="p-2.5 text-slate-muted hover:text-primary rounded-lg hover:bg-surface-container transition-colors"
+              title={adminUser ? 'Dashboard Admin (Login Aktif)' : 'Login Khusus Admin'}
+            >
+              {adminUser ? (
+                <ShieldCheck className="w-5 h-5" />
+              ) : (
+                <Lock className="w-5 h-5" />
+              )}
             </Link>
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <Link
               to="/recommendation"
-              className="inline-flex items-center gap-1 bg-primary text-white text-xs px-2.5 py-1.5 rounded"
+              className="inline-flex items-center gap-1.5 bg-primary text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 text-gold-accent" />
-              <span>Pintar</span>
+              <span>Rekomendasi</span>
             </Link>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded text-primary hover:bg-surface-container-low focus:outline-none"
+              className="p-2 rounded-lg text-primary hover:bg-surface-container-low focus:outline-none"
               aria-label="Toggle menu"
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -123,40 +212,73 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="lg:hidden bg-surface border-b border-slate-border px-4 pt-2 pb-6 space-y-1 shadow-lg animate-fadeIn">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              onClick={() => setIsOpen(false)}
-              className={`block px-3 py-2.5 rounded text-base ${
-                isActive(link.to)
-                  ? 'bg-surface-container font-semibold text-primary border-l-4 border-gold-accent'
-                  : 'text-on-surface-variant hover:bg-surface-container-low'
-              }`}
-            >
-              {link.highlight && (
-                <Sparkles className="inline-block w-4 h-4 mr-2 text-gold-accent" />
-              )}
-              {link.label}
-            </Link>
-          ))}
+        <div className="lg:hidden bg-surface border-b border-slate-border px-4 pt-3 pb-6 space-y-4 shadow-lg">
+          <div className="space-y-1">
+            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-muted">
+              Menu Utama
+            </p>
+            {primaryLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setIsOpen(false)}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-md text-base ${
+                  isActive(link.to)
+                    ? 'bg-surface-container font-semibold text-primary border-l-4 border-gold-accent'
+                    : 'text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+              >
+                {link.highlight && (
+                  <Sparkles className="w-4 h-4 text-gold-dark shrink-0" />
+                )}
+                <span>{link.label}</span>
+              </Link>
+            ))}
+          </div>
 
-          <div className="pt-4 border-t border-slate-border flex flex-col gap-2">
+          <div className="space-y-1 pt-2 border-t border-slate-border">
+            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-muted">
+              Panduan & Informasi
+            </p>
+            {infoLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setIsOpen(false)}
+                className={`block px-3 py-2.5 rounded-md text-base ${
+                  isActive(link.to)
+                    ? 'bg-surface-container font-semibold text-primary border-l-4 border-gold-accent'
+                    : 'text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="pt-3 border-t border-slate-border flex flex-col gap-2.5">
+            <Link
+              to="/my-bookings"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-surface-container text-primary text-sm font-semibold"
+            >
+              <ClipboardList className="w-4 h-4 text-gold-dark" />
+              <span>Pesanan Saya</span>
+            </Link>
             <Link
               to="/calendar"
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded border border-primary text-primary text-sm font-medium"
+              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg border border-primary text-primary text-sm font-semibold"
             >
               <Calendar className="w-4 h-4" />
               <span>Cek Kuota Kalender Tanggal</span>
             </Link>
             <Link
-              to={adminUser ? "/admin" : "/admin/login"}
+              to={adminUser ? '/admin' : '/admin/login'}
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2 px-4 text-xs text-slate-muted"
+              className="flex items-center justify-center gap-2 w-full py-2 px-4 text-xs text-slate-muted hover:text-primary"
             >
-              <span className="material-symbols-outlined text-sm">lock</span>
+              <Lock className="w-3.5 h-3.5" />
               <span>{adminUser ? 'Panel Admin Reza Catering' : 'Login Khusus Admin'}</span>
             </Link>
           </div>

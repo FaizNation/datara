@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Info, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
+import BookingStepper from '../components/common/BookingStepper';
 
 export default function CalendarPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { bookings, selectedConfig, checkDateAvailability } = useCatering();
+  const isFromFlow = Boolean(location.state?.fromFlow && selectedConfig);
 
   // State for currently displayed Month & Year
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -53,14 +56,12 @@ export default function CalendarPage() {
   const selectedAvailability = selectedDate ? checkDateAvailability(selectedDate) : null;
 
   return (
-    <div className="py-12 bg-surface-container-low min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div className="py-10 sm:py-12 bg-surface-container-low min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {isFromFlow && <BookingStepper currentStep={3} />}
+
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-primary-container text-gold-light px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border border-gold-dark/40">
-            <CalendarIcon className="w-4 h-4 text-gold-accent" />
-            <span>Sistem Kuota Terintegrasi 1 Tahun</span>
-          </div>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Kalender Kuota & Kunci Tanggal Acara
           </h1>
@@ -69,13 +70,11 @@ export default function CalendarPage() {
           </p>
         </div>
 
-        {/* Selected Config Info Pill (if user arrived from recommendation) */}
-        {selectedConfig && (
+        {/* Selected Config Info Pill (if user arrived from recommendation/package flow) */}
+        {isFromFlow && (
           <div className="p-4 rounded-xl bg-surface border border-gold-dark/30 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-3xl text-gold-dark">
-                task_alt
-              </span>
+              <CheckCircle2 className="w-7 h-7 text-gold-dark shrink-0" />
               <div>
                 <p className="text-xs text-slate-muted uppercase font-semibold">Konfigurasi Terpilih:</p>
                 <p className="font-serif text-lg font-bold text-primary">
@@ -215,7 +214,7 @@ export default function CalendarPage() {
           </div>
 
           {/* SIDE PANEL: SELECTED DATE & BOOKING SUMMARY (Col 4) */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
             <div className="bg-white border border-slate-border rounded-xl p-6 shadow-sm space-y-5">
               <h3 className="font-serif text-xl font-bold text-primary border-b border-slate-border pb-3">
                 Detail Tanggal Terpilih
@@ -269,9 +268,7 @@ export default function CalendarPage() {
                 </div>
               ) : (
                 <div className="py-10 text-center space-y-3 text-slate-muted">
-                  <span className="material-symbols-outlined text-4xl text-slate-300">
-                    event_seat
-                  </span>
+                  <CalendarIcon className="w-10 h-10 text-slate-300 mx-auto" />
                   <p className="text-sm">
                     Silakan klik salah satu tanggal hijau/kuning pada kalender untuk memeriksa ketersediaan dan melanjutkan reservasi.
                   </p>

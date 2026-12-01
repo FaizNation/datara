@@ -14,9 +14,6 @@ export default function MenuPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <span className="text-xs font-bold text-gold-dark uppercase tracking-widest">
-            Koleksi Masakan Halal & Higienis
-          </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Katalog Menu & Brosur Interaktif
           </h1>
@@ -94,10 +91,7 @@ export default function MenuPage() {
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-gold-dark bg-gold-soft px-2.5 py-0.5 rounded">
-                          {item.badge}
-                        </span>
-                        <h3 className="font-serif text-2xl font-bold text-primary mt-1">
+                        <h3 className="font-serif text-2xl font-bold text-primary">
                           {item.name}
                         </h3>
                       </div>

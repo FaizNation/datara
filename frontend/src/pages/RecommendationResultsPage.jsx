@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, AlertTriangle, Sparkles, Calendar, Info, ChevronRight, Check } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
+import BookingStepper from '../components/common/BookingStepper';
 
 export default function RecommendationResultsPage() {
   const navigate = useNavigate();
@@ -34,12 +35,14 @@ export default function RecommendationResultsPage() {
       event_summary
     });
     // Navigate to calendar to pick target date
-    navigate('/calendar');
+    navigate('/calendar', { state: { fromFlow: true } });
   };
 
   return (
-    <div className="py-12 bg-surface-container-low min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div className="py-10 sm:py-12 bg-surface-container-low min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <BookingStepper currentStep={2} />
+
         {/* Back Link & Title */}
         <div className="space-y-4">
           <Link
@@ -52,9 +55,6 @@ export default function RecommendationResultsPage() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-gold-dark uppercase tracking-widest">
-                Hasil Inferensi Forward Chaining
-              </span>
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-primary">
                 Rekomendasi Konfigurasi Layanan
               </h1>
@@ -118,7 +118,7 @@ export default function RecommendationResultsPage() {
                   Total biaya berada di bawah atau sama dengan alokasi anggaran Rp{event_summary.budget.toLocaleString('id-ID')}
                 </p>
               </div>
-              <span className="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-medium text-emerald-800">
                 {within_budget.length} Pilihan
               </span>
             </div>
@@ -149,7 +149,7 @@ export default function RecommendationResultsPage() {
                   Pilihan yang memenuhi standar porsi namun membutuhkan penyesuaian anggaran (diurutkan berdasarkan selisih harga terendah)
                 </p>
               </div>
-              <span className="text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-medium text-amber-800">
                 {above_budget.length} Alternatif
               </span>
             </div>
@@ -220,21 +220,21 @@ function RecommendationCard({ recommendation, onSelect, isWithinBudget }) {
           <p className="text-xs font-bold uppercase tracking-wider text-primary">
             Rincian Komponen Layanan:
           </p>
-          <div className="space-y-1.5 text-xs">
+          <div className="space-y-2 text-xs sm:text-sm">
             {components.map((comp, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2 rounded bg-surface-container-low border border-slate-100"
+                className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-container-low border border-slate-100"
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold-dark"></span>
-                  <div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-gold-dark shrink-0"></span>
+                  <div className="truncate">
                     <span className="font-semibold text-primary">{comp.name}</span>
-                    <span className="text-slate-muted ml-1.5">({comp.type})</span>
+                    <span className="text-slate-muted ml-1.5 text-xs">({comp.type})</span>
                   </div>
                 </div>
                 {comp.price_per_portion > 0 && (
-                  <span className="font-mono text-slate-muted font-medium">
+                  <span className="font-mono text-xs text-slate-muted font-medium shrink-0">
                     {comp.portions} pax × Rp{comp.price_per_portion.toLocaleString('id-ID')}
                   </span>
                 )}
@@ -244,8 +244,8 @@ function RecommendationCard({ recommendation, onSelect, isWithinBudget }) {
         </div>
 
         {/* Dynamic Explanation */}
-        <div className="p-3 rounded bg-amber-50/50 border border-gold-dark/20 text-xs text-slate-muted leading-relaxed">
-          <span className="font-semibold text-primary block mb-0.5">Alasan Sistem Rekomendasi:</span>
+        <div className="p-3.5 rounded-lg bg-amber-50/60 border border-gold-dark/25 text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <span className="font-semibold text-primary block mb-0.5 text-xs uppercase tracking-wide">Alasan Rekomendasi:</span>
           {explanation}
         </div>
       </div>

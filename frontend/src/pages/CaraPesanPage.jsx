@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Calendar, CreditCard, ShieldCheck, Phone, CheckCircle2, ArrowRight } from 'lucide-react';
-import StatusBadge from '../components/common/StatusBadge';
+import { Calculator, Calendar, Landmark, ShieldCheck, ArrowRight, CreditCard, CheckCircle2 } from 'lucide-react';
 
 export default function CaraPesanPage() {
   const steps = [
@@ -9,28 +8,28 @@ export default function CaraPesanPage() {
       number: '01',
       title: 'Hitung Kebutuhan & Rekomendasi Menu',
       desc: 'Masukkan jumlah undangan fisik/digital dan batas anggaran Anda. Sistem inferensi Reza Catering akan menghitung estimasi porsi riil dan menyusun konfigurasi menu terbaik.',
-      icon: 'calculate',
+      Icon: Calculator,
       action: { label: 'Buka Form Rekomendasi', to: '/recommendation' }
     },
     {
       number: '02',
       title: 'Cek Ketersediaan Kuota Kalender',
       desc: 'Pilih tanggal rencana resepsi Anda. Reza Catering memberlakukan kuota ketat maksimal 3 acara per tanggal untuk menjaga higienitas dan mutu masakan prima.',
-      icon: 'calendar_month',
+      Icon: Calendar,
       action: { label: 'Lihat Kalender Kuota', to: '/calendar' }
     },
     {
       number: '03',
       title: 'Isi Formulir & Pembayaran DP Resmi',
       desc: 'Lengkapi data pemesan dan lokasi venue. Lakukan pembayaran Down Payment (DP) minimal Rp1.000.000 ke rekening resmi BCA 018-999-2345 a.n CV REZA BOGA PERKASA.',
-      icon: 'account_balance',
+      Icon: Landmark,
       action: { label: 'Panduan Form Reservasi', to: '/booking' }
     },
     {
       number: '04',
       title: 'Verifikasi Admin & Sesi Food Tasting',
       desc: 'Admin memverifikasi bukti transfer dan mengunci tanggal resmi Anda. Anda dipersilakan menjadwalkan sesi Food Tasting gratis di Rumah Produksi Jl. Banyu Urip Lor IIIC No. 4 Surabaya.',
-      icon: 'verified',
+      Icon: ShieldCheck,
       action: { label: 'Jadwalkan Tasting via WA', to: 'https://wa.me/6281234567890', isExternal: true }
     }
   ];
@@ -40,7 +39,6 @@ export default function CaraPesanPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <StatusBadge type="luxury" label="Transparansi Operasional" />
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Cara Pesan & Alur Pembayaran DP Resmi
           </h1>
@@ -62,7 +60,7 @@ export default function CaraPesanPage() {
                     {step.number}
                   </span>
                   <div className="w-10 h-10 rounded bg-primary text-gold-light flex items-center justify-center">
-                    <span className="material-symbols-outlined text-xl">{step.icon}</span>
+                    <step.Icon className="w-5 h-5" />
                   </div>
                 </div>
 

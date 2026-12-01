@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { CateringProvider } from './context/CateringContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -13,6 +13,7 @@ import RecommendationResultsPage from './pages/RecommendationResultsPage';
 import CalendarPage from './pages/CalendarPage';
 import BookingPage from './pages/BookingPage';
 import BookingDetailPage from './pages/BookingDetailPage';
+import MyBookingsPage from './pages/MyBookingsPage';
 import CaraPesanPage from './pages/CaraPesanPage';
 import TestimonialsPage from './pages/TestimonialsPage';
 import FaqPage from './pages/FaqPage';
@@ -27,6 +28,15 @@ import AdminServicesPage from './pages/admin/AdminServicesPage';
 import AdminMenusPage from './pages/admin/AdminMenusPage';
 import AdminBundlesPage from './pages/admin/AdminBundlesPage';
 import AdminRulesPage from './pages/admin/AdminRulesPage';
+
+// Scroll to top on route change so every page loads cleanly from the top
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
 
 // Customer Layout wrapper (Header + Content + Footer)
 function CustomerLayout({ children }) {
@@ -45,6 +55,7 @@ export default function App() {
   return (
     <CateringProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Public Customer Routes (Full Guest Experience) */}
           <Route path="/" element={<CustomerLayout><LandingPage /></CustomerLayout>} />
@@ -55,6 +66,7 @@ export default function App() {
           <Route path="/calendar" element={<CustomerLayout><CalendarPage /></CustomerLayout>} />
           <Route path="/booking" element={<CustomerLayout><BookingPage /></CustomerLayout>} />
           <Route path="/booking/:id" element={<CustomerLayout><BookingDetailPage /></CustomerLayout>} />
+          <Route path="/my-bookings" element={<CustomerLayout><MyBookingsPage /></CustomerLayout>} />
           <Route path="/cara-pesan" element={<CustomerLayout><CaraPesanPage /></CustomerLayout>} />
           <Route path="/testimoni" element={<CustomerLayout><TestimonialsPage /></CustomerLayout>} />
           <Route path="/faq" element={<CustomerLayout><FaqPage /></CustomerLayout>} />

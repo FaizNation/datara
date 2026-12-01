@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Users, DollarSign, Calendar, Info, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
+import { Sparkles, Users, DollarSign, Calendar, Info, CheckCircle2, AlertCircle, ArrowRight, Heart, Utensils, Soup, Package } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { calculateEstimatedAttendees } from '../services/recommendationEngine';
+import BookingStepper from '../components/common/BookingStepper';
 
 export default function RecommendationFormPage() {
   const navigate = useNavigate();
@@ -54,14 +55,12 @@ export default function RecommendationFormPage() {
   };
 
   return (
-    <div className="py-12 sm:py-16 bg-surface-container-low min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-14 bg-surface-container-low min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <BookingStepper currentStep={1} />
+
         {/* Header */}
-        <div className="text-center space-y-3 mb-10">
-          <div className="inline-flex items-center gap-1.5 bg-gold-soft text-navy-dark text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-gold-dark/30">
-            <Sparkles className="w-4 h-4 text-gold-accent" />
-            <span>Knowledge-Based Recommendation Engine</span>
-          </div>
+        <div className="text-center space-y-3">
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
             Form Kebutuhan Acara & Simulasi
           </h1>
@@ -98,9 +97,7 @@ export default function RecommendationFormPage() {
                       : 'border-slate-border hover:border-slate-400 text-slate-muted'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-2xl text-gold-dark mt-0.5">
-                    celebration
-                  </span>
+                  <Heart className="w-6 h-6 text-gold-dark mt-0.5 shrink-0" />
                   <div>
                     <p className="text-base text-primary">Resepsi Pernikahan (Wedding)</p>
                     <p className="text-xs text-slate-muted mt-1">
@@ -118,9 +115,7 @@ export default function RecommendationFormPage() {
                       : 'border-slate-border hover:border-slate-400 text-slate-muted'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-2xl text-gold-dark mt-0.5">
-                    event_available
-                  </span>
+                  <Calendar className="w-6 h-6 text-gold-dark mt-0.5 shrink-0" />
                   <div>
                     <p className="text-base text-primary">Non-Pernikahan (Syukuran / Corporate)</p>
                     <p className="text-xs text-slate-muted mt-1">
@@ -245,7 +240,7 @@ export default function RecommendationFormPage() {
                     />
                     <span className="text-sm">Prasmanan Utama</span>
                   </div>
-                  <span className="material-symbols-outlined text-lg text-gold-dark">dinner_dining</span>
+                  <Utensils className="w-5 h-5 text-gold-dark shrink-0" />
                 </label>
 
                 <label
@@ -264,7 +259,7 @@ export default function RecommendationFormPage() {
                     />
                     <span className="text-sm">Pondok Joglo</span>
                   </div>
-                  <span className="material-symbols-outlined text-lg text-gold-dark">soup_kitchen</span>
+                  <Soup className="w-5 h-5 text-gold-dark shrink-0" />
                 </label>
 
                 <label
@@ -283,7 +278,7 @@ export default function RecommendationFormPage() {
                     />
                     <span className="text-sm">Paket Bundling All-In</span>
                   </div>
-                  <span className="material-symbols-outlined text-lg text-gold-dark">inventory_2</span>
+                  <Package className="w-5 h-5 text-gold-dark shrink-0" />
                 </label>
               </div>
             </div>

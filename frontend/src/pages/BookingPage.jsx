@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ShieldCheck, CheckCircle2, AlertCircle, ArrowRight, Upload, Building, CreditCard, Calendar, Users, Info } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, AlertCircle, ArrowRight, Upload, Building, CreditCard, Calendar, Users, Info, UserCheck } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
+import BookingStepper from '../components/common/BookingStepper';
 
 export default function BookingPage() {
   const navigate = useNavigate();
@@ -108,13 +109,12 @@ export default function BookingPage() {
   };
 
   return (
-    <div className="py-12 bg-surface-container-low min-h-screen">
+    <div className="py-10 sm:py-12 bg-surface-container-low min-h-screen">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <BookingStepper currentStep={4} />
+
         {/* Header */}
         <div className="text-center space-y-2">
-          <span className="text-xs font-bold text-gold-dark uppercase tracking-widest">
-            Formulir Reservasi Resmi
-          </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-primary">
             Pengajuan Booking & Kunci Kuota Tanggal
           </h1>
@@ -137,7 +137,7 @@ export default function BookingPage() {
           {/* LEFT COLUMN: GUEST INFORMATION & PAYMENT (Col 7) */}
           <div className="lg:col-span-7 bg-white border border-slate-border rounded-xl shadow-sm p-6 sm:p-8 space-y-6">
             <h3 className="font-serif text-xl font-bold text-primary border-b border-slate-border pb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-gold-dark">badge</span>
+              <UserCheck className="w-5 h-5 text-gold-dark" />
               Data Pemesan (Customer / Guest)
             </h3>
 
@@ -311,7 +311,7 @@ export default function BookingPage() {
           </div>
 
           {/* RIGHT COLUMN: BOOKING SUMMARY (Col 5) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
             <div className="bg-white border border-slate-border rounded-xl p-6 shadow-sm space-y-4">
               <h3 className="font-serif text-xl font-bold text-primary border-b border-slate-border pb-3">
                 Ringkasan Pemesanan
