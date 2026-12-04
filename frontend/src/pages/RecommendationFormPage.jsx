@@ -14,6 +14,7 @@ export default function RecommendationFormPage() {
   const [budget, setBudget] = useState(15000000);
   const [preferences, setPreferences] = useState(['buffet', 'joglo', 'bundle']);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Live calculation of attendees (PRD 3.1)
   const estimatedAttendees = calculateEstimatedAttendees(eventType, invitations);
@@ -28,7 +29,7 @@ export default function RecommendationFormPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (invitations < 100) {
       setError('Jumlah undangan minimal adalah 100 undangan sesuai ketentuan Reza Catering.');
@@ -40,17 +41,22 @@ export default function RecommendationFormPage() {
     }
 
     setError('');
-    const result = runRecommendation({
-      eventType,
-      invitations,
-      budget,
-      preferences
-    });
+    setIsSubmitting(true);
+    try {
+      const result = await runRecommendation({
+        eventType,
+        invitations,
+        budget,
+        preferences
+      });
 
-    if (result.success) {
-      navigate('/recommendation/results');
-    } else {
-      setError(result.error);
+      if (result.success) {
+        navigate('/recommendation/results');
+      } else {
+        setError(result.error);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -287,15 +293,15 @@ export default function RecommendationFormPage() {
             <div className="pt-4 border-t border-slate-border">
               <button
                 type="submit"
-                disabled={invitations < 100}
+                disabled={invitations < 100 || isSubmitting}
                 className={`w-full py-4 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md transition-all ${
-                  invitations >= 100
+                  invitations >= 100 && !isSubmitting
                     ? 'bg-primary hover:bg-navy-dark text-white cursor-pointer'
                     : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                 }`}
               >
                 <Sparkles className="w-5 h-5 text-gold-accent" />
-                <span>Kalkulasi & Tampilkan Rekomendasi Pintar</span>
+                <span>{isSubmitting ? 'Menghitung Rekomendasi...' : 'Kalkulasi & Tampilkan Rekomendasi Pintar'}</span>
                 <ArrowRight className="w-5 h-5" />
               </button>
             </div>

@@ -17,9 +17,10 @@ export default function AdminLoginPage() {
     return null;
   }
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const result = loginAdmin(email, password);
+    setError('');
+    const result = await loginAdmin(email, password);
     if (result.success) {
       navigate('/admin');
     } else {

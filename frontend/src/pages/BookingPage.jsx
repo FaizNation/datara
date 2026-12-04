@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ShieldCheck, CheckCircle2, AlertCircle, ArrowRight, Upload, Building, CreditCard, Calendar, Users, Info, UserCheck } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowRight, Upload, CreditCard, Calendar, Info, UserCheck, LogIn, UserPlus, LogOut } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
+import { getApiErrorMessage } from '../services/api';
 import BookingStepper from '../components/common/BookingStepper';
 
 export default function BookingPage() {
@@ -9,28 +10,48 @@ export default function BookingPage() {
   const [searchParams] = useSearchParams();
   const dateFromQuery = searchParams.get('date');
 
-  const { selectedConfig, services, checkDateAvailability, submitBooking } = useCatering();
+  const {
+    selectedConfig,
+    checkDateAvailability,
+    submitBooking,
+    customerUser,
+    backendConnected,
+    loginCustomer,
+    registerCustomer,
+    logoutCustomer,
+  } = useCatering();
 
-  // Form states (Full Guest - no login required!)
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  // Form states
+  const [name, setName] = useState(customerUser?.name || '');
+  const [phone, setPhone] = useState(customerUser?.phone || '');
+  const [email, setEmail] = useState(customerUser?.email || '');
   const [eventDate, setEventDate] = useState(dateFromQuery || '');
   const [venueAddress, setVenueAddress] = useState('');
   const [dpAmount, setDpAmount] = useState(1000000); // Minimum Rp1.000.000
   const [paymentProofName, setPaymentProofName] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Hybrid Auth states
+  const [authMode, setAuthMode] = useState('register'); // 'register' | 'login'
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [authPhone, setAuthPhone] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
   // Fallback default config if user navigated directly without recommendation
   const config = selectedConfig || {
-    title: 'Prasmanan Emerald (Pilihan Resepsi Standar)',
+    title: 'Prasmanan Mawar (Pilihan Resepsi Standar)',
     subtitle: 'Konfigurasi Standar',
-    total_cost: 16000000,
+    configuration_type: 'custom',
+    items: [{ menu_id: 2, slot_index: 1 }],
+    total_cost: 10240000,
     portions: 320,
     components: [
-      { name: 'Prasmanan Emerald (Best Seller)', type: 'Prasmanan', portions: 320, price_per_portion: 32000 },
-      { name: 'Sate Ayam Madura Asli', type: 'Joglo Slot 1', portions: 320, price_per_portion: 12000 }
+      { name: 'Prasmanan Mawar', type: 'Prasmanan', portions: 320, price_per_portion: 32000 },
     ],
     event_summary: {
       event_type: 'wedding',
@@ -51,6 +72,36 @@ export default function BookingPage() {
     }
   }, [dateFromQuery]);
 
+  useEffect(() => {
+    if (customerUser) {
+      if (!name) setName(customerUser.name || '');
+      if (!phone) setPhone(customerUser.phone || '');
+      if (!email) setEmail(customerUser.email || '');
+    }
+  }, [customerUser, name, phone, email]);
+
+  const handleHybridAuth = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const res =
+        authMode === 'login'
+          ? await loginCustomer(authEmail, authPassword)
+          : await registerCustomer({
+              name: authName,
+              email: authEmail,
+              password: authPassword,
+              phone: authPhone,
+            });
+      if (!res.success) {
+        setAuthError(res.message);
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -58,8 +109,13 @@ export default function BookingPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (backendConnected && !customerUser) {
+      setError('Silakan masuk atau daftar akun singkat di atas terlebih dahulu agar booking tersimpan ke server.');
+      return;
+    }
 
     // Validation per PRD 3.7 & 10
     if (!eventDate) {
@@ -84,28 +140,38 @@ export default function BookingPage() {
     }
 
     setError('');
+    setIsSubmitting(true);
 
-    const newBooking = submitBooking({
-      customer_name: name,
-      customer_phone: phone,
-      customer_email: email,
-      event_type: config.event_summary?.event_type || 'wedding',
-      event_date: eventDate,
-      venue_address: venueAddress,
-      invitation_quantity: config.event_summary?.invitation_quantity || 200,
-      estimated_attendees: config.portions || 320,
-      budget: config.event_summary?.budget || totalCost,
-      configuration_type: config.config_type || 'standar',
-      selected_service_name: config.title,
-      selected_menus: config.components?.map((c) => c.name) || [config.title],
-      total_cost: totalCost,
-      dp_amount: Number(dpAmount),
-      proof_url: paymentProofName ? `local_upload/${paymentProofName}` : 'https://placehold.co/400x600/png?text=Bukti+Transfer+DP',
-      notes
-    });
+    try {
+      const newBooking = await submitBooking({
+        customer_name: name,
+        customer_phone: phone,
+        customer_email: email,
+        event_type: config.event_summary?.event_type || 'wedding',
+        event_date: eventDate,
+        venue_address: venueAddress,
+        invitation_quantity: config.event_summary?.invitation_quantity || 200,
+        estimated_attendees: config.portions || 320,
+        budget: config.event_summary?.budget || totalCost,
+        configuration_type: config.configuration_type || (config.is_bundle ? 'bundle' : 'custom'),
+        bundle_id: config.bundle_id || undefined,
+        items: config.items || [{ menu_id: 2, slot_index: 1 }],
+        selected_service_name: config.title,
+        selected_menus: config.components?.map((c) => c.name) || [config.title],
+        total_cost: totalCost,
+        dp_amount: Number(dpAmount),
+        proof_url: paymentProofName
+          ? `https://storage.rezacatering.id/proofs/${encodeURIComponent(paymentProofName)}`
+          : 'https://placehold.co/400x600/png?text=Bukti+Transfer+DP',
+        notes,
+      });
 
-    // Navigate to guest tracking detail page
-    navigate(`/booking/${newBooking.id}`);
+      navigate(`/booking/${newBooking.id}`);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Gagal mengirim pengajuan booking.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -131,6 +197,132 @@ export default function BookingPage() {
               <p>{error}</p>
             </div>
           </div>
+        )}
+
+        {/* Hybrid Auth Card (shown when connected to backend) */}
+        {backendConnected && (
+          customerUser ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+              <div className="flex items-center gap-2.5 text-emerald-900">
+                <UserCheck className="w-5 h-5 text-emerald-700 shrink-0" />
+                <span>
+                  Terhubung sebagai <strong>{customerUser.name}</strong> ({customerUser.email})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={logoutCustomer}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-rose-700 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Ganti Akun</span>
+              </button>
+            </div>
+          ) : (
+            <div className="bg-white border-2 border-gold-dark/40 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-border pb-3">
+                <div>
+                  <h2 className="font-serif text-lg font-bold text-primary">
+                    Verifikasi Akun Pemesan (Wajib Sebelum Kirim Booking)
+                  </h2>
+                  <p className="text-xs text-slate-muted">
+                    Masuk atau buat akun singkat agar riwayat pesanan dan status pembayaran DP Anda tersimpan aman di server.
+                  </p>
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('register'); setAuthError(''); }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                      authMode === 'register' ? 'bg-primary text-white' : 'bg-surface-container text-primary'
+                    }`}
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Daftar Cepat</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                      authMode === 'login' ? 'bg-primary text-white' : 'bg-surface-container text-primary'
+                    }`}
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Masuk</span>
+                  </button>
+                </div>
+              </div>
+
+              {authError && (
+                <div className="p-3 rounded bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                  {authError}
+                </div>
+              )}
+
+              <form onSubmit={handleHybridAuth} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                {authMode === 'register' && (
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-primary uppercase">Nama *</label>
+                      <input
+                        type="text"
+                        required
+                        value={authName}
+                        onChange={(e) => setAuthName(e.target.value)}
+                        placeholder="Nama lengkap"
+                        className="w-full px-3 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-primary uppercase">No. WhatsApp *</label>
+                      <input
+                        type="tel"
+                        required
+                        value={authPhone}
+                        onChange={(e) => setAuthPhone(e.target.value)}
+                        placeholder="081234567890"
+                        className="w-full px-3 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
+                      />
+                    </div>
+                  </>
+                )}
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-primary uppercase">Email *</label>
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="email@contoh.com"
+                    className="w-full px-3 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-primary uppercase">Password *</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full px-3 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="bg-gold-accent hover:bg-gold-dark text-primary font-semibold text-sm px-4 py-2 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {authLoading
+                    ? 'Memproses...'
+                    : authMode === 'login'
+                      ? 'Masuk Akun'
+                      : 'Daftar & Lanjut'}
+                </button>
+              </form>
+            </div>
+          )
         )}
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -297,15 +489,15 @@ export default function BookingPage() {
 
             <button
               type="submit"
-              disabled={!availability.isAvailable}
+              disabled={!availability.isAvailable || isSubmitting || (backendConnected && !customerUser)}
               className={`w-full py-4 px-6 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer ${
-                availability.isAvailable
+                availability.isAvailable && !isSubmitting && (!backendConnected || customerUser)
                   ? 'bg-primary hover:bg-navy-dark text-white'
                   : 'bg-slate-300 text-slate-500 cursor-not-allowed'
               }`}
             >
               <ShieldCheck className="w-5 h-5 text-gold-accent" />
-              <span>Kirim Pengajuan Booking Resmi</span>
+              <span>{isSubmitting ? 'Mengirim Pengajuan Booking...' : 'Kirim Pengajuan Booking Resmi'}</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>

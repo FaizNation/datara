@@ -12,6 +12,9 @@ export default function PackagesPage() {
   const handleSelectBundle = (bundle) => {
     setSelectedConfig({
       id: `bundle-${bundle.id}`,
+      bundle_id: bundle.bundle_id || bundle.id,
+      configuration_type: 'bundle',
+      config_type: 'bundle',
       title: bundle.name,
       subtitle: `Paket Bundling Tetap (${bundle.max_invitations} Undangan)`,
       total_cost: bundle.price,

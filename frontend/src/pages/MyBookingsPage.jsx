@@ -1,15 +1,33 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Search, Calendar, ArrowRight, Sparkles, MapPin, FileSearch, AlertCircle, X } from 'lucide-react';
+import { ClipboardList, Search, Calendar, ArrowRight, Sparkles, MapPin, FileSearch, AlertCircle, X, LogIn, LogOut, UserCheck } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
 
 export default function MyBookingsPage() {
-  const { bookings } = useCatering();
+  const { bookings, customerUser, backendConnected, loginCustomer, logoutCustomer } = useCatering();
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [trackingCode, setTrackingCode] = useState('');
   const [trackingResult, setTrackingResult] = useState(null); // { searched: string, booking: object | null }
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  const handleCustomerLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const res = await loginCustomer(loginEmail, loginPassword);
+      if (!res.success) {
+        setLoginError(res.message);
+      }
+    } finally {
+      setLoginLoading(false);
+    }
+  };
 
   const handleTrackBooking = (e) => {
     e.preventDefault();
@@ -78,6 +96,68 @@ export default function MyBookingsPage() {
             <span>Buat Pesanan Baru</span>
           </Link>
         </div>
+
+        {/* Hybrid Auth Status / Login Box (when connected to backend) */}
+        {backendConnected && (
+          customerUser ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+              <div className="flex items-center gap-2.5 text-emerald-900">
+                <UserCheck className="w-5 h-5 text-emerald-700 shrink-0" />
+                <span>
+                  Menampilkan pesanan untuk akun <strong>{customerUser.name}</strong> ({customerUser.email})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={logoutCustomer}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-rose-700 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar Akun</span>
+              </button>
+            </div>
+          ) : (
+            <div className="bg-white border border-slate-border rounded-xl p-5 sm:p-6 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-primary">
+                <LogIn className="w-5 h-5 text-gold-dark shrink-0" />
+                <h2 className="font-serif text-lg font-bold">Masuk untuk Melihat Pesanan dari Server</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-muted">
+                Jika Anda sudah pernah memesan dan membuat akun saat checkout, masuk di sini untuk menyinkronkan riwayat pesanan Anda.
+              </p>
+              {loginError && (
+                <div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                  {loginError}
+                </div>
+              )}
+              <form onSubmit={handleCustomerLogin} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="Email akun Anda"
+                  className="px-3.5 py-2 rounded-lg border border-slate-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password"
+                  className="px-3.5 py-2 rounded-lg border border-slate-border text-sm outline-none focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={loginLoading}
+                  className="bg-primary hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {loginLoading ? 'Memuat...' : 'Masuk & Muat Pesanan'}
+                </button>
+              </form>
+            </div>
+          )
+        )}
 
         {/* Tracking / Cek Kode Booking / Invoice */}
         <div className="bg-white border border-slate-border rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
