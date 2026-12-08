@@ -216,7 +216,9 @@ export function CateringProvider({ children }) {
   const logoutCustomer = async () => {
     await logoutAccount();
     setCustomerUser(null);
+    setBookings([]);
     localStorage.removeItem('rc_customer_user');
+    localStorage.removeItem('rc_bookings');
   };
 
   // Create New Booking + Upload DP Payment (Backend API when authenticated)

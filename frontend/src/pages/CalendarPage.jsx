@@ -100,7 +100,7 @@ export default function CalendarPage() {
             {/* Month Header Controls */}
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-2xl font-bold text-primary">
-                {monthNames[month]} {year}
+                {monthNames[month]} <span className="font-sans tabular-nums font-extrabold">{year}</span>
               </h2>
 
               <div className="flex items-center gap-2">
@@ -222,9 +222,9 @@ export default function CalendarPage() {
 
               {selectedDate ? (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-lg bg-surface-container space-y-2">
+                  <div className="p-4 rounded-lg bg-surface-container space-y-1.5">
                     <p className="text-xs text-slate-muted uppercase font-semibold">Tanggal Rencana Resepsi:</p>
-                    <p className="font-serif text-2xl font-bold text-primary">
+                    <p className="font-sans tabular-nums text-xl sm:text-2xl font-extrabold text-primary leading-snug">
                       {new Date(selectedDate).toLocaleDateString('id-ID', {
                         weekday: 'long',
                         year: 'numeric',

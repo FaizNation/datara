@@ -338,7 +338,7 @@ export default function LandingPage() {
                   <h3 className="font-serif text-lg font-bold text-primary leading-snug">
                     {item.name}
                   </h3>
-                  <div className="text-2xl font-extrabold text-primary font-sans">
+                  <div className="text-2xl font-extrabold text-primary font-sans tabular-nums">
                     Rp{item.price_per_portion.toLocaleString('id-ID')}
                     <span className="text-xs font-normal text-slate-muted"> / porsi</span>
                   </div>

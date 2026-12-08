@@ -535,7 +535,7 @@ export default function BookingPage() {
                 </div>
 
                 {/* Subtotal & DP Breakdown */}
-                <div className="pt-2 border-t border-slate-border space-y-2 font-mono">
+                <div className="pt-2 border-t border-slate-border space-y-2 font-sans tabular-nums">
                   <div className="flex justify-between text-slate-muted text-xs">
                     <span>Total Tagihan:</span>
                     <span className="font-bold text-primary text-sm">

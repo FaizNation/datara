@@ -1,7 +1,6 @@
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-const API_KEY = import.meta.env.VITE_API_KEY || '';
 
 const ACCESS_TOKEN_KEY = 'reza_access_token';
 const REFRESH_TOKEN_KEY = 'reza_refresh_token';
@@ -28,6 +27,12 @@ export function clearAuthTokens() {
  * Extract user-friendly error message from an Axios error response.
  */
 export function getApiErrorMessage(error, fallback = 'Terjadi kesalahan saat menghubungi server.') {
+  if (error?.response?.status === 429) {
+    return (
+      error.response?.data?.message ||
+      'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu beberapa menit lalu coba lagi.'
+    );
+  }
   if (error?.response?.data?.message) {
     return error.response.data.message;
   }
@@ -39,9 +44,9 @@ export function getApiErrorMessage(error, fallback = 'Terjadi kesalahan saat men
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
-    'x-api-key': API_KEY,
   },
   timeout: 15000,
 });
@@ -82,6 +87,7 @@ api.interceptors.response.use(
     // Only attempt refresh once per request, and skip for auth endpoints themselves
     if (
       status === 401 &&
+      originalRequest &&
       !originalRequest._retry &&
       !originalRequest.url?.includes('/auth/login') &&
       !originalRequest.url?.includes('/auth/register') &&
@@ -110,9 +116,9 @@ api.interceptors.response.use(
           `${API_BASE_URL}/auth/refresh`,
           { refresh_token: refreshToken },
           {
+            withCredentials: true,
             headers: {
               'Content-Type': 'application/json',
-              'x-api-key': API_KEY,
             },
           }
         );

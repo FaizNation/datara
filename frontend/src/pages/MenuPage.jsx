@@ -46,7 +46,7 @@ export default function MenuPage() {
               onChange={(e) => setSimulatedPortions(Number(e.target.value))}
               className="w-48 sm:w-64 accent-primary cursor-pointer"
             />
-            <span className="font-serif text-lg font-bold text-primary whitespace-nowrap">
+            <span className="font-sans tabular-nums text-lg font-extrabold text-primary whitespace-nowrap">
               {simulatedPortions} Porsi
             </span>
           </div>
@@ -97,10 +97,10 @@ export default function MenuPage() {
                       </div>
                       <div className="text-right">
                         <span className="text-xs text-slate-muted block">Harga Satuan:</span>
-                        <span className="font-serif text-xl font-extrabold text-primary">
+                        <span className="font-sans tabular-nums text-2xl font-extrabold text-primary">
                           Rp{item.price_per_portion.toLocaleString('id-ID')}
                         </span>
-                        <span className="text-[11px] text-slate-muted">/ porsi</span>
+                        <span className="text-xs text-slate-muted"> / porsi</span>
                       </div>
                     </div>
 
@@ -113,7 +113,7 @@ export default function MenuPage() {
                       <span className="text-slate-muted">
                         Simulasi untuk <strong>{simulatedPortions} porsi</strong>:
                       </span>
-                      <span className="font-mono text-sm font-extrabold text-primary">
+                      <span className="font-sans tabular-nums text-sm font-extrabold text-primary">
                         Rp{subtotal.toLocaleString('id-ID')}
                       </span>
                     </div>
@@ -182,14 +182,14 @@ export default function MenuPage() {
 
                       <div className="pt-2 flex items-baseline justify-between border-t border-slate-100">
                         <span className="text-[11px] text-slate-muted">Harga Porsi:</span>
-                        <span className="font-serif text-lg font-extrabold text-primary">
+                        <span className="font-sans tabular-nums text-lg font-extrabold text-primary">
                           Rp{joglo.price_per_portion.toLocaleString('id-ID')}
                         </span>
                       </div>
 
                       <div className="p-2 bg-surface-container rounded text-[11px] flex justify-between text-slate-muted">
                         <span>{simulatedPortions} porsi:</span>
-                        <span className="font-bold text-primary">Rp{subtotal.toLocaleString('id-ID')}</span>
+                        <span className="font-sans tabular-nums font-bold text-primary">Rp{subtotal.toLocaleString('id-ID')}</span>
                       </div>
                     </div>
                   </div>

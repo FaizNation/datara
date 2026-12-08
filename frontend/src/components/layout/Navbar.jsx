@@ -43,28 +43,35 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
+    let ticking = false;
+
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      // Hysteresis band (16px..56px) prevents sticky header height changes from oscillating scrollY
+      setIsScrolled((prev) => {
+        if (!prev && y > 56) return true;
+        if (prev && y < 16) return false;
+        return prev;
+      });
+      ticking = false;
     };
-    handleScroll();
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 border-b ${
-        isScrolled
-          ? 'bg-surface/95 backdrop-blur-md shadow-md border-gold-dark/30'
-          : 'glass-header border-gold-dark/20'
-      }`}
-    >
-      {/* Top Banner: Operational Notice & Halal Guarantee (collapses on scroll) */}
-      <div
-        className={`bg-primary text-gold-light text-xs px-4 font-sans tracking-wide flex flex-wrap items-center justify-center gap-x-4 gap-y-1 transition-all duration-300 overflow-hidden ${
-          isScrolled ? 'max-h-0 py-0 opacity-0' : 'max-h-16 py-2 opacity-100'
-        }`}
-      >
+    <>
+      {/* Top Banner: scrolls naturally with the page instead of resizing the sticky header */}
+      <div className="bg-primary text-gold-light text-xs py-2 px-4 font-sans tracking-wide flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <span className="inline-flex items-center gap-1.5 font-medium">
           <ShieldCheck className="w-3.5 h-3.5 text-gold-accent shrink-0" />
           <span>100% Halal & Bersertifikat</span>
@@ -84,12 +91,19 @@ export default function Navbar() {
         </a>
       </div>
 
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className={`flex items-center justify-between gap-4 transition-all duration-300 ${
-            isScrolled ? 'h-[60px]' : 'h-[72px]'
-          }`}
-        >
+      <header
+        className={`sticky top-0 z-50 transition-colors duration-300 border-b ${
+          isScrolled
+            ? 'bg-surface/95 backdrop-blur-md shadow-md border-gold-dark/30'
+            : 'glass-header border-gold-dark/20'
+        }`}
+      >
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            className={`flex items-center justify-between gap-4 transition-[height] duration-200 ease-out ${
+              isScrolled ? 'h-[60px]' : 'h-[72px]'
+            }`}
+          >
           {/* Brand Logo */}
           <Link to="/" className="flex flex-col shrink-0 group">
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary group-hover:text-gold-dark transition-colors leading-none">
@@ -284,6 +298,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 }

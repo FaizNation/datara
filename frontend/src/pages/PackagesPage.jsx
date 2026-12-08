@@ -119,7 +119,7 @@ export default function PackagesPage() {
                   {/* Fixed Price */}
                   <div className="p-4 rounded-lg bg-surface-container space-y-1">
                     <span className="text-xs text-slate-muted block">Harga Katalog Tetap:</span>
-                    <span className="font-serif text-3xl font-extrabold text-primary">
+                    <span className="font-sans tabular-nums text-2xl sm:text-3xl font-extrabold text-primary block">
                       Rp{bundle.price.toLocaleString('id-ID')}
                     </span>
                     <span className="text-[11px] text-slate-muted block">

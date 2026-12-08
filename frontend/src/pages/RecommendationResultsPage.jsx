@@ -206,7 +206,7 @@ function RecommendationCard({ recommendation, onSelect, isWithinBudget }) {
         <div className="p-4 rounded-lg bg-surface-container flex items-baseline justify-between">
           <div>
             <span className="text-xs text-slate-muted block">Total Biaya Konfigurasi:</span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-primary font-sans">
+            <span className="text-2xl sm:text-3xl font-extrabold text-primary font-sans tabular-nums">
               Rp{total_cost.toLocaleString('id-ID')}
             </span>
           </div>
@@ -234,7 +234,7 @@ function RecommendationCard({ recommendation, onSelect, isWithinBudget }) {
                   </div>
                 </div>
                 {comp.price_per_portion > 0 && (
-                  <span className="font-mono text-xs text-slate-muted font-medium shrink-0">
+                  <span className="font-sans tabular-nums text-xs text-slate-muted font-semibold shrink-0">
                     {comp.portions} pax × Rp{comp.price_per_portion.toLocaleString('id-ID')}
                   </span>
                 )}

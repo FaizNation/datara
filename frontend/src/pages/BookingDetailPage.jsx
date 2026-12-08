@@ -1,14 +1,41 @@
-import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Clock, ShieldCheck, XCircle, ArrowLeft, Printer, Phone, Calendar, MapPin, Users, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { useParams, Link, useLocation } from 'react-router-dom';
+import { Clock, ShieldCheck, XCircle, ArrowLeft, Printer, Phone, Copy, Check, CheckCircle2 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
 
 export default function BookingDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
   const { bookings } = useCatering();
+  const [copied, setCopied] = useState(false);
 
-  const booking = bookings.find((b) => b.id === id);
+  const booking =
+    bookings.find((b) => String(b.id) === String(id)) ||
+    (location.state?.trackedBooking && String(location.state.trackedBooking.id) === String(id)
+      ? location.state.trackedBooking
+      : null);
+
+  const handleCopyId = async () => {
+    if (!booking?.id) return;
+    const text = String(booking.id);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure silently
+    }
+  };
 
   if (!booking) {
     return (
@@ -124,9 +151,33 @@ export default function BookingDetailPage() {
               <span className="text-xs font-bold text-slate-muted uppercase tracking-wider">
                 ID Reservasi Resmi:
               </span>
-              <h3 className="font-mono text-2xl font-extrabold text-primary">
-                {booking.id}
-              </h3>
+              <div className="flex flex-wrap items-center gap-2.5 mt-1">
+                <h3 className="font-mono text-2xl font-extrabold text-primary">
+                  {booking.id}
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleCopyId}
+                  title="Salin ID Reservasi"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+                    copied
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : 'bg-surface-container hover:bg-surface-container-high border-slate-border text-primary'
+                  }`}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-slate-muted" />
+                      <span>Salin ID</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
             <div className="text-right">
               <span className="text-xs text-slate-muted block">Tanggal Pengajuan:</span>
@@ -221,7 +272,7 @@ export default function BookingDetailPage() {
           </div>
 
           {/* Financial Summary */}
-          <div className="p-6 rounded-lg bg-surface-container-low border border-slate-border space-y-3 font-mono">
+          <div className="p-6 rounded-lg bg-surface-container-low border border-slate-border space-y-3 font-sans tabular-nums">
             <div className="flex justify-between text-sm">
               <span className="text-slate-muted font-sans">Total Tagihan Pemesanan:</span>
               <span className="font-bold text-primary">
