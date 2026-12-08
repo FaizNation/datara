@@ -17,13 +17,16 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
    DB_PASSWORD=
    DB_NAME=reza_catering
    DB_TEST_NAME=reza_catering_test
-   API_KEY=<isi-api-key-lokal-anda>
+   # Opsional — hanya untuk integrasi server-to-server di masa depan
+   # API_KEYS=<isi-api-key-server-anda>
    JWT_SECRET=<isi-jwt-secret-anda>
    JWT_EXPIRES_IN=15m
    JWT_REFRESH_SECRET=<isi-jwt-refresh-secret-berbeda>
    JWT_REFRESH_EXPIRES_IN=7d
-   CORS_ORIGIN=*
+   CORS_ORIGIN=http://localhost:5173
    ```
+   `CORS_ORIGIN` mendukung satu origin atau beberapa origin dipisahkan koma, misalnya
+   `CORS_ORIGIN=http://localhost:5173,https://domain-production.com`.
 3. Install dependencies, jalankan migrasi per tabel, dan isi data awal (seeder):
    ```powershell
    npm install
@@ -44,17 +47,21 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
 
 ## 2. Panduan Integrasi untuk Frontend (FE)
 
-### Base URL & Global Headers
+### Base URL, CORS & Global Headers
 - **Base URL**: `http://localhost:5000/api`
-- **Header Wajib di Semua Endpoint** *(kecuali `GET /api/health`)*:
+- **Header Umum**:
   ```http
-  x-api-key: <API_KEY_DARI_ENV>
   Content-Type: application/json
   ```
-- **Header Tambahan untuk Endpoint Terproteksi**:
+- **Header untuk Endpoint Terproteksi**:
   ```http
   Authorization: Bearer <access_token>
   ```
+- **CORS**: backend hanya menerima request browser dari origin yang terdaftar di `CORS_ORIGIN`.
+  Methods yang diizinkan: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`.
+  Allowed headers: `Content-Type`, `Authorization`. Credentials diaktifkan (`credentials: true`).
+- **Catatan API Key**: frontend browser **tidak perlu** header `x-api-key`. API key hanya
+  disiapkan untuk integrasi server-to-server di masa depan dan tidak diwajibkan oleh route mana pun saat ini.
 
 ### Format Response Standar
 **Success (List dengan Pagination):**
@@ -104,12 +111,14 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
 ### A. Health Check
 | Method | Endpoint | Auth | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public (tanpa `x-api-key`) | Cek status server |
+| `GET` | `/api/health` | Public | Cek status server |
 
 ---
 
 ### B. Authentication (`/api/auth`)
-Semua endpoint di bawah wajib menyertakan header `x-api-key`.
+Endpoint authentication dapat diakses tanpa API key. Untuk mencegah brute-force,
+route `/api/auth/*` dibatasi maksimal **20 request per 15 menit per IP**.
+Jika melebihi batas, server mengembalikan `429` dengan kode `TOO_MANY_REQUESTS`.
 
 #### 1. `POST /api/auth/register`
 - **Body**:
@@ -150,13 +159,14 @@ Semua endpoint di bawah wajib menyertakan header `x-api-key`.
 - **Response `200`**: `{ "success": true, "message": "Logged out successfully", "data": { "logged_out": true } }`
 
 #### 5. `GET /api/auth/me`
-- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Header**: `Authorization: Bearer <access_token>`
 - **Response `200`**: Data profil user yang sedang login.
 
 ---
 
 ### C. Public Catalog (`/api/catalog`)
-Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit=10` (maksimal `limit=100`).
+Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung pagination
+`?page=1&limit=10` (maksimal `limit=100`).
 
 | Method | Endpoint | Query Params Opsional | Keterangan |
 | :--- | :--- | :--- | :--- |
@@ -170,7 +180,6 @@ Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit
 ### D. Dynamic Pricing & Recommendation Engine
 
 #### 1. `POST /api/pricing/calculate`
-- **Header**: `x-api-key`
 - **Body (Mode Custom / Recommendation)**:
   ```json
   {
@@ -196,7 +205,6 @@ Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit
 - **Error `400`**: `MIN_INVITATIONS_NOT_MET`, `BUNDLE_CAPACITY_EXCEEDED`, `BUNDLE_CUSTOMIZATION_NOT_ALLOWED`, `INVALID_OR_INACTIVE_MENU`, `INSUFFICIENT_PORTIONS`.
 
 #### 2. `POST /api/recommendations`
-- **Header**: `x-api-key`
 - **Body**:
   ```json
   {
@@ -233,13 +241,13 @@ Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit
 ### E. Booking & Payment (Customer)
 
 #### 1. `GET /api/bookings/availability`
-- **Header**: `x-api-key`
+- **Akses**: Publik
 - **Query**:
   - Cek satu tanggal: `?date=2027-01-15` -> `{ date, max_capacity: 3, confirmed_count, remaining_slots, status: "Available" | "Fully booked", is_available }`
   - Cek rentang tanggal (default rolling 1 tahun): `?start_date=2026-12-01&end_date=2027-11-30` -> `{ range, max_capacity_per_date: 3, booked_dates: [...] }`
 
 #### 2. `POST /api/bookings`
-- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Header**: `Authorization: Bearer <access_token>`
 - **Body**:
   ```json
   {
@@ -259,16 +267,16 @@ Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit
 - **Error**: `400 PRICE_MANIPULATION_DETECTED`, `400 INVALID_EVENT_DATE`, `409 DATE_FULLY_BOOKED`.
 
 #### 3. `GET /api/my-bookings`
-- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Header**: `Authorization: Bearer <access_token>`
 - **Query**: `?status=pending|confirmed|cancelled|completed&page=1&limit=10`
 - **Response `200`**: Daftar booking milik user yang login beserta `meta.pagination`.
 
 #### 4. `GET /api/bookings/:id`
-- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Header**: `Authorization: Bearer <access_token>`
 - **Response `200`**: Detail booking (`403` jika bukan pemilik dan bukan admin).
 
 #### 5. `POST /api/bookings/:id/payments`
-- **Header**: `x-api-key` + `Authorization: Bearer <access_token>`
+- **Header**: `Authorization: Bearer <access_token>`
 - **Body**:
   ```json
   {
@@ -283,7 +291,8 @@ Semua endpoint catalog wajib `x-api-key` dan mendukung pagination `?page=1&limit
 ---
 
 ### F. Admin Endpoints (`/api/admin`)
-Semua endpoint di bawah wajib `x-api-key` + `Authorization: Bearer <admin_access_token>` (role `admin`, selain admin mendapat `403 FORBIDDEN`).
+Semua endpoint di bawah wajib `Authorization: Bearer <admin_access_token>` (role `admin`;
+selain admin mendapat `403 FORBIDDEN`).
 
 | Method | Endpoint | Keterangan |
 | :--- | :--- | :--- |
@@ -316,7 +325,8 @@ Semua endpoint di bawah wajib `x-api-key` + `Authorization: Bearer <admin_access
 | HTTP Status | Kapan Terjadi |
 | :--- | :--- |
 | `400 Bad Request` | Validasi Zod gagal (`VALIDATION_ERROR`), undangan `< 100`, manipulasi harga, DP `< Rp1.000.000`, pembayaran melebihi sisa tagihan, atau kustomisasi bundle MVP |
-| `401 Unauthorized` | `x-api-key` hilang/salah (`API_KEY_REQUIRED`, `INVALID_API_KEY`), JWT access token invalid/expired, atau refresh token invalid/revoked |
+| `401 Unauthorized` | JWT access token tidak ada/invalid/expired, atau refresh token invalid/revoked |
 | `403 Forbidden` | Role bukan `admin` mengakses `/api/admin/*`, atau customer mengakses booking milik user lain |
 | `404 Not Found` | Resource atau route tidak ditemukan |
 | `409 Conflict` | Email sudah terdaftar (`EMAIL_EXISTS`) atau kuota 3 booking confirmed pada tanggal tersebut sudah penuh (`DATE_FULLY_BOOKED`) |
+| `429 Too Many Requests` | Terlalu banyak request ke `/api/auth/*` dari IP yang sama (maksimal 20 request per 15 menit, kode `TOO_MANY_REQUESTS`) |

@@ -97,16 +97,10 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
     await sequelize.close();
   });
 
-  test('Auth: API Key, JWT Access Token, Refresh Token rotation & Logout', async () => {
-    // Missing x-api-key must be rejected
+  test('Auth: public routes, JWT Access Token, Refresh Token rotation & Logout', async () => {
+    // Public routes must be reachable from the browser without x-api-key
     const noKey = await request(app).get('/api/catalog/services');
-    expect(noKey.statusCode).toBe(401);
-    expect(noKey.body.code).toBe('API_KEY_REQUIRED');
-
-    // Invalid x-api-key must be rejected
-    const badKey = await request(app).get('/api/catalog/services').set('x-api-key', 'wrong-key');
-    expect(badKey.statusCode).toBe(401);
-    expect(badKey.body.code).toBe('INVALID_API_KEY');
+    expect(noKey.statusCode).toBe(200);
 
     // Login & rotate refresh token
     const loginRes = await api
