@@ -288,6 +288,50 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
 - **Response `201`**: Record pembayaran berstatus `verification_status: "pending"`.
 - **Error `400`**: `MIN_DP_NOT_MET`, `PAYMENT_EXCEEDS_TOTAL`.
 
+#### 6. `GET /api/bookings/track` (Public — lacak pesanan tanpa login)
+- **Akses**: Publik
+- **Query** (wajib isi salah satu identifier + nomor telepon):
+  - `?booking_code=RC-20261128-A1B2C3&phone=081234567890`
+  - atau `?booking_id=12&phone=081234567890`
+- **Aturan nomor telepon**: harus sama dengan `phone` pada akun pemilik booking. Format
+  `08xx`, `628xx`, `+62 8xx`, spasi, dan tanda hubung dinormalisasi otomatis sebelum dicocokkan.
+- **Response `200`**: Detail booking yang sudah disanitasi (tanpa email, nomor telepon disamarkan,
+  tanpa URL bukti pembayaran):
+  ```json
+  {
+    "success": true,
+    "message": "Booking tracking retrieved",
+    "data": {
+      "id": 12,
+      "booking_code": "RC-20261128-A1B2C3",
+      "status": "confirmed",
+      "event_date": "2027-01-15",
+      "event_time": "11:00 WIB",
+      "location": "Gedung Graha Saba",
+      "invitation_quantity": 100,
+      "estimated_attendees": 160,
+      "total_amount": "4640000.00",
+      "paid_amount": "1500000.00",
+      "remaining_amount": "3140000.00",
+      "user": { "id": 2, "name": "Budi Santoso", "phone": "0812****890" },
+      "items": [ ... ],
+      "payments": [ ... ]
+    }
+  }
+  ```
+- **Error `404 BOOKING_NOT_FOUND`**: booking tidak ada **atau** nomor telepon tidak cocok
+  (pesan dibuat generik agar kode booking tidak bisa ditebak).
+- **Rate limit**: maksimal 30 request per 15 menit per IP (`429 TOO_MANY_REQUESTS`).
+- **Data demo** dari seeder `20261209000001-seed-sample-bookings.js` (telepon `081298765432`):
+  - `RC-20261209-DEMO01` — status `confirmed`, DP terverifikasi
+  - `RC-20261209-DEMO02` — status `pending`, pembayaran menunggu verifikasi
+  - `RC-20261209-DEMO03` — status `completed`, paket bundling lunas
+
+  Jika katalog sudah pernah di-seed, jalankan seeder ini saja:
+  ```powershell
+  npx sequelize-cli db:seed --seed 20261209000001-seed-sample-bookings.js
+  ```
+
 ---
 
 ### F. Admin Endpoints (`/api/admin`)

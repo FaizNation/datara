@@ -338,6 +338,7 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
   test('AC-12..AC-15, AC-17, AC-19, AC-20: Booking capacity, snapshot, DP validation & ownership', async () => {
     // Create 4 pending bookings on testEventDate
     const createdIds = [];
+    const bookingCodes = [];
     for (let i = 0; i < 4; i += 1) {
       const res = await api
         .post('/api/bookings')
@@ -353,7 +354,28 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
         });
       expect(res.statusCode).toBe(201);
       createdIds.push(res.body.data.id);
+      bookingCodes.push(res.body.data.booking_code);
     }
+
+    // Public tracking: no auth, requires matching booking code/id + registered phone
+    const tracked = await request(app).get(
+      `/api/bookings/track?booking_code=${bookingCodes[0]}&phone=081298765432`
+    );
+    expect(tracked.statusCode).toBe(200);
+    expect(tracked.body.data.booking_code).toBe(bookingCodes[0]);
+    expect(tracked.body.data.user.email).toBeUndefined();
+    expect(tracked.body.data.user.phone).toContain('****');
+
+    const trackedById = await request(app).get(
+      `/api/bookings/track?booking_id=${createdIds[0]}&phone=081298765432`
+    );
+    expect(trackedById.statusCode).toBe(200);
+
+    const wrongPhone = await request(app).get(
+      `/api/bookings/track?booking_code=${bookingCodes[0]}&phone=081111111111`
+    );
+    expect(wrongPhone.statusCode).toBe(404);
+    expect(wrongPhone.body.code).toBe('BOOKING_NOT_FOUND');
 
     // AC-14: Pending bookings do NOT count toward capacity
     let avail = await api.get(`/api/bookings/availability?date=${testEventDate}`);

@@ -26,6 +26,23 @@ function generateBookingCode() {
   return `RC-${datePart}-${randPart}`;
 }
 
+/**
+ * Canonicalizes an Indonesian phone number so `08xx`, `628xx`, `+62 8xx`,
+ * and numbers with spaces/dashes can be compared reliably.
+ */
+function normalizePhone(value) {
+  if (value === null || value === undefined) return '';
+  let digits = String(value).replace(/\D/g, '');
+  if (digits.startsWith('62')) digits = digits.slice(2);
+  return digits.replace(/^0+/, '');
+}
+
+function maskPhone(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.length <= 6) return '****';
+  return `${digits.slice(0, 4)}****${digits.slice(-3)}`;
+}
+
 function getTodayDateString() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -255,6 +272,95 @@ async function getBookingById(bookingId, requestingUser) {
   return booking;
 }
 
+/**
+ * Public order tracking. Requires a booking code/id plus the phone number that
+ * was registered for the booking. Returns a sanitized booking view (no email,
+ * masked phone, no payment proof URL) to avoid leaking customer data.
+ */
+async function getBookingTracking({ booking_code, booking_id, phone } = {}) {
+  if (!phone || typeof phone !== 'string') {
+    throw new BadRequestError('phone is required', null, 'PHONE_REQUIRED');
+  }
+
+  const normalizedPhone = normalizePhone(phone);
+  if (normalizedPhone.length < 7) {
+    throw new BadRequestError('phone number is invalid', null, 'INVALID_PHONE');
+  }
+
+  const where = {};
+  if (typeof booking_code === 'string' && booking_code.trim()) {
+    where.booking_code = booking_code.trim().toUpperCase();
+  }
+
+  const numericId = Number(booking_id);
+  if (booking_id !== undefined && booking_id !== null && booking_id !== '') {
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      throw new BadRequestError('booking_id must be a positive integer', null, 'INVALID_BOOKING_ID');
+    }
+    where.id = numericId;
+  }
+
+  if (!where.booking_code && !where.id) {
+    throw new BadRequestError(
+      'booking_code or booking_id is required',
+      null,
+      'BOOKING_IDENTIFIER_REQUIRED'
+    );
+  }
+
+  const booking = await Booking.findOne({
+    where,
+    include: [
+      { model: User, as: 'user', attributes: ['id', 'name', 'phone'] },
+      { model: EventType, as: 'event_type', attributes: ['id', 'code', 'name'] },
+      { model: BundlePackage, as: 'bundle', required: false },
+      { model: BookingItem, as: 'items' },
+      { model: BookingPayment, as: 'payments' },
+    ],
+  });
+
+  // Deliberately generic error: do not reveal whether the code or the phone was wrong.
+  if (!booking || normalizePhone(booking.user?.phone) !== normalizedPhone) {
+    throw new NotFoundError(
+      'Booking not found for the provided booking code and phone number',
+      'BOOKING_NOT_FOUND'
+    );
+  }
+
+  const payload = booking.toJSON();
+  if (payload.user) {
+    payload.user = {
+      id: payload.user.id,
+      name: payload.user.name,
+      phone: maskPhone(payload.user.phone),
+    };
+  }
+
+  if (Array.isArray(payload.items)) {
+    payload.items.sort((a, b) => (a.slot_index || 0) - (b.slot_index || 0));
+  }
+  if (Array.isArray(payload.payments)) {
+    // Only expose safe payment fields for the public tracking view.
+    payload.payments = payload.payments
+      .map((payment) => ({
+        id: payment.id,
+        amount: payment.amount,
+        payment_type: payment.payment_type,
+        payment_date: payment.payment_date,
+        verification_status: payment.verification_status,
+        verified_at: payment.verified_at,
+        rejection_reason: payment.rejection_reason,
+        created_at: payment.created_at || payment.createdAt,
+      }))
+      .sort(
+        (a, b) =>
+          new Date(b.created_at || b.payment_date) - new Date(a.created_at || a.payment_date)
+      );
+  }
+
+  return payload;
+}
+
 async function getMyBookings(userId, query = {}) {
   const where = { user_id: userId };
   if (query.status) {
@@ -350,6 +456,9 @@ module.exports = {
   getAvailability,
   createBooking,
   getBookingById,
+  getBookingTracking,
   getMyBookings,
   updateBookingStatus,
+  normalizePhone,
+  maskPhone,
 };
