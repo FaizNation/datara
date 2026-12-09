@@ -1,5 +1,59 @@
 import api, { setAuthTokens, clearAuthTokens, getRefreshToken } from './api';
 
+export const DEFAULT_MENU_FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80';
+
+const LOCAL_MENU_IMAGES_KEY = 'rc_menu_images_override';
+
+export function getLocalMenuImageMap() {
+  try {
+    const raw = localStorage.getItem(LOCAL_MENU_IMAGES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalMenuImage(menuId, imageUrl) {
+  if (!menuId) return;
+  const map = getLocalMenuImageMap();
+  if (imageUrl) {
+    map[String(menuId)] = imageUrl;
+  } else {
+    delete map[String(menuId)];
+  }
+  localStorage.setItem(LOCAL_MENU_IMAGES_KEY, JSON.stringify(map));
+}
+
+/**
+ * Resolve menu photo from backend `image_url` (or local override cache while backend migration is pending),
+ * with smart fallback by menu name.
+ */
+export function resolveMenuImage(menu) {
+  const localMap = getLocalMenuImageMap();
+  const localOverride = menu?.id ? localMap[String(menu.id)] : '';
+  const explicit = (menu?.image_url || menu?.image || localOverride || '').trim();
+  if (explicit) return explicit;
+
+  const lower = (menu?.name || '').toLowerCase();
+  if (lower.includes('sate')) {
+    return 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('kambing') || lower.includes('zuppa')) {
+    return 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('bakso') || lower.includes('soto')) {
+    return 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('dawet') || lower.includes('es ') || lower.includes('dessert')) {
+    return 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('siomay') || lower.includes('dimsum')) {
+    return 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=600&q=80';
+  }
+  return DEFAULT_MENU_FALLBACK_IMAGE;
+}
+
 /**
  * Map a backend catalog menu (service.code === 'prasmanan') to the UI buffet tier shape.
  */
@@ -9,6 +63,9 @@ function mapPrasmananService(menu) {
     .map((s) => s.trim().replace(/\.$/, ''))
     .filter(Boolean);
 
+  const localMap = getLocalMenuImageMap();
+  const explicitImage = (menu.image_url || menu.image || localMap[String(menu.id)] || '').trim() || null;
+
   return {
     id: menu.id,
     menu_id: menu.id,
@@ -16,6 +73,8 @@ function mapPrasmananService(menu) {
     type: 'buffet',
     price_per_portion: Number(menu.price_per_portion),
     description: menu.description || '',
+    image_url: explicitImage,
+    image: explicitImage,
     min_portions: 100,
     menu_inclusions: inclusions,
     badge: menu.service_price?.label?.split('(')[0]?.trim() || 'Prasmanan',
@@ -26,6 +85,9 @@ function mapPrasmananService(menu) {
  * Map a backend catalog menu (service.code === 'joglo') to the UI Joglo menu shape.
  */
 function mapJogloMenu(menu) {
+  const localMap = getLocalMenuImageMap();
+  const explicitImage = (menu.image_url || menu.image || localMap[String(menu.id)] || '').trim() || null;
+
   return {
     id: menu.id,
     menu_id: menu.id,
@@ -33,6 +95,8 @@ function mapJogloMenu(menu) {
     category: menu.category?.name || 'Gubukan Spesial',
     price_per_portion: Number(menu.price_per_portion),
     description: menu.description || '',
+    image_url: explicitImage,
+    image: resolveMenuImage(menu),
   };
 }
 
@@ -166,8 +230,9 @@ function mapRecommendationItem(item, idx, eventSummary) {
  * Request recommendations from backend engine.
  */
 export async function fetchRecommendations({ eventType, invitations, budget, preferences }) {
+  const normalizedEventType = eventType === 'non-wedding' ? 'non_wedding' : eventType;
   const res = await api.post('/recommendations', {
-    event_type: eventType,
+    event_type: normalizedEventType,
     invitation_quantity: Number(invitations),
     budget: Number(budget),
     service_preferences: preferences,

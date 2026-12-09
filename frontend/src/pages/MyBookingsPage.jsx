@@ -15,6 +15,8 @@ import {
   UserCheck,
   Copy,
   Check,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
@@ -30,6 +32,7 @@ export default function MyBookingsPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
 
   const isGuestOnBackend = backendConnected && !customerUser;
@@ -289,14 +292,24 @@ export default function MyBookingsPage() {
                         placeholder="Email akun Anda"
                         className="px-3.5 py-2.5 rounded-lg border border-slate-border text-sm outline-none focus:border-primary"
                       />
-                      <input
-                        type="password"
-                        required
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Password"
-                        className="px-3.5 py-2.5 rounded-lg border border-slate-border text-sm outline-none focus:border-primary"
-                      />
+                      <div className="relative">
+                        <input
+                          type={showLoginPassword ? 'text' : 'password'}
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="Password"
+                          className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-slate-border text-sm outline-none focus:border-primary"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPassword((prev) => !prev)}
+                          aria-label={showLoginPassword ? 'Sembunyikan password' : 'Lihat password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-muted hover:text-primary transition-colors cursor-pointer"
+                        >
+                          {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
                     </div>
                     <button
                       type="submit"

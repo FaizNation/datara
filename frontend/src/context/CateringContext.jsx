@@ -8,7 +8,7 @@ import {
   INITIAL_TESTIMONIALS,
 } from '../data/mockData';
 import { generateRecommendations } from '../services/recommendationEngine';
-import { getAccessToken, getApiErrorMessage } from '../services/api';
+import { getAccessToken, clearAuthTokens, getApiErrorMessage } from '../services/api';
 import {
   fetchCatalogData,
   fetchAvailabilityMap,
@@ -21,12 +21,36 @@ import {
   submitBookingPayment,
   fetchMyBackendBookings,
   mapBackendBooking,
+  getLocalMenuImageMap,
+  saveLocalMenuImage,
 } from '../services/cateringApi';
+import {
+  fetchAdminDashboard,
+  fetchAdminBookings,
+  updateAdminBookingStatus,
+  verifyAdminPayment,
+  fetchAdminServices,
+  createAdminService,
+  updateAdminService,
+  deleteAdminService,
+  fetchAdminMenus,
+  createAdminMenu,
+  updateAdminMenu,
+  deleteAdminMenu,
+  fetchAdminBundles,
+  createAdminBundle,
+  updateAdminBundle,
+  deleteAdminBundle,
+  fetchAdminRules,
+  createAdminRule,
+  updateAdminRule,
+  deleteAdminRule,
+} from '../services/adminApi';
 
 const CateringContext = createContext();
 
 export function CateringProvider({ children }) {
-  // 1. Catalog State (hydrated from backend API, with local fallback)
+  // 1. Public Catalog State (hydrated from backend API, with local fallback)
   const [services, setServices] = useState(INITIAL_SERVICES);
   const [jogloMenus, setJogloMenus] = useState(INITIAL_JOGLO_MENUS);
   const [bundles, setBundles] = useState(INITIAL_BUNDLES);
@@ -34,7 +58,7 @@ export function CateringProvider({ children }) {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [backendConnected, setBackendConnected] = useState(false);
 
-  // 2. Bookings State
+  // 2. Customer Bookings State
   const [bookings, setBookings] = useState(() => {
     const saved = localStorage.getItem('rc_bookings');
     return saved ? JSON.parse(saved) : INITIAL_BOOKINGS;
@@ -51,7 +75,7 @@ export function CateringProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
 
-  // 4. Auth State (Hybrid Customer + Admin)
+  // 4. Auth State (Hybrid Customer + Backend Admin)
   const [customerUser, setCustomerUser] = useState(() => {
     const saved = localStorage.getItem('rc_customer_user');
     return saved ? JSON.parse(saved) : null;
@@ -62,7 +86,20 @@ export function CateringProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
 
-  // Load catalog & availability from backend on mount
+  // 5. Admin Backend Dataset
+  const [adminDashboardStats, setAdminDashboardStats] = useState({
+    bookings_by_status: {},
+    payments_by_status: {},
+    total_verified_revenue: 0,
+  });
+  const [adminBookings, setAdminBookings] = useState([]);
+  const [adminServices, setAdminServices] = useState([]);
+  const [adminMenus, setAdminMenus] = useState([]);
+  const [adminBundles, setAdminBundles] = useState([]);
+  const [adminRules, setAdminRules] = useState([]);
+  const [adminLoading, setAdminLoading] = useState(false);
+
+  // Load public catalog & availability from backend
   const refreshCatalogAndAvailability = useCallback(async () => {
     setCatalogLoading(true);
     try {
@@ -77,7 +114,6 @@ export function CateringProvider({ children }) {
       setAvailabilityMap(availMap);
       setBackendConnected(true);
     } catch {
-      // Keep mock fallback if backend is not reachable
       setBackendConnected(false);
     } finally {
       setCatalogLoading(false);
@@ -94,6 +130,40 @@ export function CateringProvider({ children }) {
     }
   }, []);
 
+  // Load all Admin data from /api/admin/*
+  const refreshAdminData = useCallback(async () => {
+    if (!getAccessToken()) return;
+    setAdminLoading(true);
+    try {
+      const [dashboard, bookingsRes, svcs, mns, bndls, rls] = await Promise.all([
+        fetchAdminDashboard(),
+        fetchAdminBookings({ limit: 100 }),
+        fetchAdminServices(),
+        fetchAdminMenus(),
+        fetchAdminBundles(),
+        fetchAdminRules(),
+      ]);
+
+      const localImages = getLocalMenuImageMap();
+      setAdminDashboardStats(dashboard);
+      setAdminBookings(bookingsRes.bookings);
+      setAdminServices(svcs);
+      setAdminMenus(
+        mns.map((m) => ({
+          ...m,
+          image_url: m.image_url || localImages[String(m.id)] || null,
+        }))
+      );
+      setAdminBundles(bndls);
+      setAdminRules(rls);
+      setBackendConnected(true);
+    } catch {
+      // Handled per-page or via auth interceptor
+    } finally {
+      setAdminLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     refreshCatalogAndAvailability();
   }, [refreshCatalogAndAvailability]);
@@ -101,23 +171,36 @@ export function CateringProvider({ children }) {
   // Restore authenticated user session if access_token exists
   useEffect(() => {
     const restoreSession = async () => {
-      if (!getAccessToken()) return;
+      if (!getAccessToken()) {
+        setAdminUser(null);
+        localStorage.removeItem('rc_admin_user');
+        return;
+      }
       try {
         const user = await fetchCurrentUser();
         if (user?.role === 'admin') {
           setAdminUser(user);
+          setCustomerUser(null);
           localStorage.setItem('rc_admin_user', JSON.stringify(user));
+          localStorage.removeItem('rc_customer_user');
+          await refreshAdminData();
         } else if (user) {
           setCustomerUser(user);
+          setAdminUser(null);
           localStorage.setItem('rc_customer_user', JSON.stringify(user));
+          localStorage.removeItem('rc_admin_user');
           await refreshMyBookings();
         }
       } catch {
-        // Token expired/invalid and refresh failed
+        clearAuthTokens();
+        setAdminUser(null);
+        setCustomerUser(null);
+        localStorage.removeItem('rc_admin_user');
+        localStorage.removeItem('rc_customer_user');
       }
     };
     restoreSession();
-  }, [refreshMyBookings]);
+  }, [refreshMyBookings, refreshAdminData]);
 
   useEffect(() => {
     localStorage.setItem('rc_bookings', JSON.stringify(bookings));
@@ -176,7 +259,6 @@ export function CateringProvider({ children }) {
       setRecommendationResult(result);
       return result;
     } catch (err) {
-      // Fallback to local engine if backend unreachable, otherwise surface backend validation error
       if (err?.response?.data?.message) {
         return { success: false, error: err.response.data.message };
       }
@@ -192,7 +274,9 @@ export function CateringProvider({ children }) {
       const payload = await loginWithEmail(email, password);
       const user = payload.user;
       setCustomerUser(user);
+      setAdminUser(null);
       localStorage.setItem('rc_customer_user', JSON.stringify(user));
+      localStorage.removeItem('rc_admin_user');
       await refreshMyBookings();
       return { success: true, user };
     } catch (err) {
@@ -205,7 +289,9 @@ export function CateringProvider({ children }) {
       const payload = await registerCustomerAccount({ name, email, password, phone });
       const user = payload.user;
       setCustomerUser(user);
+      setAdminUser(null);
       localStorage.setItem('rc_customer_user', JSON.stringify(user));
+      localStorage.removeItem('rc_admin_user');
       setBookings([]);
       return { success: true, user };
     } catch (err) {
@@ -224,8 +310,9 @@ export function CateringProvider({ children }) {
   // Create New Booking + Upload DP Payment (Backend API when authenticated)
   const submitBooking = async (bookingData) => {
     if (backendConnected && getAccessToken()) {
+      const rawType = bookingData.event_type || 'wedding';
       const backendPayload = {
-        event_type: bookingData.event_type || 'wedding',
+        event_type: rawType === 'non-wedding' ? 'non_wedding' : rawType,
         event_date: bookingData.event_date,
         event_time: bookingData.event_time || '11:00 WIB',
         location: bookingData.venue_address,
@@ -240,7 +327,6 @@ export function CateringProvider({ children }) {
 
       const created = await createBackendBooking(backendPayload);
 
-      // Submit initial DP payment record
       if (bookingData.dp_amount >= 1000000) {
         await submitBookingPayment(created.id, {
           amount: Number(bookingData.dp_amount),
@@ -265,7 +351,6 @@ export function CateringProvider({ children }) {
       return mapped;
     }
 
-    // Fallback local mock submission
     const now = new Date();
     const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
     const id = `RC-${yearMonth}-${String(bookings.length + 1).padStart(3, '0')}`;
@@ -283,68 +368,21 @@ export function CateringProvider({ children }) {
     return newBooking;
   };
 
-  // Admin Actions
-  const updateBookingStatus = (id, newStatus) => {
-    setBookings((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, booking_status: newStatus } : b))
-    );
-  };
-
-  const verifyPayment = (id) => {
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.id === id ? { ...b, payment_status: 'verified', booking_status: 'confirmed' } : b
-      )
-    );
-  };
-
-  const updateServicePrice = (id, newPrice) => {
-    setServices((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, price_per_portion: Number(newPrice) } : s))
-    );
-  };
-
-  const updateMenuItem = (id, updatedFields) => {
-    setJogloMenus((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, ...updatedFields } : m))
-    );
-  };
-
-  const addMenuItem = (item) => {
-    setJogloMenus((prev) => [...prev, { ...item, id: `joglo-${Date.now()}` }]);
-  };
-
-  const deleteMenuItem = (id) => {
-    setJogloMenus((prev) => prev.filter((m) => m.id !== id));
-  };
-
-  const updateBundle = (id, updatedFields) => {
-    setBundles((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, ...updatedFields } : b))
-    );
-  };
-
-  // Admin Auth Methods (tries backend API first, keeps demo fallback if offline)
+  // --- Admin Auth Methods (strictly authenticated against backend /api/auth/login) ---
   const loginAdmin = async (email, password) => {
     try {
       const payload = await loginWithEmail(email, password);
       if (payload?.user?.role !== 'admin') {
-        return { success: false, message: 'Akun ini bukan akun admin.' };
+        await logoutAccount();
+        return { success: false, message: 'Akses ditolak: akun ini bukan akun Admin.' };
       }
       setAdminUser(payload.user);
+      setCustomerUser(null);
       localStorage.setItem('rc_admin_user', JSON.stringify(payload.user));
-      return { success: true };
+      localStorage.removeItem('rc_customer_user');
+      await refreshAdminData();
+      return { success: true, user: payload.user };
     } catch (err) {
-      if (err?.code === 'ERR_NETWORK' && email === 'admin@rezacatering.com' && password === 'admin123') {
-        const user = {
-          name: 'Reza Admin Officer',
-          email: 'admin@rezacatering.com',
-          role: 'admin',
-        };
-        setAdminUser(user);
-        localStorage.setItem('rc_admin_user', JSON.stringify(user));
-        return { success: true };
-      }
       return {
         success: false,
         message: getApiErrorMessage(err, 'Kombinasi email atau kata sandi admin tidak tepat.'),
@@ -355,7 +393,99 @@ export function CateringProvider({ children }) {
   const logoutAdmin = async () => {
     await logoutAccount();
     setAdminUser(null);
+    setAdminBookings([]);
     localStorage.removeItem('rc_admin_user');
+  };
+
+  // --- Admin Backend Actions ---
+  const adminChangeBookingStatus = async (bookingBackendId, newStatus) => {
+    await updateAdminBookingStatus(bookingBackendId, newStatus);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminHandlePaymentVerification = async (paymentId, verification_status, rejection_reason = null) => {
+    await verifyAdminPayment(paymentId, { verification_status, rejection_reason });
+    await refreshAdminData();
+  };
+
+  const adminConfirmBookingWithPayments = async (booking) => {
+    // 1. Lock date quota & confirm booking first (throws 409 DATE_FULLY_BOOKED if date already has 3 confirmed)
+    await updateAdminBookingStatus(booking.backend_id, 'confirmed');
+    // 2. Verify any pending payments attached to this booking
+    const pendingPayments = (booking.payments || []).filter(
+      (p) => p.verification_status === 'pending'
+    );
+    for (const p of pendingPayments) {
+      await verifyAdminPayment(p.id, { verification_status: 'verified' });
+    }
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminAddService = async (payload) => {
+    await createAdminService(payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminEditService = async (id, payload) => {
+    await updateAdminService(id, payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminRemoveService = async (id) => {
+    await deleteAdminService(id);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminAddMenu = async (payload) => {
+    const created = await createAdminMenu(payload);
+    if (created?.id && payload.image_url !== undefined) {
+      saveLocalMenuImage(created.id, payload.image_url);
+    }
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminEditMenu = async (id, payload) => {
+    await updateAdminMenu(id, payload);
+    if (payload.image_url !== undefined) {
+      saveLocalMenuImage(id, payload.image_url);
+    }
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminRemoveMenu = async (id) => {
+    await deleteAdminMenu(id);
+    saveLocalMenuImage(id, null);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminAddBundle = async (payload) => {
+    await createAdminBundle(payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminEditBundle = async (id, payload) => {
+    await updateAdminBundle(id, payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminRemoveBundle = async (id) => {
+    await deleteAdminBundle(id);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminAddRule = async (payload) => {
+    await createAdminRule(payload);
+    await refreshAdminData();
+  };
+
+  const adminEditRule = async (id, payload) => {
+    await updateAdminRule(id, payload);
+    await refreshAdminData();
+  };
+
+  const adminRemoveRule = async (id) => {
+    await deleteAdminRule(id);
+    await refreshAdminData();
   };
 
   return (
@@ -382,15 +512,32 @@ export function CateringProvider({ children }) {
         logoutCustomer,
         refreshMyBookings,
         refreshCatalogAndAvailability,
-        updateBookingStatus,
-        verifyPayment,
-        updateServicePrice,
-        updateMenuItem,
-        addMenuItem,
-        deleteMenuItem,
-        updateBundle,
+        // Admin Auth & Data
         loginAdmin,
         logoutAdmin,
+        adminLoading,
+        adminDashboardStats,
+        adminBookings,
+        adminServices,
+        adminMenus,
+        adminBundles,
+        adminRules,
+        refreshAdminData,
+        adminChangeBookingStatus,
+        adminHandlePaymentVerification,
+        adminConfirmBookingWithPayments,
+        adminAddService,
+        adminEditService,
+        adminRemoveService,
+        adminAddMenu,
+        adminEditMenu,
+        adminRemoveMenu,
+        adminAddBundle,
+        adminEditBundle,
+        adminRemoveBundle,
+        adminAddRule,
+        adminEditRule,
+        adminRemoveRule,
       }}
     >
       {children}

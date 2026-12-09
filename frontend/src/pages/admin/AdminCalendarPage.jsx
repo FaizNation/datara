@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, CheckCircle2, AlertTriangle, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import StatusBadge from '../../components/common/StatusBadge';
 
 export default function AdminCalendarPage() {
-  const { bookings, checkDateAvailability } = useCatering();
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDayBookings, setSelectedDayBookings] = useState(null);
+  const { adminBookings } = useCatering();
+  const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedDateStr, setSelectedDateStr] = useState(null);
 
   const year = currentDate.getFullYear();
@@ -17,7 +17,7 @@ export default function AdminCalendarPage() {
 
   const monthNames = [
     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
   ];
 
   const firstDayIndex = new Date(year, month, 1).getDay();
@@ -29,11 +29,18 @@ export default function AdminCalendarPage() {
     return `${year}-${mm}-${dd}`;
   };
 
-  const handleDayClick = (dateStr) => {
-    setSelectedDateStr(dateStr);
-    const dayBookings = bookings.filter((b) => b.event_date === dateStr);
-    setSelectedDayBookings(dayBookings);
+  const getDayStats = (dateStr) => {
+    const dayAll = adminBookings.filter((b) => b.event_date === dateStr);
+    const confirmedCount = dayAll.filter((b) => b.booking_status === 'confirmed').length;
+    const pendingCount = dayAll.filter((b) => b.booking_status === 'pending').length;
+    const remainingSlots = Math.max(0, 3 - confirmedCount);
+    const isAvailable = confirmedCount < 3;
+    return { dayAll, confirmedCount, pendingCount, remainingSlots, isAvailable };
   };
+
+  const selectedDayBookings = selectedDateStr
+    ? adminBookings.filter((b) => b.event_date === selectedDateStr)
+    : [];
 
   return (
     <div className="space-y-6">
@@ -43,7 +50,7 @@ export default function AdminCalendarPage() {
             Kalender Kapasitas Operasional (Admin)
           </h1>
           <p className="text-xs sm:text-sm text-slate-muted">
-            Pantau dan pastikan batas maksimal 3 confirmed bookings per tanggal tetap terjaga untuk mencegah overbooking.
+            Pantau kuota maksimal 3 booking confirmed per tanggal beserta pengajuan pending langsung dari database.
           </p>
         </div>
       </div>
@@ -53,13 +60,13 @@ export default function AdminCalendarPage() {
         <div className="lg:col-span-8 bg-white border border-slate-border rounded-xl shadow-sm p-6 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-2xl font-bold text-primary">
-              {monthNames[month]} {year}
+              {monthNames[month]} <span className="font-sans tabular-nums font-extrabold">{year}</span>
             </h2>
             <div className="flex items-center gap-2">
-              <button onClick={prevMonth} className="p-2 border rounded hover:bg-slate-50">
+              <button type="button" onClick={prevMonth} className="p-2 border rounded hover:bg-slate-50 cursor-pointer">
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <button onClick={nextMonth} className="p-2 border rounded hover:bg-slate-50">
+              <button type="button" onClick={nextMonth} className="p-2 border rounded hover:bg-slate-50 cursor-pointer">
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -83,34 +90,53 @@ export default function AdminCalendarPage() {
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const dayNum = idx + 1;
               const dateStr = formatDateString(dayNum);
-              const avail = checkDateAvailability(dateStr);
+              const { confirmedCount, pendingCount, remainingSlots, isAvailable } = getDayStats(dateStr);
               const isSelected = selectedDateStr === dateStr;
 
               return (
                 <button
                   key={dateStr}
                   type="button"
-                  onClick={() => handleDayClick(dateStr)}
-                  className={`h-20 p-1.5 rounded-lg border text-left flex flex-col justify-between transition-all ${
-                    !avail.isAvailable
+                  onClick={() => setSelectedDateStr(dateStr)}
+                  className={`h-20 p-1.5 rounded-lg border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                    !isAvailable
                       ? 'bg-rose-50 border-rose-300'
-                      : avail.confirmedCount > 0
-                      ? 'bg-amber-50/70 border-amber-300'
-                      : 'bg-white hover:bg-slate-50 border-slate-border'
+                      : confirmedCount > 0
+                        ? 'bg-amber-50/70 border-amber-300'
+                        : pendingCount > 0
+                          ? 'bg-sky-50/60 border-sky-200'
+                          : 'bg-white hover:bg-slate-50 border-slate-border'
                   } ${isSelected ? 'ring-2 ring-primary font-bold' : ''}`}
                 >
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center tabular-nums">
                     <span className="text-xs font-bold text-primary">{dayNum}</span>
                     <span className="text-[10px] font-bold">
-                      {avail.confirmedCount}/3
+                      {confirmedCount}/3
                     </span>
                   </div>
 
-                  <span className={`text-[9px] font-semibold block leading-tight ${
-                    !avail.isAvailable ? 'text-rose-700' : avail.confirmedCount > 0 ? 'text-amber-800' : 'text-emerald-700'
-                  }`}>
-                    {!avail.isAvailable ? 'PENUH (3/3)' : avail.confirmedCount === 0 ? 'Kosong' : `Sisa ${avail.remainingSlots}`}
-                  </span>
+                  <div className="space-y-0.5">
+                    {pendingCount > 0 && (
+                      <span className="text-[9px] font-semibold text-sky-700 block leading-none">
+                        {pendingCount} Pending
+                      </span>
+                    )}
+                    <span
+                      className={`text-[9px] font-semibold block leading-tight ${
+                        !isAvailable
+                          ? 'text-rose-700'
+                          : confirmedCount > 0
+                            ? 'text-amber-800'
+                            : 'text-emerald-700'
+                      }`}
+                    >
+                      {!isAvailable
+                        ? 'PENUH (3/3)'
+                        : confirmedCount === 0
+                          ? 'Tersedia'
+                          : `Sisa ${remainingSlots}`}
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -127,24 +153,34 @@ export default function AdminCalendarPage() {
             <div className="space-y-4">
               <div className="p-3 rounded bg-surface-container text-xs">
                 <span className="text-slate-muted block font-semibold">Tanggal Terpilih:</span>
-                <span className="font-serif text-base font-bold text-primary">{selectedDateStr}</span>
+                <span className="font-sans tabular-nums text-base font-extrabold text-primary">
+                  {selectedDateStr}
+                </span>
               </div>
 
-              {selectedDayBookings && selectedDayBookings.length > 0 ? (
+              {selectedDayBookings.length > 0 ? (
                 <div className="space-y-3">
                   {selectedDayBookings.map((b) => (
-                    <div key={b.id} className="p-3 rounded-lg border border-slate-border space-y-1.5 text-xs">
+                    <div key={b.backend_id || b.id} className="p-3 rounded-lg border border-slate-border space-y-1.5 text-xs">
                       <div className="flex justify-between items-center">
                         <span className="font-mono font-bold text-primary">{b.id}</span>
-                        <StatusBadge type={b.booking_status} label={b.booking_status} size="sm" />
+                        <StatusBadge type={b.booking_status} size="sm" />
                       </div>
-                      <p className="font-semibold text-primary">{b.customer_name} ({b.customer_phone})</p>
+                      <p className="font-semibold text-primary">
+                        {b.customer_name} ({b.customer_phone})
+                      </p>
                       <p className="text-slate-muted truncate">{b.selected_service_name}</p>
-                      <p className="text-[11px] text-emerald-800 font-mono">
-                        DP: Rp{b.dp_amount.toLocaleString('id-ID')}
+                      <p className="text-[11px] text-emerald-800 font-sans tabular-nums font-semibold">
+                        DP: Rp{Number(b.dp_amount || 0).toLocaleString('id-ID')}
                       </p>
                     </div>
                   ))}
+                  <Link
+                    to="/admin/bookings"
+                    className="block text-center w-full py-2 rounded bg-primary text-white text-xs font-semibold hover:bg-navy-dark"
+                  >
+                    Kelola di Manajemen Booking
+                  </Link>
                 </div>
               ) : (
                 <p className="text-xs text-slate-muted py-6 text-center">

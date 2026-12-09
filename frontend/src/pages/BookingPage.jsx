@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ShieldCheck, AlertCircle, ArrowRight, Upload, CreditCard, Calendar, Info, UserCheck, LogIn, UserPlus, LogOut } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowRight, Upload, CreditCard, Calendar, Info, UserCheck, LogIn, UserPlus, LogOut, Eye, EyeOff } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { getApiErrorMessage } from '../services/api';
 import BookingStepper from '../components/common/BookingStepper';
@@ -41,6 +41,7 @@ export default function BookingPage() {
   const [authPhone, setAuthPhone] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
 
   // Fallback default config if user navigated directly without recommendation
   const config = selectedConfig || {
@@ -299,15 +300,25 @@ export default function BookingPage() {
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-primary uppercase">Password *</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={authPassword}
-                    onChange={(e) => setAuthPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
-                    className="w-full px-3 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showAuthPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder="Minimal 6 karakter"
+                      className="w-full pl-3 pr-9 py-2 rounded border border-slate-border text-sm outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthPassword((prev) => !prev)}
+                      aria-label={showAuthPassword ? 'Sembunyikan password' : 'Lihat password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-muted hover:text-primary transition-colors cursor-pointer"
+                    >
+                      {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="submit"

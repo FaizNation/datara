@@ -114,9 +114,9 @@ export default function RecommendationFormPage() {
 
                 <button
                   type="button"
-                  onClick={() => setEventType('non-wedding')}
-                  className={`p-4 rounded-lg border-2 text-left flex items-start gap-3 transition-all ${
-                    eventType === 'non-wedding'
+                  onClick={() => setEventType('non_wedding')}
+                  className={`p-4 rounded-lg border-2 text-left flex items-start gap-3 transition-all cursor-pointer ${
+                    eventType === 'non_wedding'
                       ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
                       : 'border-slate-border hover:border-slate-400 text-slate-muted'
                   }`}
