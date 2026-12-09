@@ -29,6 +29,15 @@ async function getBookingById(req, res, next) {
   }
 }
 
+async function trackBooking(req, res, next) {
+  try {
+    const booking = await bookingService.getBookingTracking(req.query);
+    return successResponse(res, booking, 'Booking tracking retrieved');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function getMyBookings(req, res, next) {
   try {
     const { rows, meta } = await bookingService.getMyBookings(req.user.id, req.query);
@@ -55,6 +64,7 @@ module.exports = {
   getAvailability,
   createBooking,
   getBookingById,
+  trackBooking,
   getMyBookings,
   submitPayment,
 };
