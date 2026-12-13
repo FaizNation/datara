@@ -1,8 +1,8 @@
 # Data Science: Reza Catering
 
-Hasil kerja learning path **Data Science Specialist** untuk Capstone Project (Asah 2026, A26-CS278), dengan mitra UMKM **Rumah Usaha Reza Catering** (Surabaya).
+Hasil kerja learning path **Data Science** untuk Capstone Project (Asah 2026, A26-CS278), dengan mitra UMKM **Rumah Usaha Reza Catering** (Surabaya).
 
-Anggota: Elvira Tiara dan Rizqi Aqilah .
+Tim: Elvira Tiara dan Rizqi Aqilah.
 
 > ⚠️ Seluruh data dalam folder ini adalah **data simulasi**, bukan transaksi riil. Kinerja model belum terbukti pada customer sungguhan.
 
@@ -23,6 +23,8 @@ data-science/
 ├── output_clean/                      # data bersih, laporan cleaning, ringkasan EDA, rekomendasi bisnis
 ├── output_model/                      # model rekomendasi paket dan hasil evaluasi
 ├── dashboard/                         # dashboard interaktif Streamlit
+├── data_dictionary/                   # kamus data seluruh tabel (CSV dan Markdown)
+├── katalog_menu/                      # katalog menu dan harga 
 ├── Data Science_Reza Catering.ipynb   # notebook utama (analisis dan modeling)
 └── README.md
 ```
@@ -88,7 +90,7 @@ streamlit run app.py
 
 Dashboard terbuka di `http://localhost:8501`. Jika perintah `streamlit` tidak dikenali, gunakan `python -m streamlit run app.py`.
 
-Folder `.streamlit` (berisi `config.toml` untuk tema navy-putih-gold) harus berada di dalam `dashboard/`, sejajar dengan `app.py`.
+Folder `.streamlit` (berisi `config.toml`) harus berada di dalam `dashboard/`, sejajar dengan `app.py`.
 
 Dashboard membaca data dari `output_clean/` (`bookings_clean.csv`, `kalender_clean.csv`, `rekomendasi_bisnis.csv`) dan `output_model/` (file evaluasi dan katalog). Jika `output_model/` tidak ada, tab model dilewati.
 
@@ -108,3 +110,5 @@ Buka `Data Science_Reza Catering.ipynb` dengan Jupyter, VS Code, atau Google Col
 | | `dataset_clean.xlsx` | Versi Excel data bersih |
 | | `laporan_cleaning.csv`, `hasil_assessing.csv` | Dokumentasi proses cleaning |
 | | `ringkasan_temuan_eda.csv`, `rekomendasi_bisnis.csv` | Temuan EDA dan rekomendasi |
+| `katalog_menu/` | `katalog_menu.csv` | 166 paket dan menu beserta harga, minimum order, popularitas, dan deskripsi |
+| `data_dictionary/` | `DATA_DICTIONARY.md`, `data_dictionary.csv` | Penjelasan setiap kolom pada seluruh tabel |
