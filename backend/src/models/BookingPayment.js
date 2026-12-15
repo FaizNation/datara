@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         defaultValue: 'dp',
       },
-      proof_url: { type: DataTypes.STRING(500), allowNull: false },
+      proof_url: { type: DataTypes.TEXT('long'), allowNull: false },
       payment_date: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
       verification_status: {
         type: DataTypes.ENUM('pending', 'verified', 'rejected'),

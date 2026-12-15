@@ -74,7 +74,7 @@ const updateBookingStatusSchema = z.object({
 const submitPaymentSchema = z.object({
   amount: z.number().positive(),
   payment_type: z.enum(['dp', 'installment', 'full']).optional().default('dp'),
-  proof_url: z.string().trim().min(3).max(500),
+  proof_url: z.string().trim().min(3),
 });
 
 const verifyPaymentSchema = z.object({

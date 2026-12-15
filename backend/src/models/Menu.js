@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) => {
       service_price_id: { type: DataTypes.INTEGER, allowNull: true },
       name: { type: DataTypes.STRING(150), allowNull: false },
       description: { type: DataTypes.TEXT, allowNull: true },
+      image_url: { type: DataTypes.TEXT('long'), allowNull: true },
       price_per_portion: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
       is_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
