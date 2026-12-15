@@ -150,7 +150,7 @@ export default function MenuPage() {
 
                   <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-slate-border">
                     <Link
-                      to="/recommendation"
+                      to={`/recommendation?menuId=${encodeURIComponent(item.menu_id || item.id)}&menuName=${encodeURIComponent(item.name)}&serviceType=buffet&portions=${simulatedPortions}`}
                       className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-navy-dark text-white text-xs sm:text-sm font-semibold py-3 rounded-lg transition-colors"
                     >
                       <Sparkles className="w-4 h-4 text-gold-accent" />
@@ -213,7 +213,7 @@ export default function MenuPage() {
 
                   <div className="p-3 bg-surface-container-low border-t border-slate-border">
                     <Link
-                      to="/recommendation"
+                      to={`/recommendation?menuId=${encodeURIComponent(joglo.menu_id || joglo.id)}&menuName=${encodeURIComponent(joglo.name)}&serviceType=joglo&portions=${simulatedPortions}`}
                       className="w-full inline-flex items-center justify-center gap-1 bg-white hover:bg-primary hover:text-white border border-primary text-primary text-xs font-semibold py-2 rounded transition-colors"
                     >
                       <span>Pilih di Rekomendasi</span>

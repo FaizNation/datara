@@ -11,6 +11,8 @@ export default function AdminServicesPage() {
     adminAddService,
     adminEditService,
     adminRemoveService,
+    showFeedback,
+    confirmAction,
   } = useCatering();
 
   // Prasmanan tier menus (service.code === 'prasmanan')
@@ -36,10 +38,12 @@ export default function AdminServicesPage() {
     if (isErr) {
       setErrorMessage(msg);
       setSuccessMessage('');
+      showFeedback({ type: 'error', title: 'Gagal Menyimpan Layanan', message: msg });
     } else {
       setSuccessMessage(msg);
       setErrorMessage('');
       setTimeout(() => setSuccessMessage(''), 3000);
+      showFeedback({ type: 'success', title: 'Layanan Berhasil Diperbarui', message: msg });
     }
   };
 
@@ -50,7 +54,10 @@ export default function AdminServicesPage() {
   };
 
   const handleSavePrasmanan = async (id) => {
-    if (Number(tempPrice) <= 0) return;
+    if (!Number(tempPrice) || Number(tempPrice) < 10000) {
+      notify('Harga per porsi wajib diisi minimal Rp10.000.', true);
+      return;
+    }
     setSaving(true);
     try {
       await adminEditMenu(id, {
@@ -86,6 +93,10 @@ export default function AdminServicesPage() {
 
   const handleSaveMasterService = async (e) => {
     e.preventDefault();
+    if (!svcCode.trim() || !svcName.trim()) {
+      notify('Kode layanan dan nama layanan wajib diisi.', true);
+      return;
+    }
     setSaving(true);
     try {
       if (editingServiceId) {
@@ -115,7 +126,12 @@ export default function AdminServicesPage() {
   };
 
   const handleDeleteMasterService = async (svc) => {
-    if (!window.confirm(`Hapus layanan "${svc.name}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Hapus Layanan',
+      message: `Layanan "${svc.name}" akan dihapus. Lanjutkan?`,
+      confirmLabel: 'Ya, Hapus',
+    });
+    if (!ok) return;
     try {
       await adminRemoveService(svc.id);
       notify(`Layanan "${svc.name}" berhasil dihapus.`);
@@ -295,7 +311,7 @@ export default function AdminServicesPage() {
         </div>
 
         {showServiceForm && (
-          <form onSubmit={handleSaveMasterService} className="bg-white border-2 border-primary/20 rounded-xl p-5 space-y-4 text-xs">
+          <form noValidate onSubmit={handleSaveMasterService} className="bg-white border-2 border-primary/20 rounded-xl p-5 space-y-4 text-xs">
             <h3 className="font-serif text-base font-bold text-primary border-b pb-2">
               {editingServiceId ? 'Edit Kategori Layanan' : 'Tambah Kategori Layanan Baru'}
             </h3>

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { CateringProvider } from './context/CateringContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import ChatbotWidget from './components/common/ChatbotWidget';
 
 // Customer Pages
 import LandingPage from './pages/LandingPage';
@@ -47,6 +48,7 @@ function CustomerLayout({ children }) {
         {children}
       </main>
       <Footer />
+      <ChatbotWidget />
     </div>
   );
 }

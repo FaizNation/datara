@@ -20,6 +20,8 @@ export default function AdminRulesPage() {
     adminAddRule,
     adminEditRule,
     adminRemoveRule,
+    showFeedback,
+    confirmAction,
   } = useCatering();
 
   const [showForm, setShowForm] = useState(false);
@@ -38,6 +40,9 @@ export default function AdminRulesPage() {
     setNotice({ type, text });
     if (type === 'success') {
       setTimeout(() => setNotice(null), 3000);
+      showFeedback({ type: 'success', title: 'Aturan Rekomendasi Diperbarui', message: text });
+    } else {
+      showFeedback({ type: 'error', title: 'Gagal Memproses Aturan', message: text });
     }
   };
 
@@ -71,6 +76,14 @@ export default function AdminRulesPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!code.trim() || !name.trim()) {
+      showMessage('Kode aturan dan nama konfigurasi wajib diisi.', 'error');
+      return;
+    }
+    if (!Number(priority) || Number(priority) < 1) {
+      showMessage('Prioritas urutan minimal 1.', 'error');
+      return;
+    }
     const bCount = Number(buffetSlots || 0);
     const jCount = Number(jogloSlots || 0);
 
@@ -114,7 +127,12 @@ export default function AdminRulesPage() {
   };
 
   const handleDelete = async (rule) => {
-    if (!window.confirm(`Hapus aturan "${rule.name}" dari database?`)) return;
+    const ok = await confirmAction({
+      title: 'Hapus Aturan Rekomendasi',
+      message: `Aturan "${rule.name}" akan dihapus permanen dari database. Lanjutkan?`,
+      confirmLabel: 'Ya, Hapus',
+    });
+    if (!ok) return;
     try {
       await adminRemoveRule(rule.id);
       showMessage(`Aturan "${rule.name}" berhasil dihapus.`);
@@ -166,7 +184,7 @@ export default function AdminRulesPage() {
       )}
 
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white border-2 border-primary/20 rounded-xl p-6 shadow-md space-y-4 text-xs">
+        <form noValidate onSubmit={handleSave} className="bg-white border-2 border-primary/20 rounded-xl p-6 shadow-md space-y-4 text-xs">
           <h3 className="font-serif text-lg font-bold text-primary border-b pb-2">
             {editingId ? 'Edit Aturan Rekomendasi' : 'Tambah Aturan Rekomendasi Baru'}
           </h3>

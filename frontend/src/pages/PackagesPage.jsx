@@ -1,15 +1,32 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, CheckCircle2, Star, Sparkles, ArrowRight, Info, Users, Calendar } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Info, Users, Calendar } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
-import StatusBadge from '../components/common/StatusBadge';
+import NumericInput from '../components/common/NumericInput';
 
 export default function PackagesPage() {
   const navigate = useNavigate();
-  const { bundles, setSelectedConfig } = useCatering();
+  const { bundles, preferredDate, setSelectedConfig, showFeedback } = useCatering();
   const [testInvitations, setTestInvitations] = useState(200);
 
   const handleSelectBundle = (bundle) => {
+    if (!testInvitations || testInvitations < 100) {
+      showFeedback({
+        type: 'error',
+        title: 'Jumlah Undangan Kurang dari 100',
+        message: 'Minimal pemesanan katering adalah 100 undangan. Silakan sesuaikan rencana jumlah undangan Anda terlebih dahulu.',
+      });
+      return;
+    }
+    if (testInvitations > bundle.max_invitations) {
+      showFeedback({
+        type: 'error',
+        title: 'Kapasitas Paket Tidak Mencukupi',
+        message: `Paket ${bundle.name} diperuntukkan maksimal ${bundle.max_invitations} undangan, sedangkan rencana Anda ${testInvitations} undangan. Silakan pilih paket bundling berkapasitas lebih besar atau gunakan Simulasi Rekomendasi.`,
+      });
+      return;
+    }
+
     setSelectedConfig({
       id: `bundle-${bundle.id}`,
       bundle_id: bundle.bundle_id || bundle.id,
@@ -51,6 +68,16 @@ export default function PackagesPage() {
           </p>
         </div>
 
+        {/* Saved Preferred Date Info (if user selected date on Calendar first) */}
+        {preferredDate && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs sm:text-sm text-emerald-900">
+            <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>
+              Tanggal rencana acara Anda (<strong className="font-sans tabular-nums">{preferredDate}</strong>) sudah tersimpan. Pilih salah satu paket bundling di bawah untuk melanjutkan.
+            </span>
+          </div>
+        )}
+
         {/* Capacity Tester Box */}
         <div className="p-4 sm:p-6 rounded-xl bg-white border border-slate-border shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -67,12 +94,10 @@ export default function PackagesPage() {
 
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-slate-muted">Undangan:</span>
-            <input
-              type="number"
-              min="100"
-              step="50"
+            <NumericInput
+              maxLength={5}
               value={testInvitations}
-              onChange={(e) => setTestInvitations(Number(e.target.value))}
+              onChange={setTestInvitations}
               className="w-32 px-3 py-1.5 rounded border border-slate-border font-bold text-primary text-sm focus:border-primary outline-none"
             />
             <span className="text-xs text-slate-muted">Undangan</span>
@@ -82,8 +107,8 @@ export default function PackagesPage() {
         {/* Bundles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
           {bundles.map((bundle) => {
-            const isCapacitySufficient = bundle.max_invitations >= testInvitations;
-            const isFeatured = bundle.id === 'bundle-2'; // Bundling 2 Kencana is best seller
+            const isCapacitySufficient = bundle.max_invitations >= (Number(testInvitations) || 0);
+            const isFeatured = bundle.code === 'bundling_2' || bundle.id === 'bundle-2';
 
             return (
               <div

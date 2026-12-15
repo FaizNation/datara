@@ -17,17 +17,22 @@ import {
   Check,
   Eye,
   EyeOff,
+  Phone,
 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
+import { getApiErrorMessage } from '../services/api';
+import { trackPublicBooking } from '../services/cateringApi';
 import StatusBadge from '../components/common/StatusBadge';
 
 export default function MyBookingsPage() {
-  const { bookings, customerUser, backendConnected, loginCustomer, logoutCustomer } = useCatering();
+  const { bookings, customerUser, backendConnected, loginCustomer, logoutCustomer, showFeedback } = useCatering();
   const [guestTab, setGuestTab] = useState('track'); // 'track' | 'login'
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [trackingCode, setTrackingCode] = useState('');
-  const [trackingResult, setTrackingResult] = useState(null); // { searched: string, booking: object | null }
+  const [trackingPhone, setTrackingPhone] = useState('');
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [trackingResult, setTrackingResult] = useState(null); // { searched: string, booking: object | null, errorMsg?: string }
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -40,11 +45,24 @@ export default function MyBookingsPage() {
   const handleCustomerLogin = async (e) => {
     e.preventDefault();
     setLoginError('');
+    if (!loginEmail.trim() || !loginPassword) {
+      const msg = 'Silakan isi alamat email dan kata sandi akun Anda.';
+      setLoginError(msg);
+      showFeedback({ type: 'error', title: 'Data Login Belum Lengkap', message: msg });
+      return;
+    }
     setLoginLoading(true);
     try {
-      const res = await loginCustomer(loginEmail, loginPassword);
+      const res = await loginCustomer(loginEmail.trim(), loginPassword);
       if (!res.success) {
         setLoginError(res.message);
+        showFeedback({ type: 'error', title: 'Gagal Masuk Akun', message: res.message });
+      } else {
+        showFeedback({
+          type: 'success',
+          title: 'Berhasil Masuk Akun',
+          message: `Selamat datang kembali, ${res.user?.name || 'Pelanggan'}! Riwayat pesanan Anda telah dimuat.`,
+        });
       }
     } finally {
       setLoginLoading(false);
@@ -69,29 +87,104 @@ export default function MyBookingsPage() {
         setCopiedId((prev) => (prev === text ? null : prev));
       }, 2000);
     } catch {
-      // Ignore clipboard failure silently
+      showFeedback({
+        type: 'error',
+        title: 'Gagal Menyalin',
+        message: 'ID reservasi tidak dapat disalin otomatis. Silakan blok dan salin teks ID secara manual.',
+      });
     }
   };
 
-  const handleTrackBooking = (e) => {
+  const handleTrackBooking = async (e) => {
     e.preventDefault();
-    const normalized = trackingCode.trim().replace(/^#/, '').toLowerCase();
-    if (!normalized) {
-      setTrackingResult(null);
+    const cleanedCode = trackingCode.trim().replace(/^#/, '');
+    const cleanedPhone = trackingPhone.trim();
+    if (!cleanedCode) {
+      showFeedback({
+        type: 'error',
+        title: 'Kode Booking Kosong',
+        message: 'Silakan masukkan kode booking atau kode invoice Anda terlebih dahulu.',
+      });
       return;
     }
 
+    if (backendConnected) {
+      if (!cleanedPhone) {
+        const msg = 'Silakan masukkan nomor WhatsApp / telepon yang terdaftar pada pesanan tersebut.';
+        setTrackingResult({
+          searched: cleanedCode,
+          booking: null,
+          errorMsg: msg,
+        });
+        showFeedback({ type: 'error', title: 'Nomor WhatsApp Belum Diisi', message: msg });
+        return;
+      }
+
+      setTrackingLoading(true);
+      try {
+        const tracked = await trackPublicBooking({
+          code: cleanedCode,
+          phone: cleanedPhone,
+        });
+        try {
+          sessionStorage.setItem('rc_last_tracked_booking', JSON.stringify(tracked));
+        } catch {
+          // Ignore sessionStorage errors
+        }
+        setTrackingResult({
+          searched: cleanedCode,
+          booking: tracked,
+        });
+        showFeedback({
+          type: 'success',
+          title: 'Pesanan Ditemukan',
+          message: `Data pesanan #${tracked.id} atas nama ${tracked.customer_name} berhasil ditemukan.`,
+        });
+      } catch (err) {
+        const status = err?.response?.status;
+        const msg =
+          status === 404
+            ? 'Pesanan tidak ditemukan atau kombinasi kode booking dan nomor WhatsApp tidak cocok.'
+            : getApiErrorMessage(err, 'Gagal melacak pesanan. Silakan periksa kembali kode dan nomor telepon Anda.');
+        setTrackingResult({
+          searched: cleanedCode,
+          booking: null,
+          errorMsg: msg,
+        });
+        showFeedback({ type: 'error', title: 'Pesanan Tidak Ditemukan', message: msg });
+      } finally {
+        setTrackingLoading(false);
+      }
+      return;
+    }
+
+    // Offline fallback lookup
+    const normalized = cleanedCode.toLowerCase();
     const match = bookings.find(
-      (b) => (b.id || '').trim().toLowerCase() === normalized
+      (b) => String(b.id || '').trim().toLowerCase() === normalized
     );
     setTrackingResult({
-      searched: trackingCode.trim().replace(/^#/, ''),
+      searched: cleanedCode,
       booking: match || null,
     });
+    if (match) {
+      showFeedback({
+        type: 'success',
+        title: 'Pesanan Ditemukan',
+        message: `Data pesanan #${match.id} berhasil ditemukan.`,
+      });
+    } else {
+      showFeedback({
+        type: 'error',
+        title: 'Pesanan Tidak Ditemukan',
+        message: `Kode booking ${cleanedCode} tidak terdaftar pada sistem.`,
+      });
+    }
   };
 
   const handleResetTracking = () => {
     setTrackingCode('');
+    setTrackingPhone('');
     setTrackingResult(null);
   };
 
@@ -115,6 +208,7 @@ export default function MyBookingsPage() {
     { key: 'all', label: `Semua (${bookings.length})` },
     { key: 'pending', label: `Menunggu (${bookings.filter((b) => b.booking_status === 'pending').length})` },
     { key: 'confirmed', label: `Terkonfirmasi (${bookings.filter((b) => b.booking_status === 'confirmed').length})` },
+    { key: 'completed', label: `Selesai (${bookings.filter((b) => b.booking_status === 'completed').length})` },
     { key: 'cancelled', label: `Dibatalkan (${bookings.filter((b) => b.booking_status === 'cancelled').length})` },
   ];
 
@@ -180,36 +274,53 @@ export default function MyBookingsPage() {
                       Cek Status Kode Booking / Invoice
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-muted">
-                      Masukkan kode reservasi Anda untuk memeriksa status pesanan tanpa harus masuk akun.
+                      Masukkan kode reservasi dan nomor WhatsApp pemesan untuk memeriksa status pesanan tanpa harus masuk akun.
                     </p>
                   </div>
 
-                  <form onSubmit={handleTrackBooking} className="flex flex-col sm:flex-row gap-3">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={trackingCode}
-                        onChange={(e) => setTrackingCode(e.target.value)}
-                        placeholder="Masukkan kode booking atau invoice..."
-                        className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-border text-sm focus:border-primary outline-none font-mono"
-                      />
-                      {trackingCode && (
-                        <button
-                          type="button"
-                          onClick={handleResetTracking}
-                          aria-label="Hapus pencarian kode booking"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-muted hover:text-primary cursor-pointer"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
+                  <form noValidate onSubmit={handleTrackBooking} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          required
+                          value={trackingCode}
+                          onChange={(e) => setTrackingCode(e.target.value)}
+                          placeholder="Kode booking (mis. RC-20261209-DEMO01)"
+                          className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-slate-border text-sm focus:border-primary outline-none font-mono"
+                        />
+                        {trackingCode && (
+                          <button
+                            type="button"
+                            onClick={handleResetTracking}
+                            aria-label="Hapus pencarian kode booking"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-muted hover:text-primary cursor-pointer"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="relative">
+                        <Phone className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="tel"
+                          required
+                          value={trackingPhone}
+                          onChange={(e) => setTrackingPhone(e.target.value)}
+                          placeholder="No. WhatsApp pemesan (08xx...)"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-border text-sm focus:border-primary outline-none font-sans tabular-nums"
+                        />
+                      </div>
                     </div>
+
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-2 bg-gold-accent hover:bg-gold-dark text-primary font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      disabled={trackingLoading}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-gold-accent hover:bg-gold-dark text-primary font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      <span>Lacak Pesanan</span>
+                      <span>{trackingLoading ? 'Melacak Pesanan...' : 'Lacak Pesanan'}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </form>
@@ -223,7 +334,7 @@ export default function MyBookingsPage() {
                               #{trackingResult.booking.id}
                             </span>
                             <StatusBadge type={trackingResult.booking.booking_status} />
-                            <span className="text-xs text-slate-muted inline-flex items-center gap-1">
+                            <span className="text-xs text-slate-muted inline-flex items-center gap-1 tabular-nums">
                               <Calendar className="w-3.5 h-3.5 text-gold-dark" />
                               {trackingResult.booking.event_date}
                             </span>
@@ -231,8 +342,8 @@ export default function MyBookingsPage() {
                           <p className="font-serif text-lg font-bold text-primary">
                             {trackingResult.booking.selected_service_name || 'Konfigurasi Catering'}
                           </p>
-                          <p className="text-xs sm:text-sm text-on-surface-variant">
-                            Pemesan: <strong className="text-primary">{trackingResult.booking.customer_name}</strong> • Total Rp{Number(trackingResult.booking.total_cost || 0).toLocaleString('id-ID')}
+                          <p className="text-xs sm:text-sm text-on-surface-variant tabular-nums">
+                            Pemesan: <strong className="text-primary">{trackingResult.booking.customer_name}</strong> ({trackingResult.booking.customer_phone}) • Total Rp{Number(trackingResult.booking.total_cost || 0).toLocaleString('id-ID')}
                           </p>
                         </div>
 
@@ -249,9 +360,14 @@ export default function MyBookingsPage() {
                       <div className="border border-rose-200 bg-rose-50/60 rounded-lg p-4 flex items-start gap-3 text-sm text-rose-800">
                         <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-semibold">Kode booking tidak ditemukan</p>
+                          <p className="font-semibold">Pesanan tidak ditemukan</p>
                           <p className="text-xs text-rose-700 mt-0.5">
-                            Pesanan dengan kode <span className="font-mono font-semibold">{trackingResult.searched}</span> tidak ditemukan. Jika Anda memiliki akun pemesan, silakan gunakan tab{' '}
+                            {trackingResult.errorMsg || (
+                              <>
+                                Pesanan dengan kode <span className="font-mono font-semibold">{trackingResult.searched}</span> tidak ditemukan.
+                              </>
+                            )}{' '}
+                            Jika Anda memiliki akun pemesan, silakan gunakan tab{' '}
                             <button
                               type="button"
                               onClick={() => setGuestTab('login')}
@@ -282,7 +398,7 @@ export default function MyBookingsPage() {
                     </div>
                   )}
 
-                  <form onSubmit={handleCustomerLogin} className="space-y-3">
+                  <form noValidate onSubmit={handleCustomerLogin} className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="email"
@@ -401,7 +517,11 @@ export default function MyBookingsPage() {
                 {filteredBookings.map((booking) => {
                   const dp = Number(booking.dp_amount || 0);
                   const total = Number(booking.total_cost || 0);
-                  const remaining = Math.max(0, total - dp);
+                  const remaining =
+                    booking.remaining_amount !== undefined
+                      ? Number(booking.remaining_amount)
+                      : Math.max(0, total - dp);
+                  const isPaymentRejected = booking.payment_status === 'rejected';
 
                   return (
                     <div
@@ -432,6 +552,11 @@ export default function MyBookingsPage() {
                             </span>
                           )}
                           <StatusBadge type={booking.booking_status} />
+                          {isPaymentRejected && (
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                              Bukti DP Ditolak — Unggah Ulang
+                            </span>
+                          )}
                           <span className="text-xs text-slate-muted inline-flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 text-gold-dark" />
                             {booking.event_date}

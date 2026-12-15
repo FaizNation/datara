@@ -14,6 +14,7 @@ export default function StatusBadge({ type, label, size = 'md' }) {
     limited: 'bg-amber-50 text-amber-800 border border-amber-200',
     pending: 'bg-amber-50 text-amber-900 border border-amber-300',
     confirmed: 'bg-emerald-50 text-emerald-900 border border-emerald-300',
+    completed: 'bg-sky-50 text-sky-900 border border-sky-300',
     cancelled: 'bg-rose-50 text-rose-900 border border-rose-200',
     closed: 'bg-slate-100 text-slate-700 border border-slate-200',
 
@@ -26,14 +27,25 @@ export default function StatusBadge({ type, label, size = 'md' }) {
     luxury: 'bg-navy-dark text-gold-light border border-gold/30 font-serif',
   };
 
+  const defaultLabels = {
+    pending: 'Menunggu Verifikasi',
+    confirmed: 'Terkonfirmasi',
+    completed: 'Acara Selesai',
+    cancelled: 'Dibatalkan',
+    available: 'Tersedia',
+    limited: 'Terbatas',
+    full: 'Penuh',
+  };
+
   const resolvedStyle = typeStyles[type] || 'bg-slate-100 text-slate-800 border border-slate-200';
+  const displayLabel = label || defaultLabels[type] || type;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-sans uppercase rounded-full ${sizeClasses[size]} ${resolvedStyle}`}
+      className={`inline-flex items-center gap-1.5 font-sans font-semibold uppercase rounded-full ${sizeClasses[size]} ${resolvedStyle}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
-      {label}
+      {displayLabel}
     </span>
   );
 }

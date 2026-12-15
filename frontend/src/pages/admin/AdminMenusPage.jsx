@@ -11,37 +11,8 @@ import {
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import { getApiErrorMessage } from '../../services/api';
-import { resolveMenuImage, DEFAULT_MENU_FALLBACK_IMAGE } from '../../services/cateringApi';
-
-/**
- * Compress a local image File into a lightweight JPEG data URL (max width 640px)
- * so it stays well within Express's 2MB JSON body limit.
- */
-function compressImageFile(file, maxWidth = 640, quality = 0.78) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-    reader.onload = () => {
-      const img = new window.Image();
-      img.onerror = () => reject(new Error('Format file gambar tidak didukung.'));
-      img.onload = () => {
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const targetWidth = Math.round(img.width * scale);
-        const targetHeight = Math.round(img.height * scale);
-
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
+import { resolveMenuImage, DEFAULT_MENU_FALLBACK_IMAGE, compressImageFile } from '../../services/cateringApi';
+import NumericInput from '../../components/common/NumericInput';
 
 export default function AdminMenusPage() {
   const {
@@ -50,6 +21,8 @@ export default function AdminMenusPage() {
     adminAddMenu,
     adminEditMenu,
     adminRemoveMenu,
+    showFeedback,
+    confirmAction,
   } = useCatering();
 
   const [filterService, setFilterService] = useState('all'); // 'all' | 'prasmanan' | 'joglo'
@@ -93,6 +66,9 @@ export default function AdminMenusPage() {
     setNotice({ type, text });
     if (type === 'success') {
       setTimeout(() => setNotice(null), 3000);
+      showFeedback({ type: 'success', title: 'Katalog Menu Diperbarui', message: text });
+    } else {
+      showFeedback({ type: 'error', title: 'Gagal Memproses Menu', message: text });
     }
   };
 
@@ -140,6 +116,14 @@ export default function AdminMenusPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (name.trim().length < 2) {
+      showMessage('Nama menu wajib diisi minimal 2 karakter.', 'error');
+      return;
+    }
+    if (!price || Number(price) < 1000) {
+      showMessage('Harga per porsi wajib diisi minimal Rp1.000.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -168,7 +152,12 @@ export default function AdminMenusPage() {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Hapus menu "${item.name}" dari database?`)) return;
+    const ok = await confirmAction({
+      title: 'Hapus Menu',
+      message: `Menu "${item.name}" akan dihapus permanen dari database. Lanjutkan?`,
+      confirmLabel: 'Ya, Hapus',
+    });
+    if (!ok) return;
     try {
       await adminRemoveMenu(item.id);
       showMessage(`Menu "${item.name}" berhasil dihapus.`);
@@ -259,7 +248,7 @@ export default function AdminMenusPage() {
             {editingId ? 'Edit Data & Foto Menu' : 'Tambah Menu Baru'}
           </h3>
 
-          <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <form noValidate onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="space-y-1">
               <label className="font-bold text-primary">Nama Menu *</label>
               <input
@@ -320,13 +309,11 @@ export default function AdminMenusPage() {
 
             <div className="space-y-1">
               <label className="font-bold text-primary">Harga Satuan Per Porsi (Rp) *</label>
-              <input
-                type="number"
-                min="1000"
-                step="500"
-                required
+              <NumericInput
+                thousands
+                maxLength={10}
                 value={price}
-                onChange={(e) => setPrice(Number(e.target.value))}
+                onChange={setPrice}
                 className="w-full p-2 rounded border border-slate-border font-sans tabular-nums font-bold text-primary outline-none focus:border-primary"
               />
             </div>

@@ -5,7 +5,7 @@ import { useCatering } from '../../context/CateringContext';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
-  const { loginAdmin, adminUser } = useCatering();
+  const { loginAdmin, adminUser, showFeedback } = useCatering();
 
   const [email, setEmail] = useState('admin@rezacatering.com');
   const [password, setPassword] = useState('AdminReza123!');
@@ -20,13 +20,29 @@ export default function AdminLoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    if (!email.trim() || !password) {
+      const msg = 'Silakan masukkan email dan kata sandi admin.';
+      setError(msg);
+      showFeedback({ type: 'error', title: 'Data Login Belum Lengkap', message: msg });
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const result = await loginAdmin(email, password);
+      const result = await loginAdmin(email.trim(), password);
       if (result.success) {
         navigate('/admin', { replace: true });
+        showFeedback({
+          type: 'success',
+          title: 'Login Admin Berhasil',
+          message: `Selamat bertugas, ${result.user?.name || 'Admin'}!`,
+        });
       } else {
         setError(result.message);
+        showFeedback({
+          type: 'error',
+          title: 'Login Admin Gagal',
+          message: result.message,
+        });
       }
     } finally {
       setIsSubmitting(false);
@@ -59,7 +75,7 @@ export default function AdminLoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form noValidate onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-1">
             <label className="text-xs font-bold text-primary uppercase">Email Admin</label>
             <div className="relative">

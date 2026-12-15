@@ -18,23 +18,36 @@ export default function AdminBookingsPage() {
     adminChangeBookingStatus,
     adminHandlePaymentVerification,
     adminConfirmBookingWithPayments,
+    showFeedback,
+    confirmAction,
   } = useCatering();
 
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [previewProofUrl, setPreviewProofUrl] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const showNotice = (msg, isError = false) => {
+  const showNotice = (msg, isError = false, customTitle = '') => {
     if (isError) {
       setErrorMsg(msg);
       setSuccessMsg('');
+      showFeedback({
+        type: 'error',
+        title: customTitle || 'Proses Gagal',
+        message: msg,
+      });
     } else {
       setSuccessMsg(msg);
       setErrorMsg('');
       setTimeout(() => setSuccessMsg(''), 3500);
+      showFeedback({
+        type: 'success',
+        title: customTitle || 'Perubahan Berhasil Disimpan',
+        message: msg,
+      });
     }
   };
 
@@ -75,9 +88,13 @@ export default function AdminBookingsPage() {
       pending: 'mengembalikan ke status pending',
       confirmed: 'mengonfirmasi',
     };
-    if (!window.confirm(`Apakah Anda yakin ingin ${labelMap[newStatus] || 'mengubah status'} booking ${booking.id}?`)) {
-      return;
-    }
+    const ok = await confirmAction({
+      title: `Konfirmasi ${labelMap[newStatus] || 'perubahan status'}`,
+      message: `Apakah Anda yakin ingin ${labelMap[newStatus] || 'mengubah status'} booking ${booking.id}?`,
+      confirmLabel: 'Ya, Lanjutkan',
+      tone: newStatus === 'cancelled' ? 'danger' : 'primary',
+    });
+    if (!ok) return;
 
     setActionLoadingId(booking.backend_id);
     setErrorMsg('');
@@ -97,8 +114,15 @@ export default function AdminBookingsPage() {
   const handleVerifySinglePayment = async (paymentId, status) => {
     let reason = null;
     if (status === 'rejected') {
-      reason = window.prompt('Masukkan alasan penolakan bukti pembayaran:', 'Bukti transfer belum sesuai / tidak terbaca');
-      if (reason === null) return;
+      reason = await confirmAction({
+        title: 'Tolak Bukti Pembayaran',
+        message: 'Tuliskan alasan penolakan agar pelanggan mengetahui apa yang perlu diperbaiki.',
+        confirmLabel: 'Tolak Pembayaran',
+        inputLabel: 'Alasan penolakan',
+        inputDefault: 'Bukti transfer belum sesuai / tidak terbaca',
+        inputRequired: true,
+      });
+      if (!reason) return;
     }
 
     setActionLoadingId(`pay-${paymentId}`);
@@ -359,15 +383,23 @@ export default function AdminBookingsPage() {
                           {p.rejection_reason ? ` — ${p.rejection_reason}` : ''}
                         </p>
                         {p.proof_url && (
-                          <a
-                            href={p.proof_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-primary underline hover:text-gold-dark"
-                          >
-                            <span>Lihat Bukti Transfer</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+                          <div className="pt-1 flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewProofUrl(p.proof_url)}
+                              className="group inline-flex items-center gap-2 text-[11px] text-primary hover:text-gold-dark cursor-pointer"
+                            >
+                              <img
+                                src={p.proof_url}
+                                alt="Bukti Transfer"
+                                className="w-10 h-10 object-cover rounded border border-slate-border group-hover:border-primary"
+                              />
+                              <span className="underline font-semibold inline-flex items-center gap-1">
+                                Perbesar Bukti Transfer
+                                <ExternalLink className="w-3 h-3" />
+                              </span>
+                            </button>
+                          </div>
                         )}
                       </div>
 
@@ -433,6 +465,39 @@ export default function AdminBookingsPage() {
               >
                 Tutup
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* LIGHTBOX PREVIEW BUKTI TRANSFER */}
+      {previewProofUrl && (
+        <div
+          onClick={() => setPreviewProofUrl(null)}
+          className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between border-b pb-2">
+              <span className="text-xs font-bold text-primary uppercase">
+                Pratinjau Bukti Pembayaran DP
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewProofUrl(null)}
+                className="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-xs font-semibold text-primary cursor-pointer"
+              >
+                Tutup ✕
+              </button>
+            </div>
+            <div className="max-h-[75vh] overflow-auto flex items-center justify-center bg-surface-container-low rounded-lg p-2">
+              <img
+                src={previewProofUrl}
+                alt="Bukti Transfer Penuh"
+                className="max-h-[70vh] w-auto object-contain rounded"
+              />
             </div>
           </div>
         </div>

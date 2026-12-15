@@ -23,18 +23,67 @@ export function clearAuthTokens() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
+const ERROR_CODE_MESSAGES = {
+  INVALID_EVENT_DATE: 'Tanggal acara tidak valid atau sudah terlewat. Silakan pilih tanggal mulai hari ini.',
+  DATE_OUT_OF_RANGE: 'Tanggal acara melebihi batas pemesanan maksimal 1 tahun (365 hari) ke depan.',
+  DATE_FULLY_BOOKED: 'Mohon maaf, kuota pada tanggal tersebut sudah penuh (3/3 acara terkonfirmasi). Silakan pilih tanggal lain.',
+  MIN_INVITATIONS_NOT_MET: 'Jumlah undangan minimal adalah 100 undangan sesuai ketentuan Reza Catering.',
+  BUNDLE_CAPACITY_EXCEEDED: 'Jumlah undangan melebihi batas kapasitas maksimal paket bundling yang dipilih.',
+  BUNDLE_CUSTOMIZATION_NOT_ALLOWED: 'Paket bundling bersifat tetap dan tidak dapat dikustomisasi.',
+  MIN_DP_NOT_MET: 'Nominal Down Payment (DP) minimal adalah Rp1.000.000.',
+  PAYMENT_EXCEEDS_TOTAL: 'Nominal pembayaran melebihi sisa tagihan pemesanan.',
+  INVALID_PAYMENT_AMOUNT: 'Nominal pembayaran harus lebih besar dari Rp0.',
+  PRICE_MANIPULATION_DETECTED: 'Terjadi ketidaksesuaian perhitungan harga dengan server. Silakan ulangi pemilihan paket.',
+  EMAIL_EXISTS: 'Alamat email ini sudah terdaftar. Silakan gunakan menu Masuk Akun atau email lain.',
+  BOOKING_NOT_FOUND: 'Data pesanan tidak ditemukan. Pastikan kode booking dan nomor WhatsApp sudah sesuai.',
+  PHONE_REQUIRED: 'Nomor WhatsApp pemesan wajib diisi untuk melacak pesanan.',
+  INVALID_PHONE: 'Format nomor WhatsApp tidak valid.',
+  INVALID_EVENT_TYPE: 'Jenis acara yang dipilih tidak valid.',
+  TOO_MANY_REQUESTS: 'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu beberapa menit lalu coba lagi.',
+};
+
 /**
- * Extract user-friendly error message from an Axios error response.
+ * Extract user-friendly Indonesian error message from an Axios error response.
  */
 export function getApiErrorMessage(error, fallback = 'Terjadi kesalahan saat menghubungi server.') {
-  if (error?.response?.status === 429) {
-    return (
-      error.response?.data?.message ||
-      'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu beberapa menit lalu coba lagi.'
-    );
+  const status = error?.response?.status;
+  const code = error?.response?.data?.code;
+  const rawMessage = error?.response?.data?.message || '';
+  const details = error?.response?.data?.details;
+
+  if (code && ERROR_CODE_MESSAGES[code]) {
+    return ERROR_CODE_MESSAGES[code];
   }
-  if (error?.response?.data?.message) {
-    return error.response.data.message;
+
+  if (status === 429) {
+    const retryAfterSec = Number(error?.response?.headers?.['retry-after'] || 0);
+    if (retryAfterSec > 0) {
+      const mins = Math.max(1, Math.ceil(retryAfterSec / 60));
+      return `Batas keamanan percobaan autentikasi server (maks. 20 permintaan / 15 menit) sedang penuh. Silakan tunggu sekitar ${mins} menit atau restart terminal server backend untuk mereset segera.`;
+    }
+    return ERROR_CODE_MESSAGES.TOO_MANY_REQUESTS;
+  }
+
+  if (rawMessage.toLowerCase().includes('invalid email or password')) {
+    return 'Email atau kata sandi yang Anda masukkan tidak sesuai. Silakan periksa kembali.';
+  }
+
+  if (code === 'VALIDATION_ERROR' && Array.isArray(details) && details.length > 0) {
+    const first = details[0];
+    if (first?.path?.includes('location')) {
+      return 'Alamat gedung / lokasi acara terlalu singkat. Mohon isi alamat lengkap minimal 3 karakter.';
+    }
+    if (first?.path?.includes('password')) {
+      return 'Kata sandi minimal terdiri dari 6 karakter.';
+    }
+    if (first?.path?.includes('email')) {
+      return 'Format alamat email tidak valid.';
+    }
+    return `Data belum sesuai: ${first.message}`;
+  }
+
+  if (rawMessage) {
+    return rawMessage;
   }
   if (error?.code === 'ERR_NETWORK') {
     return 'Tidak dapat terhubung ke server backend. Pastikan server backend aktif di port 5000.';

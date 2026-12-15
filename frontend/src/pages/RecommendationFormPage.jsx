@@ -1,23 +1,44 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Sparkles, Users, DollarSign, Calendar, Info, CheckCircle2, AlertCircle, ArrowRight, Heart, Utensils, Soup, Package } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Sparkles, Users, Calendar, AlertCircle, ArrowRight, Heart, Utensils, Soup, Package, X, CheckCircle2 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { calculateEstimatedAttendees } from '../services/recommendationEngine';
 import BookingStepper from '../components/common/BookingStepper';
+import NumericInput from '../components/common/NumericInput';
 
 export default function RecommendationFormPage() {
   const navigate = useNavigate();
-  const { runRecommendation } = useCatering();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { runRecommendation, preferredDate, showFeedback } = useCatering();
+
+  const initialPortionsParam = Number(searchParams.get('portions') || 0);
+  const initialMenuId = searchParams.get('menuId') || '';
+  const initialMenuName = searchParams.get('menuName') || '';
+  const initialServiceType = searchParams.get('serviceType') || '';
 
   const [eventType, setEventType] = useState('wedding');
-  const [invitations, setInvitations] = useState(200);
+  const [invitations, setInvitations] = useState(() => {
+    if (initialPortionsParam >= 160) {
+      return Math.max(100, Math.round(initialPortionsParam / 1.6 / 10) * 10);
+    }
+    return 200;
+  });
   const [budget, setBudget] = useState(15000000);
   const [preferences, setPreferences] = useState(['buffet', 'joglo', 'bundle']);
+  const [preferredMenu, setPreferredMenu] = useState(() =>
+    initialMenuName
+      ? {
+          id: initialMenuId,
+          name: initialMenuName,
+          serviceType: initialServiceType,
+        }
+      : null
+  );
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Live calculation of attendees (PRD 3.1)
-  const estimatedAttendees = calculateEstimatedAttendees(eventType, invitations);
+  const estimatedAttendees = calculateEstimatedAttendees(eventType, Number(invitations) || 0);
 
   const togglePreference = (pref) => {
     if (preferences.includes(pref)) {
@@ -31,29 +52,54 @@ export default function RecommendationFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (invitations < 100) {
-      setError('Jumlah undangan minimal adalah 100 undangan sesuai ketentuan Reza Catering.');
+    if (!invitations || invitations < 100) {
+      const msg = 'Jumlah undangan minimal adalah 100 undangan sesuai ketentuan operasional Reza Catering.';
+      setError(msg);
+      showFeedback({
+        type: 'error',
+        title: 'Jumlah Undangan Belum Memenuhi Syarat',
+        message: msg,
+      });
       return;
     }
-    if (budget < 1000000) {
-      setError('Silakan masukkan anggaran yang realistis untuk pemesanan catering.');
+    if (!budget || budget < 1000000) {
+      const msg = 'Silakan masukkan anggaran minimal Rp1.000.000 untuk kalkulasi simulasi katering.';
+      setError(msg);
+      showFeedback({
+        type: 'error',
+        title: 'Anggaran Belum Sesuai',
+        message: msg,
+      });
       return;
     }
 
     setError('');
     setIsSubmitting(true);
     try {
+      const numericPrefId = Number(preferredMenu?.id);
+      const effectivePrefs =
+        preferredMenu?.serviceType && !preferences.includes(preferredMenu.serviceType)
+          ? [...preferences, preferredMenu.serviceType]
+          : preferences;
+
       const result = await runRecommendation({
         eventType,
         invitations,
         budget,
-        preferences
+        preferences: effectivePrefs,
+        menuPreferences: Number.isInteger(numericPrefId) && numericPrefId > 0 ? [numericPrefId] : [],
+        preferredMenuName: preferredMenu?.name || '',
       });
 
       if (result.success) {
         navigate('/recommendation/results');
       } else {
         setError(result.error);
+        showFeedback({
+          type: 'error',
+          title: 'Kalkulasi Rekomendasi Gagal',
+          message: result.error || 'Tidak dapat menyusun rekomendasi untuk data yang dimasukkan.',
+        });
       }
     } finally {
       setIsSubmitting(false);
@@ -85,9 +131,45 @@ export default function RecommendationFormPage() {
           </div>
         )}
 
+        {/* Saved Date or Selected Menu Context Banners */}
+        {(preferredMenu || preferredDate) && (
+          <div className="space-y-3">
+            {preferredMenu && (
+              <div className="p-4 rounded-xl bg-amber-50 border border-gold-dark/35 flex items-center justify-between gap-3 text-xs sm:text-sm">
+                <div className="flex items-center gap-2.5 text-primary">
+                  <CheckCircle2 className="w-5 h-5 text-gold-dark shrink-0" />
+                  <span>
+                    Prioritas Menu Pilihan dari Katalog: <strong>{preferredMenu.name}</strong> (akan diprioritaskan dalam kombinasi rekomendasi)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreferredMenu(null);
+                    setSearchParams({});
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-muted hover:text-rose-700 shrink-0 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Hapus</span>
+                </button>
+              </div>
+            )}
+
+            {preferredDate && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs sm:text-sm text-emerald-900">
+                <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>
+                  Tanggal rencana acara Anda (<strong className="font-sans tabular-nums">{preferredDate}</strong>) telah tersimpan dan siap dilanjutkan setelah memilih paket.
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Card Form */}
         <div className="bg-white border border-slate-border rounded-xl shadow-md p-6 sm:p-10 space-y-8">
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form noValidate onSubmit={handleSubmit} className="space-y-8">
             {/* 1. Jenis Acara */}
             <div className="space-y-3">
               <label className="block text-sm font-bold text-primary uppercase tracking-wider">
@@ -143,12 +225,10 @@ export default function RecommendationFormPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                 <div className="sm:col-span-6 relative">
-                  <input
-                    type="number"
-                    min="100"
-                    step="10"
+                  <NumericInput
+                    maxLength={5}
                     value={invitations}
-                    onChange={(e) => setInvitations(Number(e.target.value))}
+                    onChange={setInvitations}
                     className="w-full text-lg font-bold px-4 py-3 rounded border border-slate-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                     placeholder="Contoh: 200"
                     required
@@ -174,7 +254,7 @@ export default function RecommendationFormPage() {
                 </div>
               </div>
 
-              {invitations < 100 && (
+              {invitations !== '' && invitations < 100 && (
                 <p className="text-xs text-rose-600 font-medium">
                   * Jumlah undangan belum memenuhi batas minimal pemesanan (100 undangan).
                 </p>
@@ -196,12 +276,11 @@ export default function RecommendationFormPage() {
                 <span className="absolute left-4 top-3.5 text-base font-bold text-primary">
                   Rp
                 </span>
-                <input
-                  type="number"
-                  min="1000000"
-                  step="500000"
+                <NumericInput
+                  thousands
+                  maxLength={14}
                   value={budget}
-                  onChange={(e) => setBudget(Number(e.target.value))}
+                  onChange={setBudget}
                   className="w-full text-lg font-bold pl-12 pr-4 py-3 rounded border border-slate-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                   placeholder="Contoh: 15000000"
                   required
@@ -293,12 +372,8 @@ export default function RecommendationFormPage() {
             <div className="pt-4 border-t border-slate-border">
               <button
                 type="submit"
-                disabled={invitations < 100 || isSubmitting}
-                className={`w-full py-4 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md transition-all ${
-                  invitations >= 100 && !isSubmitting
-                    ? 'bg-primary hover:bg-navy-dark text-white cursor-pointer'
-                    : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                }`}
+                disabled={isSubmitting}
+                className="w-full py-4 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md transition-all bg-primary hover:bg-navy-dark text-white cursor-pointer disabled:opacity-60"
               >
                 <Sparkles className="w-5 h-5 text-gold-accent" />
                 <span>{isSubmitting ? 'Menghitung Rekomendasi...' : 'Kalkulasi & Tampilkan Rekomendasi Pintar'}</span>

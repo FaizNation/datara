@@ -9,6 +9,8 @@ export default function AdminBundlesPage() {
     adminAddBundle,
     adminEditBundle,
     adminRemoveBundle,
+    showFeedback,
+    confirmAction,
   } = useCatering();
 
   const [editingId, setEditingId] = useState(null);
@@ -32,6 +34,9 @@ export default function AdminBundlesPage() {
     setNotice({ type, text });
     if (type === 'success') {
       setTimeout(() => setNotice(null), 3000);
+      showFeedback({ type: 'success', title: 'Paket Bundling Diperbarui', message: text });
+    } else {
+      showFeedback({ type: 'error', title: 'Gagal Memproses Bundling', message: text });
     }
   };
 
@@ -43,7 +48,19 @@ export default function AdminBundlesPage() {
     setTempCapacity(Number(bundle.capacity_invitations));
   };
 
+  const validateBundle = (name, price, capacity) => {
+    if (String(name).trim().length < 2) return 'Nama paket wajib diisi minimal 2 karakter.';
+    if (!Number(price) || Number(price) < 1000000) return 'Harga paket minimal Rp1.000.000.';
+    if (!Number(capacity) || Number(capacity) < 100) return 'Kapasitas undangan minimal 100.';
+    return '';
+  };
+
   const handleSaveEdit = async (id) => {
+    const problem = validateBundle(tempName, tempPrice, tempCapacity);
+    if (problem) {
+      showMessage(problem, 'error');
+      return;
+    }
     setSaving(true);
     try {
       await adminEditBundle(id, {
@@ -63,6 +80,15 @@ export default function AdminBundlesPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    if (!newCode.trim()) {
+      showMessage('Kode unik paket wajib diisi.', 'error');
+      return;
+    }
+    const problem = validateBundle(newName, newPrice, newCapacity);
+    if (problem) {
+      showMessage(problem, 'error');
+      return;
+    }
     setSaving(true);
     try {
       await adminAddBundle({
@@ -88,7 +114,12 @@ export default function AdminBundlesPage() {
   };
 
   const handleDelete = async (bundle) => {
-    if (!window.confirm(`Hapus paket "${bundle.name}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Hapus Paket Bundling',
+      message: `Paket "${bundle.name}" akan dihapus. Lanjutkan?`,
+      confirmLabel: 'Ya, Hapus',
+    });
+    if (!ok) return;
     try {
       await adminRemoveBundle(bundle.id);
       showMessage(`Paket "${bundle.name}" berhasil dihapus.`);
@@ -137,7 +168,7 @@ export default function AdminBundlesPage() {
       )}
 
       {isAdding && (
-        <form onSubmit={handleCreate} className="bg-white border-2 border-primary/20 rounded-xl p-6 shadow-md space-y-4 text-xs">
+        <form noValidate onSubmit={handleCreate} className="bg-white border-2 border-primary/20 rounded-xl p-6 shadow-md space-y-4 text-xs">
           <h3 className="font-serif text-lg font-bold text-primary border-b pb-2">
             Tambah Paket Bundling Baru
           </h3>
