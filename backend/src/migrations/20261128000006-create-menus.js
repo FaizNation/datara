@@ -27,6 +27,7 @@ module.exports = {
       },
       name: { type: Sequelize.STRING(150), allowNull: false },
       description: { type: Sequelize.TEXT, allowNull: true },
+      image_url: { type: Sequelize.TEXT('long'), allowNull: true },
       price_per_portion: { type: Sequelize.DECIMAL(12, 2), allowNull: false },
       is_active: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
