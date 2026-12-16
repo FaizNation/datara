@@ -5,18 +5,35 @@ import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
 import RevealOnScroll from '../components/common/RevealOnScroll';
 
+function computeUpcomingSaturday() {
+  const d = new Date();
+  const daysUntilSaturday = (6 - d.getDay() + 7) % 7 || 7;
+  d.setDate(d.getDate() + daysUntilSaturday);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return {
+    ymd: `${y}-${m}-${day}`,
+    label: d.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }),
+  };
+}
+
 export default function LandingPage() {
   const { services, checkDateAvailability } = useCatering();
   const [heroVisible, setHeroVisible] = useState(false);
+  const [sampleWeekend] = useState(computeUpcomingSaturday);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setHeroVisible(true));
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Highlight dates (e.g. upcoming weekend)
-  const sampleDateStr = '2026-12-12';
-  const availability = checkDateAvailability(sampleDateStr);
+  const availability = checkDateAvailability(sampleWeekend.ymd);
 
   return (
     <div className="space-y-16 sm:space-y-20 pb-16">
@@ -269,11 +286,21 @@ export default function LandingPage() {
                 <div className="flex items-center justify-between pb-4 border-b border-slate-border">
                   <div>
                     <h4 className="font-serif font-bold text-primary">Simulasi Status Tanggal</h4>
-                    <p className="text-xs text-slate-muted">Contoh tanggal resepsi: 12 Desember 2026</p>
+                    <p className="text-xs text-slate-muted">Contoh akhir pekan: {sampleWeekend.label}</p>
                   </div>
                   <StatusBadge
-                    type={availability.status === 'full' ? 'full' : 'limited'}
-                    label={availability.status === 'full' ? 'Penuh (3/3)' : `Sisa ${availability.remainingSlots} Kuota`}
+                    type={
+                      !availability.isAvailable
+                        ? 'full'
+                        : availability.remainingSlots === 1
+                          ? 'limited'
+                          : 'available'
+                    }
+                    label={
+                      !availability.isAvailable
+                        ? 'Penuh (3/3)'
+                        : `Sisa ${availability.remainingSlots} Kuota`
+                    }
                   />
                 </div>
 
@@ -366,7 +393,7 @@ export default function LandingPage() {
 
                 <div className="p-4 bg-surface-container-low border-t border-slate-border">
                   <Link
-                    to="/recommendation"
+                    to={`/recommendation?menuId=${encodeURIComponent(item.menu_id || item.id)}&menuName=${encodeURIComponent(item.name)}&serviceType=buffet`}
                     className="w-full inline-flex items-center justify-center gap-1 bg-primary hover:bg-navy-dark text-white text-xs font-medium py-2 rounded transition-colors"
                   >
                     <span>Pilih di Rekomendasi</span>

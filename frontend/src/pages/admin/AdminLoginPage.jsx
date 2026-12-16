@@ -1,30 +1,51 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
+import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
-  const { loginAdmin, adminUser } = useCatering();
+  const { loginAdmin, adminUser, showFeedback } = useCatering();
 
   const [email, setEmail] = useState('admin@rezacatering.com');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('AdminReza123!');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  // If already logged in, redirect to /admin
   if (adminUser) {
-    navigate('/admin');
-    return null;
+    return <Navigate to="/admin" replace />;
   }
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
-    const result = await loginAdmin(email, password);
-    if (result.success) {
-      navigate('/admin');
-    } else {
-      setError(result.message);
+    if (!email.trim() || !password) {
+      const msg = 'Silakan masukkan email dan kata sandi admin.';
+      setError(msg);
+      showFeedback({ type: 'error', title: 'Data Login Belum Lengkap', message: msg });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const result = await loginAdmin(email.trim(), password);
+      if (result.success) {
+        navigate('/admin', { replace: true });
+        showFeedback({
+          type: 'success',
+          title: 'Login Admin Berhasil',
+          message: `Selamat bertugas, ${result.user?.name || 'Admin'}!`,
+        });
+      } else {
+        setError(result.message);
+        showFeedback({
+          type: 'error',
+          title: 'Login Admin Gagal',
+          message: result.message,
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -43,7 +64,7 @@ export default function AdminLoginPage() {
             Portal Masuk Admin
           </h1>
           <p className="text-xs text-slate-muted">
-            Masuk untuk mengelola reservasi tamu, kalender kapasitas, dan perubahan katalog harga.
+            Autentikasi terhubung ke server backend untuk mengelola reservasi, verifikasi DP, dan katalog menu.
           </p>
         </div>
 
@@ -54,7 +75,7 @@ export default function AdminLoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form noValidate onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-1">
             <label className="text-xs font-bold text-primary uppercase">Email Admin</label>
             <div className="relative">
@@ -75,29 +96,38 @@ export default function AdminLoginPage() {
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-muted absolute left-3 top-3" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-9 pr-3 py-2.5 rounded border border-slate-border text-sm focus:border-primary outline-none"
+                className="w-full pl-9 pr-10 py-2.5 rounded border border-slate-border text-sm focus:border-primary outline-none"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-muted hover:text-primary transition-colors cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 bg-primary hover:bg-navy-dark text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="w-full py-3 bg-primary hover:bg-navy-dark text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow transition-colors cursor-pointer disabled:opacity-60"
           >
-            <span>Masuk ke Dashboard</span>
+            <span>{isSubmitting ? 'Memverifikasi Akun...' : 'Masuk ke Dashboard'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         <div className="p-3 bg-surface-container rounded text-[11px] text-slate-muted space-y-1">
-          <p className="font-semibold text-primary">Kredensial Default Uji Coba:</p>
+          <p className="font-semibold text-primary">Akun Admin Seeder Backend:</p>
           <p>Email: <code className="font-mono text-primary">admin@rezacatering.com</code></p>
-          <p>Kata Sandi: <code className="font-mono text-primary">admin123</code></p>
+          <p>Kata Sandi: <code className="font-mono text-primary">AdminReza123!</code></p>
         </div>
       </div>
     </div>

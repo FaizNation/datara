@@ -1,19 +1,29 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Info, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Package } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
-import StatusBadge from '../components/common/StatusBadge';
 import BookingStepper from '../components/common/BookingStepper';
 
 export default function CalendarPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { bookings, selectedConfig, checkDateAvailability } = useCatering();
+  const { selectedConfig, setSelectedConfig, preferredDate, setPreferredDate, checkDateAvailability, showFeedback } = useCatering();
   const isFromFlow = Boolean(location.state?.fromFlow && selectedConfig);
 
-  // State for currently displayed Month & Year
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState(null);
+  // State for currently displayed Month & Year (open on saved preferredDate's month if valid)
+  const [currentDate, setCurrentDate] = useState(() => {
+    if (preferredDate && /^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
+      const [yy, mm] = preferredDate.split('-').map(Number);
+      return new Date(yy, mm - 1, 1);
+    }
+    return new Date();
+  });
+  const [selectedDate, setSelectedDate] = useState(() => {
+    if (preferredDate && checkDateAvailability(preferredDate).isAvailable) {
+      return preferredDate;
+    }
+    return null;
+  });
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -44,13 +54,58 @@ export default function CalendarPage() {
   };
 
   const handleSelectDate = (dateStr, availability) => {
-    if (!availability.isAvailable) return;
+    if (availability.isPast) {
+      showFeedback({
+        type: 'error',
+        title: 'Tanggal Sudah Terlewat',
+        message: 'Tidak dapat memesan untuk tanggal yang sudah lewat. Silakan pilih tanggal mulai hari ini hingga maksimal 1 tahun ke depan.',
+      });
+      return;
+    }
+    if (availability.isOutOfRange) {
+      showFeedback({
+        type: 'error',
+        title: 'Melebihi Batas Jadwal 1 Tahun',
+        message: 'Pemesanan jadwal acara hanya dibuka maksimal hingga 365 hari ke depan dari hari ini.',
+      });
+      return;
+    }
+    if (!availability.isAvailable) {
+      showFeedback({
+        type: 'error',
+        title: 'Kuota Tanggal Penuh (3/3)',
+        message: 'Mohon maaf, kuota maksimal 3 acara terkonfirmasi pada tanggal tersebut sudah terisi penuh. Silakan pilih tanggal lain yang masih tersedia.',
+      });
+      return;
+    }
     setSelectedDate(dateStr);
+    setPreferredDate(dateStr);
   };
 
   const handleProceedToBooking = () => {
-    if (!selectedDate) return;
+    if (!selectedDate) {
+      showFeedback({
+        type: 'error',
+        title: 'Tanggal Belum Dipilih',
+        message: 'Silakan klik salah satu tanggal yang tersedia pada kalender terlebih dahulu.',
+      });
+      return;
+    }
+    setPreferredDate(selectedDate);
+    if (!isFromFlow) {
+      setSelectedConfig(null);
+      navigate('/recommendation');
+      return;
+    }
     navigate(`/booking?date=${selectedDate}`);
+  };
+
+  const handleChoosePackageWithDate = (targetPath) => {
+    if (selectedDate) {
+      setPreferredDate(selectedDate);
+    }
+    setSelectedConfig(null);
+    navigate(targetPath);
   };
 
   const selectedAvailability = selectedDate ? checkDateAvailability(selectedDate) : null;
@@ -145,30 +200,40 @@ export default function CalendarPage() {
                 const dateStr = formatDateString(dayNum);
                 const availability = checkDateAvailability(dateStr);
                 const isSelected = selectedDate === dateStr;
+                const isPastOrOut = availability.isPast || availability.isOutOfRange;
 
                 return (
                   <button
                     key={dateStr}
                     type="button"
                     onClick={() => handleSelectDate(dateStr, availability)}
-                    disabled={!availability.isAvailable}
-                    className={`h-20 sm:h-24 p-1.5 rounded-lg border text-left flex flex-col justify-between transition-all relative ${
-                      !availability.isAvailable
-                        ? 'bg-rose-50/70 border-rose-200 cursor-not-allowed opacity-75'
-                        : isSelected
-                        ? 'bg-primary text-white border-primary shadow-md ring-2 ring-gold-dark'
-                        : 'bg-white hover:bg-surface-container border-slate-border text-on-surface'
+                    className={`h-20 sm:h-24 p-1.5 rounded-lg border text-left flex flex-col justify-between transition-all relative cursor-pointer ${
+                      isPastOrOut
+                        ? 'bg-slate-100/80 border-slate-200 text-slate-400 opacity-70'
+                        : !availability.isAvailable
+                          ? 'bg-rose-50/70 border-rose-200 opacity-85'
+                          : isSelected
+                            ? 'bg-primary text-white border-primary shadow-md ring-2 ring-gold-dark'
+                            : 'bg-white hover:bg-surface-container border-slate-border text-on-surface'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className={`text-xs sm:text-sm font-bold ${
-                        isSelected ? 'text-white' : !availability.isAvailable ? 'text-rose-700 line-through' : 'text-primary'
+                      <span className={`text-xs sm:text-sm font-bold tabular-nums ${
+                        isPastOrOut
+                          ? 'text-slate-400 line-through'
+                          : isSelected
+                            ? 'text-white'
+                            : !availability.isAvailable
+                              ? 'text-rose-700 line-through'
+                              : 'text-primary'
                       }`}>
                         {dayNum}
                       </span>
 
                       {/* Small Indicator Pill */}
-                      {!availability.isAvailable ? (
+                      {isPastOrOut ? (
+                        <span className="w-2 h-2 rounded-full bg-slate-300"></span>
+                      ) : !availability.isAvailable ? (
                         <span className="w-2 h-2 rounded-full bg-rose-600"></span>
                       ) : availability.remainingSlots === 1 ? (
                         <span className="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -179,7 +244,11 @@ export default function CalendarPage() {
 
                     {/* Slot Caption */}
                     <div className="text-[10px] leading-tight">
-                      {!availability.isAvailable ? (
+                      {availability.isPast ? (
+                        <span className="text-slate-400 font-medium block">Terlewat</span>
+                      ) : availability.isOutOfRange ? (
+                        <span className="text-slate-400 font-medium block">Tutup</span>
+                      ) : !availability.isAvailable ? (
                         <span className="text-rose-700 font-bold block">Penuh (3/3)</span>
                       ) : isSelected ? (
                         <span className="text-gold-light font-semibold block">Terpilih</span>
@@ -255,16 +324,43 @@ export default function CalendarPage() {
 
                   <div className="p-3 bg-emerald-50 rounded border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>Tanggal tersedia! Booking dapat diajukan dengan minimal DP Rp1.000.000.</span>
+                    <span>
+                      {isFromFlow
+                        ? 'Tanggal tersedia! Booking dapat diajukan dengan minimal DP Rp1.000.000.'
+                        : 'Tanggal tersedia & telah disimpan! Silakan pilih paket katering Anda terlebih dahulu sebelum mengisi form reservasi.'}
+                    </span>
                   </div>
 
-                  <button
-                    onClick={handleProceedToBooking}
-                    className="w-full py-3.5 px-4 rounded-lg bg-primary hover:bg-navy-dark text-white font-semibold text-sm flex items-center justify-center gap-2 shadow transition-all cursor-pointer"
-                  >
-                    <span>Lanjut Isi Form Reservasi</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  {isFromFlow ? (
+                    <button
+                      type="button"
+                      onClick={handleProceedToBooking}
+                      className="w-full py-3.5 px-4 rounded-lg bg-primary hover:bg-navy-dark text-white font-semibold text-sm flex items-center justify-center gap-2 shadow transition-all cursor-pointer"
+                    >
+                      <span>Lanjut Isi Form Reservasi</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleChoosePackageWithDate('/recommendation')}
+                        className="w-full py-3.5 px-4 rounded-lg bg-primary hover:bg-navy-dark text-white font-semibold text-sm flex items-center justify-center gap-2 shadow transition-all cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4 text-gold-accent" />
+                        <span>Pilih Paket via Simulasi Budget</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleChoosePackageWithDate('/packages')}
+                        className="w-full py-2.5 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high border border-slate-border text-primary font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      >
+                        <Package className="w-4 h-4 text-gold-dark" />
+                        <span>Atau Pilih Paket Bundling All-In</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="py-10 text-center space-y-3 text-slate-muted">

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Utensils, Sparkles, CheckCircle2, ArrowRight, Search, Calculator } from 'lucide-react';
+import { Sparkles, CheckCircle2, ArrowRight, Calculator } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
-import StatusBadge from '../components/common/StatusBadge';
+import { DEFAULT_MENU_FALLBACK_IMAGE } from '../services/cateringApi';
 
 export default function MenuPage() {
   const { services, jogloMenus } = useCatering();
@@ -86,9 +86,22 @@ export default function MenuPage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-white border border-slate-border rounded-xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6"
+                  className="bg-white border border-slate-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
                 >
-                  <div className="space-y-4">
+                  <div>
+                    {item.image && (
+                      <div className="h-48 overflow-hidden bg-surface-container">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          onError={(e) => {
+                            e.currentTarget.src = DEFAULT_MENU_FALLBACK_IMAGE;
+                          }}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6 sm:p-8 space-y-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-serif text-2xl font-bold text-primary">
@@ -132,11 +145,12 @@ export default function MenuPage() {
                         ))}
                       </ul>
                     </div>
+                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-border">
+                  <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-slate-border">
                     <Link
-                      to="/recommendation"
+                      to={`/recommendation?menuId=${encodeURIComponent(item.menu_id || item.id)}&menuName=${encodeURIComponent(item.name)}&serviceType=buffet&portions=${simulatedPortions}`}
                       className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-navy-dark text-white text-xs sm:text-sm font-semibold py-3 rounded-lg transition-colors"
                     >
                       <Sparkles className="w-4 h-4 text-gold-accent" />
@@ -163,8 +177,11 @@ export default function MenuPage() {
                   <div>
                     <div className="h-44 overflow-hidden relative">
                       <img
-                        src={joglo.image}
+                        src={joglo.image || DEFAULT_MENU_FALLBACK_IMAGE}
                         alt={joglo.name}
+                        onError={(e) => {
+                          e.currentTarget.src = DEFAULT_MENU_FALLBACK_IMAGE;
+                        }}
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       />
                       <span className="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur text-white text-[10px] font-semibold px-2 py-0.5 rounded">
@@ -196,7 +213,7 @@ export default function MenuPage() {
 
                   <div className="p-3 bg-surface-container-low border-t border-slate-border">
                     <Link
-                      to="/recommendation"
+                      to={`/recommendation?menuId=${encodeURIComponent(joglo.menu_id || joglo.id)}&menuName=${encodeURIComponent(joglo.name)}&serviceType=joglo&portions=${simulatedPortions}`}
                       className="w-full inline-flex items-center justify-center gap-1 bg-white hover:bg-primary hover:text-white border border-primary text-primary text-xs font-semibold py-2 rounded transition-colors"
                     >
                       <span>Pilih di Rekomendasi</span>

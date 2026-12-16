@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import { Link, useLocation, useNavigate, Navigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   ChevronRight,
   ClipboardList,
-  Store
+  Store,
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 
@@ -20,25 +20,23 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // If not logged in, redirect to login
   if (!adminUser) {
-    navigate('/admin/login');
-    return null;
+    return <Navigate to="/admin/login" replace />;
   }
 
   const navItems = [
     { label: 'Dashboard Ikhtisar', to: '/admin', icon: LayoutDashboard },
-    { label: 'Manajemen Booking', to: '/admin/bookings', icon: ClipboardList },
+    { label: 'Manajemen Booking & DP', to: '/admin/bookings', icon: ClipboardList },
     { label: 'Kalender Operasional', to: '/admin/calendar', icon: CalendarDays },
-    { label: 'Katalog Layanan & Harga', to: '/admin/services', icon: DollarSign },
-    { label: 'Katalog Menu Joglo', to: '/admin/menus', icon: UtensilsCrossed },
+    { label: 'Layanan & Harga Prasmanan', to: '/admin/services', icon: DollarSign },
+    { label: 'Katalog Menu', to: '/admin/menus', icon: UtensilsCrossed },
     { label: 'Paket Bundling', to: '/admin/bundles', icon: Layers },
     { label: 'Aturan Rekomendasi', to: '/admin/rules', icon: Sliders },
   ];
 
-  const handleLogout = () => {
-    logoutAdmin();
-    navigate('/admin/login');
+  const handleLogout = async () => {
+    await logoutAdmin();
+    navigate('/admin/login', { replace: true });
   };
 
   return (
@@ -46,7 +44,7 @@ export default function AdminLayout() {
       {/* SIDEBAR */}
       <aside className="w-full md:w-64 bg-primary text-white flex flex-col justify-between shrink-0 border-r border-primary-container">
         <div>
-          {/* Brand & User badge */}
+          {/* Brand & User Info */}
           <div className="p-6 border-b border-primary-container space-y-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-gold-accent" />
@@ -54,7 +52,7 @@ export default function AdminLayout() {
                 Admin Reza Catering
               </span>
             </div>
-            <div className="p-2 rounded bg-primary-container/80 text-[11px] text-on-primary-container">
+            <div className="p-2.5 rounded bg-primary-container/80 text-[11px] text-on-primary-container">
               <p className="font-semibold text-white">{adminUser.name}</p>
               <p className="truncate text-gold-light">{adminUser.email}</p>
             </div>
@@ -98,8 +96,9 @@ export default function AdminLayout() {
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded text-xs text-rose-300 hover:text-rose-100 hover:bg-rose-950/40 transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded text-xs text-rose-300 hover:text-rose-100 hover:bg-rose-950/40 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar Akun Admin</span>
