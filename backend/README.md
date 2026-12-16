@@ -364,6 +364,24 @@ selain admin mendapat `403 FORBIDDEN`).
 
 ---
 
+### G. AI Service Bridge (`/api/ai`)
+Jembatan server-to-server ke service AI Flask (`ai/`). Konfigurasi lewat env `AI_SERVICE_URL`
+(default `http://localhost:5000`) dan `AI_SERVICE_TIMEOUT_MS` (default `10000`).
+Route lama (`POST /api/recommendations`, `GET /api/health`) tetap knowledge-based dan tidak berubah.
+
+| Method | Endpoint | Query/Body | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/ai/health` | - | Status & bobot model AI |
+| `GET` | `/api/ai/katalog` | `q`, `kategori`, `limit` | Katalog item model AI (`data` = items, `meta.total`) |
+| `POST` | `/api/ai/recommendations` | `{ clicked_items, top_k?, decay? }` | Rekomendasi click-item AI |
+| `GET` | `/api/ai/recommendations` | `item`, `clicked_items`, `top_k`, `decay` | Rekomendasi click-item AI via query |
+
+Response rekomendasi AI: `{ success: true, mode, clicked_items, session_recommendations, similar_items, frequently_ordered_together }`.
+Error validasi AI (`400`) diteruskan sebagai `400 AI_VALIDATION_ERROR`; AI tidak bisa dihubungi
+menjadi `502 AI_SERVICE_UNAVAILABLE`.
+
+---
+
 ## 4. Daftar Kode Error HTTP
 
 | HTTP Status | Kapan Terjadi |

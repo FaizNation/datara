@@ -4,6 +4,7 @@ const authRoutes = require('./authRoutes');
 const catalogRoutes = require('./catalogRoutes');
 const bookingRoutes = require('./bookingRoutes');
 const adminRoutes = require('./adminRoutes');
+const aiRoutes = require('./aiRoutes');
 const pricingController = require('../controllers/pricingController');
 const recommendationController = require('../controllers/recommendationController');
 const bookingController = require('../controllers/bookingController');
@@ -36,6 +37,7 @@ router.use('/catalog', catalogRoutes);
 router.post('/pricing/calculate', validate(pricingCalculateSchema), pricingController.calculate);
 router.post('/recommendations', validate(recommendationSchema), recommendationController.recommend);
 router.use('/bookings', bookingRoutes);
+router.use('/ai', aiRoutes);
 router.get('/my-bookings', authenticate, bookingController.getMyBookings);
 router.use('/admin', adminRoutes);
 
