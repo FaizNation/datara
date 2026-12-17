@@ -10,6 +10,7 @@ Kamus data seluruh tabel yang dipakai dalam Data Science (data bersih, referensi
 - `booking_items_clean.booking_id` merujuk ke `bookings_clean.booking_id` (banyak item per booking).
 - `bookings_clean.tanggal_acara` berelasi dengan `kalender_clean.tanggal`.
 - `booking_items_clean.nama_item` mengacu ke `ref_menu_harga.nama_item`.
+- Katalog menu tersedia dalam dua versi harga (`katalog_menu/2025-2026` dan `katalog_menu/2027`) dengan kolom identik; kamus ini memakai versi 2027. `2_isi_paket.paket_id` merujuk ke `1_paket_utama.paket_id`; `2_isi_paket.kategori_aneka` dicocokkan ke `3_menu_pilihan.kategori_aneka`; `2_isi_paket.ref_id` merujuk ke `paket_id` (komponen paket) atau `4_menu_joglo.menu_id` (Ice Cone).
 - `katalog_paket` dan `contoh_rekomendasi` merujuk ke `skema` dan `paket` pada `bookings_clean`.
 
 ## Daftar tabel
@@ -18,7 +19,11 @@ Kamus data seluruh tabel yang dipakai dalam Data Science (data bersih, referensi
 - [booking_items_clean](#booking_items_clean)
 - [kalender_clean](#kalender_clean)
 - [ref_menu_harga](#ref_menu_harga)
-- [katalog_menu](#katalog_menu)
+- [1_paket_utama](#1_paket_utama)
+- [2_isi_paket](#2_isi_paket)
+- [3_menu_pilihan](#3_menu_pilihan)
+- [4_menu_joglo](#4_menu_joglo)
+- [5_snack_box](#5_snack_box)
 - [katalog_paket](#katalog_paket)
 - [contoh_rekomendasi](#contoh_rekomendasi)
 - [evaluasi_perbandingan_model](#evaluasi_perbandingan_model)
@@ -144,31 +149,86 @@ Daftar menu, harga, dan minimum order dari brosur dan price list (164 baris). Re
 | `min_order` | numerik | asli | 47.6% | Minimum pemesanan (pax/unit) untuk item tersebut; kosong bila tidak ada. |
 | `sumber` | teks | asli | 0.0% | Sumber harga (brosur 2025 atau price list kue 2026). |
 
-## katalog_menu
+## 1_paket_utama
 
-`katalog_menu/katalog_menu.csv` | 166 baris, 17 kolom
+`katalog_menu/2027/1_paket_utama.csv` | 19 baris, 8 kolom
 
-Katalog menu dan harga untuk chatbot tim Gen AI (166 item). Satu baris = satu paket atau menu.
+Paket besar Reza Catering (19 paket, harga brosur 2027): prasmanan, nasi box, menu tradisional, tumpeng, wedding package (bundling).
 
 | Kolom | Tipe | Jenis | Kosong | Deskripsi |
 |---|---|---|---|---|
-| `item_id` | teks | turunan | 0.0% | ID unik item katalog (M001 dst). |
-| `kelompok` | teks | turunan | 0.0% | Kelompok produk: Paket Prasmanan, Paket Nasi Box, Menu Joglo, Nasi Tumpeng, Kue & Snack Box, Paket Bundling, Menu Pilihan Prasmanan. |
-| `sub_kategori` | teks | turunan | 48.2% | Sub kelompok: Nasi Box / Menu Indonesia (untuk paket nasi box), atau Aneka Sup/Cah/Nasi/Ayam/Ikan/Daging/Dessert/Salad (untuk menu pilihan prasmanan). Kosong untuk kelompok lain. |
-| `nama_item` | teks | asli | 0.0% | Nama paket atau menu. |
-| `harga_rp` | numerik | asli | 48.2% | Harga (Rp) menurut satuan. Kosong untuk menu pilihan prasmanan karena sudah termasuk harga paket. |
-| `satuan` | teks | asli | 0.0% | Satuan harga: per pax, per box, per pcs, per ekor, per tumpeng, per paket. |
-| `min_order` | numerik | asli | 48.2% | Minimum pemesanan (angka) dalam satuan item. Kosong bila tidak ada. |
-| `harga_teks` | teks | turunan | 0.0% | Harga dalam kalimat siap tampil, mis. 'Rp29.000 per pax'. |
-| `min_order_teks` | teks | turunan | 48.2% | Minimum order dalam kalimat, mis. '150 pax'. |
-| `kapasitas_undangan` | numerik | asli | 96.4% | Jumlah undangan yang dicakup paket bundling (200/300/600). Kosong untuk item lain. |
-| `isi_paket` | teks | asli | 96.4% | Rincian isi paket bundling dari brosur. Kosong untuk item lain. |
-| `jumlah_dipesan` | integer | turunan | 0.0% | Jumlah booking terkonfirmasi yang memuat item ini (data simulasi). |
-| `peringkat_populer` | integer | turunan | 0.0% | Peringkat popularitas dalam kelompoknya (1 = terpopuler); menu pilihan diperingkat per sub_kategori. |
-| `populer` | teks | turunan | 0.0% | Ya bila peringkat_populer <= 3 dan pernah dipesan. |
-| `deskripsi` | teks | turunan | 0.0% | Kalimat deskripsi siap pakai untuk chatbot, disusun dari harga, minimum order, dan isi paket (tidak memuat informasi di luar data). |
-| `kata_kunci` | teks | turunan | 0.0% | Kata kunci huruf kecil untuk pencarian (nama, kelompok, sub kategori, sinonim). |
-| `sumber` | teks | asli | 0.0% | Sumber harga: Brosur 2025 (hal.1 atau hal.2), Price list kue 2026, atau data booking untuk item yang belum ada di brosur. |
+| `paket_id` | teks | turunan | 0.0% | ID unik paket (P01 dst); kunci utama, dirujuk oleh 2_isi_paket. |
+| `kelompok` | teks | turunan | 0.0% | Kelompok paket: Paket Prasmanan, Paket Nasi Box, Paket Menu Tradisional (2027; bernama Paket Menu Indonesia pada 2025-2026), Nasi Tumpeng, Paket Bundling (Wedding Package pada 2027). |
+| `nama_paket` | teks | asli | 0.0% | Nama paket sesuai brosur. |
+| `harga_rp` | integer | asli | 0.0% | Harga (Rp) menurut satuan. |
+| `satuan` | teks | asli | 0.0% | Satuan harga: per pax, per box, per tumpeng, per paket. |
+| `min_order` | integer | asli | 0.0% | Minimum pemesanan dalam satuan paket (dari dataset menu, bukan brosur). |
+| `kapasitas` | numerik | asli | 84.2% | Kapasitas paket: jumlah orang (tumpeng) atau undangan (bundling 2025-2026). Kosong untuk paket lain dan untuk Wedding Package 2027. |
+| `kapasitas_satuan` | teks | turunan | 84.2% | Satuan kapasitas: orang atau undangan. |
+
+## 2_isi_paket
+
+`katalog_menu/2027/2_isi_paket.csv` | 112 baris, 12 kolom
+
+Isi tiap paket: slot pilihan, item tetap, dan komponen bundling (112 baris).
+
+| Kolom | Tipe | Jenis | Kosong | Deskripsi |
+|---|---|---|---|---|
+| `isi_id` | teks | turunan | 0.0% | ID unik baris isi paket. |
+| `paket_id` | teks | turunan | 0.0% | Merujuk ke 1_paket_utama.paket_id. |
+| `nama_paket` | teks | asli | 0.0% | Nama paket (disalin agar mudah dibaca). |
+| `urutan` | integer | turunan | 0.0% | Urutan komponen dalam paket. |
+| `jenis_komponen` | teks | turunan | 0.0% | PILIH_MENU, PILIH_DARI_DAFTAR, PILIH_JOGLO, PAKET, atau TETAP. |
+| `nama_komponen` | teks | asli | 0.0% | Nama komponen atau slot (mis. Aneka Sup, Nasi Putih, Salad Buah). |
+| `kategori_aneka` | teks | turunan | 76.8% | Untuk PILIH_MENU: kategori yang dicocokkan ke 3_menu_pilihan.kategori_aneka. Bila slot dapat diisi dua kategori, dipisah titik koma (mis. Aneka Cah; Aneka Mie pada 2027). |
+| `jumlah_pilihan` | numerik | turunan | 55.4% | Jumlah menu yang dipilih pada komponen pilihan (1). Dari data booking, tidak disebut di brosur. |
+| `daftar_pilihan` | teks | asli | 96.4% | Untuk PILIH_DARI_DAFTAR: daftar opsi dipisah titik koma (jenis nasi). |
+| `harga_joglo_rp` | numerik | asli | 82.1% | Untuk PILIH_JOGLO: golongan harga menu joglo yang boleh dipilih. |
+| `qty_pax` | numerik | asli | 71.4% | Jumlah pax komponen pada paket bundling. |
+| `ref_id` | teks | turunan | 92.9% | Untuk PAKET: paket_id paket yang dirujuk; untuk Ice Cone: menu_id di 4_menu_joglo. |
+
+## 3_menu_pilihan
+
+`katalog_menu/2027/3_menu_pilihan.csv` | 85 baris, 5 kolom
+
+Menu yang dipilih untuk slot Aneka pada paket prasmanan (85 menu).
+
+| Kolom | Tipe | Jenis | Kosong | Deskripsi |
+|---|---|---|---|---|
+| `menu_id` | teks | turunan | 0.0% | ID unik menu pilihan (MP001 dst). |
+| `kategori_aneka` | teks | asli | 0.0% | Kategori slot: Aneka Sup, Cah, Mie, Nasi, Ayam, Ikan, Daging, Dessert, Salad. |
+| `nama_menu` | teks | asli | 0.0% | Nama menu yang dapat dipilih. |
+| `rekomendasi` | teks | asli | 0.0% | Ya bila bertanda mahkota di brosur (menu rekomendasi). |
+| `dipakai_di_paket` | teks | turunan | 0.0% | Paket yang memiliki slot kategori ini, dipisah titik koma. Kosong bila tidak ada paket (terjadi pada Aneka Mie di versi 2025-2026). |
+
+## 4_menu_joglo
+
+`katalog_menu/2027/4_menu_joglo.csv` | 30 baris, 6 kolom
+
+Menu joglo yang dapat dipesan sendiri dan dipakai di bundling (30 menu).
+
+| Kolom | Tipe | Jenis | Kosong | Deskripsi |
+|---|---|---|---|---|
+| `menu_id` | teks | turunan | 0.0% | ID unik menu joglo (J01 dst). |
+| `nama_menu` | teks | asli | 0.0% | Nama menu joglo. |
+| `harga_rp` | integer | asli | 0.0% | Harga (Rp) per satuan. |
+| `golongan_harga` | teks | turunan | 0.0% | Harga dalam teks (mis. Rp10.000); sesuai pengelompokan di brosur. |
+| `satuan` | teks | asli | 0.0% | Satuan harga: per pax atau per ekor. |
+| `min_order` | integer | asli | 0.0% | Minimum pemesanan. |
+
+## 5_snack_box
+
+`katalog_menu/2027/5_snack_box.csv` | 45 baris, 5 kolom
+
+Kue/snack box yang dapat dipesan sendiri (45 item).
+
+| Kolom | Tipe | Jenis | Kosong | Deskripsi |
+|---|---|---|---|---|
+| `snack_id` | teks | turunan | 0.0% | ID unik snack box/kue (S01 dst). |
+| `nama_kue` | teks | asli | 0.0% | Nama kue atau snack. |
+| `harga_rp` | integer | asli | 0.0% | Harga (Rp) per pcs. |
+| `satuan` | teks | asli | 0.0% | Satuan harga (per pcs). |
+| `min_order` | integer | asli | 0.0% | Minimum pemesanan (pcs). |
 
 ## katalog_paket
 
