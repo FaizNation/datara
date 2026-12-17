@@ -95,7 +95,6 @@ def rupiah(x: float) -> str:
 
 @st.cache_data(show_spinner="Memuat data...")
 def muat_data(bookings_file=None, kalender_file=None):
-    """Baca CSV. File upload (jika ada) menggantikan file bawaan -> fitur pembaruan data."""
     b = pd.read_csv(bookings_file or DATA_DIR / "bookings_clean.csv",
                     parse_dates=["tanggal_pengajuan", "tanggal_acara"])
     k = pd.read_csv(kalender_file or DATA_DIR / "kalender_clean.csv", parse_dates=["tanggal"])
