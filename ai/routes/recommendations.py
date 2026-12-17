@@ -57,6 +57,7 @@ def health():
             "status": "ok",
             "total_items": rec.total_items,
             "weights": rec.weights,
+            "metadata": rec.metadata,
         }
     )
 
@@ -66,6 +67,9 @@ def katalog():
     rec = get_recommender()
     q = (request.args.get("q") or "").strip().casefold()
     kategori = (request.args.get("kategori") or "").strip().casefold()
+    kelompok = (request.args.get("kelompok") or "").strip().casefold()
+    if kelompok == "semua":
+        kelompok = ""
 
     raw_limit = request.args.get("limit", config.DEFAULT_KATALOG_LIMIT)
     try:
@@ -84,6 +88,13 @@ def katalog():
             for item in items
             if item["kategori"] is not None
             and str(item["kategori"]).casefold() == kategori
+        ]
+    if kelompok:
+        items = [
+            item
+            for item in items
+            if item["kelompok"] is not None
+            and str(item["kelompok"]).casefold() == kelompok
         ]
     items = items[:limit]
     return jsonify({"total": len(items), "items": items})
