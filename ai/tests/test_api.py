@@ -38,19 +38,33 @@ def test_health(client):
     assert data["weights"]["beta"] == 0.75
     assert data["weights"]["gamma"] == 0.10
     assert data["weights"]["decay"] == 0.7
+    assert data["metadata"]["catalog_period"]
+    assert data["metadata"]["interaction_file"]
 
 
 def test_katalog_filter_dan_limit(client):
-    response = client.get("/api/katalog?q=paket&kategori=Nasi%20Box&limit=2")
+    response = client.get("/api/katalog?q=paket&kategori=Paket%20Nasi%20Box&limit=2")
     assert response.status_code == 200
     data = _strict_json(response)
     assert data["total"] == len(data["items"]) <= 2
+    assert data["items"]
     for item in data["items"]:
         assert "paket" in item["nama_item"].lower()
-        assert item["kategori"] == "Nasi Box"
-        assert set(item) == {"nama_item", "kategori", "harga_rp", "min_order"}
+        assert item["kategori"] == "Paket Nasi Box"
+        assert set(item) == {"nama_item", "kategori", "kelompok", "harga_rp", "min_order"}
 
     assert client.get("/api/katalog?limit=abc").status_code == 400
+
+
+def test_katalog_filter_kelompok(client):
+    response = client.get("/api/katalog?kelompok=Menu%20Joglo&limit=5")
+    assert response.status_code == 200
+    data = _strict_json(response)
+    assert data["items"]
+    assert all(item["kelompok"] == "Menu Joglo" for item in data["items"])
+
+    semua = client.get("/api/katalog?kelompok=semua&limit=2").get_json()
+    assert semua["total"] == 2
 
 
 def test_cold_start(client):
@@ -78,16 +92,16 @@ def test_cold_start_item_tidak_dikenal(client):
 
 def test_satu_item(client):
     response = client.post(
-        "/api/recommendations", json={"clicked_items": ["Ayam Goreng Laos"], "top_k": 5}
+        "/api/recommendations", json={"clicked_items": ["Batagor"], "top_k": 5}
     )
     assert response.status_code == 200
     data = _strict_json(response)
     assert data["mode"] == "session_hybrid"
-    assert data["clicked_items"] == ["Ayam Goreng Laos"]
+    assert data["clicked_items"] == ["Batagor"]
     assert len(data["session_recommendations"]) == 5
     assert len(data["similar_items"]) == 5
-    assert all(item["nama_item"] != "Ayam Goreng Laos" for item in data["session_recommendations"])
-    assert all(item["kategori"] == "Aneka Ayam" for item in data["similar_items"])
+    assert all(item["nama_item"] != "Batagor" for item in data["session_recommendations"])
+    assert len({item["kategori"] for item in data["similar_items"]}) == 1
     assert 0 < len(data["frequently_ordered_together"]) <= 4
 
 
@@ -119,25 +133,23 @@ def test_multi_item_session_hybrid(client):
             assert set(item) == {
                 "nama_item",
                 "kategori",
+                "kelompok",
                 "harga_rp",
                 "min_order",
                 "skor",
             }
 
 
-def test_item_kategori_nan(client):
-    # Paket Ekonomis 1 dan Batagor sama-sama tidak punya sub_kategori.
-    response = client.post(
-        "/api/recommendations",
-        json={"clicked_items": ["Paket Ekonomis 1"], "top_k": 4},
-    )
+def test_item_tanpa_harga_tetap_json_valid(client):
+    # Sebagian item Menu Pilihan tidak punya harga/min order satuan.
+    response = client.get("/api/katalog?q=Sup%20Juanlo")
     assert response.status_code == 200
     data = _strict_json(response)
-    similar = data["similar_items"]
-    assert len(similar) == 4
-    assert all(item["kategori"] is None for item in similar)
-    assert all(item["nama_item"] != "Paket Ekonomis 1" for item in similar)
-    assert all(item["skor"] >= 0 for item in similar)
+    assert data["items"], "item Sup Juanlo tidak ditemukan pada katalog"
+    item = data["items"][0]
+    assert item["harga_rp"] is None
+    assert item["min_order"] is None
+    assert "kelompok" in item
 
 
 def test_get_recommendations(client):
