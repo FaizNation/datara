@@ -127,7 +127,10 @@ Grid tuning bobot co-occurrence (`β`) dengan `α = 0,90 − β` dan `γ = 0,10`
 ai/
 ├── app.py                      # Entry point Flask (CORS, blueprint, error handler JSON)
 ├── config.py                   # Path artefak, port, bobot default, konfigurasi Gemini/RAG
-├── .env.example                # Contoh environment variable Gemini & path RAG
+├── .env.example                # Contoh environment variable Gemini, RAG & port
+├── .dockerignore               # Pengecualian build context (rahasia & cache tidak ikut image)
+├── Dockerfile                  # Image produksi Python 3.10-slim + Gunicorn
+├── docker-compose.yml          # Orkestrasi lokal: build, port 5000, mount kredensial, healthcheck
 ├── routes/
 │   ├── recommendations.py      # Blueprint /api/health, /api/katalog, /api/recommendations
 │   └── chat.py                 # Blueprint POST /api/chat
@@ -145,6 +148,7 @@ ai/
 │   └── rag_docs.json           # dibuat oleh build_rag_index.py
 ├── tests/
 │   ├── test_api.py
+│   ├── test_api_docs.py
 │   ├── test_rag_documents.py
 │   └── test_rag_guardrails.py
 ├── requirements.txt
@@ -177,7 +181,7 @@ Dari root repo:
 pytest ai/tests
 ```
 
-`test_api.py` menguji endpoint rekomendasi/katalog, `test_rag_documents.py` menguji pembentukan 187 dokumen RAG dan prioritas retrieval secara offline, sedangkan `test_rag_guardrails.py` menguji validasi input dan 10 pertanyaan di luar konteks (otomatis `SKIP` bila kredensial Gemini/Vertex AI atau indeks RAG belum siap).
+`test_api.py` menguji endpoint rekomendasi/katalog, `test_api_docs.py` menguji Swagger UI `/apidocs/`, validitas `/apispec_1.json`, dan kompatibilitas kontrak endpoint lama, `test_rag_documents.py` menguji pembentukan 187 dokumen RAG dan prioritas retrieval secara offline, sedangkan `test_rag_guardrails.py` menguji validasi input dan 10 pertanyaan di luar konteks (otomatis `SKIP` bila kredensial Gemini/Vertex AI atau indeks RAG belum siap).
 
 ```bash
 pytest ai/tests/test_rag_documents.py -q
@@ -191,15 +195,118 @@ cd ai
 gunicorn -w 2 -b 0.0.0.0:5000 app:app
 ```
 
+> Di container disarankan `--workers 1 --threads 4` karena model rekomendasi, embedding, dan indeks RAG dimuat per proses agar tidak menggandakan pemakaian memori.
+
+## Menjalankan dengan Docker (Lokal & Cloud Run)
+
+Image produksi sudah mencakup:
+- Python `3.10-slim`, `libgomp1`, `torch` CPU-only, dan seluruh dependensi `requirements.txt` (termasuk `gunicorn`).
+- Pre-download model embedding `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` saat build sehingga runtime tidak butuh internet.
+- Artefak `artifacts/recommender_click_item.joblib`, `artifacts/rag_faiss.index`, dan `artifacts/rag_docs.json`.
+- Swagger UI di `/apidocs/` dan spec JSON di `/apispec_1.json`.
+
+### Keamanan build context
+
+`ai/.dockerignore` memastikan hal berikut **tidak pernah masuk image**:
+- `.env` dan `.env.*` (kecuali `.env.example`)
+- Semua `*.json` kecuali `artifacts/rag_docs.json` (termasuk file kredensial GCP `*reza-catering*.json`, `*credentials*.json`, `*service-account*.json`)
+- `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `.pytest_cache/`, `tests/`, `.git/`, `*.md`, `.cache/`
+
+Artefak `recommender_click_item.joblib`, `rag_faiss.index`, dan `rag_docs.json` tetap ikut ke dalam image. Di container, path RAG di-override lewat environment ke `/app/artifacts/rag_faiss.index` dan `/app/artifacts/rag_docs.json`.
+
+### 1. Siapkan environment
+
+```bash
+cd ai
+cp .env.example .env
+```
+
+Edit `ai/.env` sesuai mode autentikasi:
+
+**Vertex AI dengan file Service Account (default `docker-compose.yml`)**:
+```env
+USE_VERTEX_AI=true
+GOOGLE_GENAI_USE_VERTEXAI=True
+GOOGLE_CLOUD_PROJECT=id-project-google-cloud-anda
+GOOGLE_CLOUD_LOCATION=global
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
+```
+Letakkan file Service Account di `ai/reza-catering-f9c50d44cc8d.json`, atau set `GCP_KEY_FILE` ke path file Anda. Compose akan me-mount file tersebut **read-only** ke `/secrets/gcp-key.json` dan mengisi `GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-key.json`. File kredensial tidak pernah disalin ke image.
+
+**Alternatif tanpa kredensial GCP — Gemini API key**:
+```env
+USE_VERTEX_AI=false
+GEMINI_API_KEY=isi_api_key_gemini_anda
+```
+
+> Tanpa kredensial yang valid, endpoint `/api/health`, `/api/katalog`, `/api/recommendations`, dan `/apidocs/` tetap berjalan; hanya `/api/chat` yang mengembalikan `503`.
+
+### 2. Jalankan lokal dengan Docker Compose
+
+```bash
+cd ai
+docker compose up --build
+```
+
+Atau dengan file kredensial di lokasi lain:
+
+```bash
+GCP_KEY_FILE=/path/ke/service-account.json docker compose up --build
+```
+
+Hentikan dengan `docker compose down`. Healthcheck container memanggil `http://localhost:5000/api/health` setiap 30 detik.
+
+### 3. Tes cepat
+
+```bash
+curl http://localhost:5000/api/health
+# Swagger UI: http://localhost:5000/apidocs/
+# Spec JSON : http://localhost:5000/apispec_1.json
+
+curl -X POST http://localhost:5000/api/recommendations \
+  -H "Content-Type: application/json" \
+  -d '{"clicked_items":["Paket Spesial 1","Batagor"],"top_k":6,"decay":0.7}'
+
+curl -X POST http://localhost:5000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Paket nasi box termurah di Reza Catering berapa?"}'
+```
+
+### 4. Deploy ke Google Cloud Run
+
+Container sudah membaca port dari environment `PORT` (default `5000`) melalui:
+```bash
+gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 --timeout 120 app:app
+```
+
+Contoh deploy (dari folder `ai/`):
+```bash
+gcloud builds submit --tag gcr.io/PROJECT_ID/reza-catering-ai .
+gcloud run deploy reza-catering-ai \
+  --image gcr.io/PROJECT_ID/reza-catering-ai \
+  --region asia-southeast2 \
+  --service-account NAMA-SA@PROJECT_ID.iam.gserviceaccount.com \
+  --set-env-vars "GOOGLE_CLOUD_PROJECT=PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,GEMINI_CHAT_MODEL=gemini-3.5-flash-lite,USE_VERTEX_AI=true,GOOGLE_GENAI_USE_VERTEXAI=True" \
+  --allow-unauthenticated
+```
+
+Catatan Cloud Run:
+- **Jangan** set `GOOGLE_APPLICATION_CREDENTIALS` dan jangan menyertakan file JSON di image. Cukup tempelkan Service Account ke service Cloud Run; Application Default Credentials akan dipakai otomatis.
+- `PORT` diisi otomatis oleh Cloud Run dan sudah dihormati oleh `CMD`.
+- Sesuaikan memori (disarankan minimal 2 GiB) dan timeout request bila perlu; model embedding dan RAG dimuat sekali saat startup.
+- Build dilakukan dari folder `ai/`, sehingga `data-science/` tidak ikut dalam build context. Pastikan ketiga artefak di `ai/artifacts/` sudah ada sebelum build.
+
 ## Konfigurasi
 
 Default di `config.py`:
 
-- `PORT = 5000`
+- `PORT = 5000` (dapat di-override lewat env `PORT`)
 - `ALPHA = 0.15` (bobot content similarity)
 - `BETA = 0.75` (bobot co-occurrence similarity)
 - `GAMMA = 0.10` (bobot popularitas)
 - `DECAY = 0.7` (recency decay untuk klik berurutan)
+
+Variabel `GOOGLE_GENAI_USE_VERTEXAI` juga didukung sebagai alias `USE_VERTEX_AI`.
 
 ### Konfigurasi Gemini & RAG (`.env`)
 
@@ -217,7 +324,7 @@ GOOGLE_APPLICATION_CREDENTIALS=
 GEMINI_CHAT_MODEL=gemini-2.5-flash
 ```
 
-Jika memakai Service Account, unduh file JSON-nya lalu isi path absolutnya di `GOOGLE_APPLICATION_CREDENTIALS`. Pola `*service-account*.json`, `*service_account*.json`, `*-credentials.json`, dan `*-sa-key.json` sudah masuk `.gitignore` — jangan pernah commit file kunci tersebut.
+Jika memakai Service Account, unduh file JSON-nya lalu isi path absolutnya di `GOOGLE_APPLICATION_CREDENTIALS`. Pola `*service-account*.json`, `*service_account*.json`, `*credentials*.json`, `*-sa-key.json`, dan `*reza-catering*.json` sudah masuk `.gitignore` — jangan pernah commit file kunci tersebut.
 
 **Mode Gemini API key (fallback)**:
 
