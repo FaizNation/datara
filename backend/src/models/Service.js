@@ -5,7 +5,7 @@ module.exports = (sequelize, DataTypes) => {
       id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
       code: { type: DataTypes.STRING(50), allowNull: false, unique: true },
       name: { type: DataTypes.STRING(120), allowNull: false },
-      service_type: { type: DataTypes.ENUM('buffet', 'joglo'), allowNull: false },
+      service_type: { type: DataTypes.ENUM('buffet', 'joglo', 'snack_box'), allowNull: false },
       description: { type: DataTypes.TEXT, allowNull: true },
       is_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },

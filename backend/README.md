@@ -366,19 +366,28 @@ selain admin mendapat `403 FORBIDDEN`).
 
 ### G. AI Service Bridge (`/api/ai`)
 Jembatan server-to-server ke service AI Flask (`ai/`). Konfigurasi lewat env `AI_SERVICE_URL`
-(default `http://localhost:5000`) dan `AI_SERVICE_TIMEOUT_MS` (default `10000`).
+(default `http://localhost:5000`), `AI_SERVICE_TIMEOUT_MS` (default `10000`), dan
+`AI_CHAT_TIMEOUT_MS` (default `30000`, karena chat RAG memanggil Gemini).
 Route lama (`POST /api/recommendations`, `GET /api/health`) tetap knowledge-based dan tidak berubah.
 
 | Method | Endpoint | Query/Body | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/ai/health` | - | Status & bobot model AI |
-| `GET` | `/api/ai/katalog` | `q`, `kategori`, `limit` | Katalog item model AI (`data` = items, `meta.total`) |
-| `POST` | `/api/ai/recommendations` | `{ clicked_items, top_k?, decay? }` | Rekomendasi click-item AI |
+| `GET` | `/api/ai/health` | - | Status, bobot model, dan metadata katalog AI |
+| `GET` | `/api/ai/katalog` | `q`, `kategori`, `kelompok`, `limit` | Katalog item model AI (`data` = items, `meta.total`). `kelompok` contoh: `Menu Joglo`, `Snack Box`, `Paket Nasi Box`; nilai `semua` diabaikan |
+| `POST` | `/api/ai/recommendations` | `{ clicked_items, top_k?, decay? }` | Rekomendasi click-item AI (`session_hybrid` / `cold_start`) |
 | `GET` | `/api/ai/recommendations` | `item`, `clicked_items`, `top_k`, `decay` | Rekomendasi click-item AI via query |
+| `POST` | `/api/ai/chat` | `{ message, history?, clicked_items? }` | Chatbot RAG katalog & FAQ. Response: `{ success: true, data: { reply, sources } }`. `message` maks. 500 karakter |
 
 Response rekomendasi AI: `{ success: true, mode, clicked_items, session_recommendations, similar_items, frequently_ordered_together }`.
-Error validasi AI (`400`) diteruskan sebagai `400 AI_VALIDATION_ERROR`; AI tidak bisa dihubungi
-menjadi `502 AI_SERVICE_UNAVAILABLE`.
+
+Mapping error dari service AI:
+- `400` validasi AI (mis. `invalid_message`, `message_too_long`, `invalid_history`,
+  `invalid_clicked_items`, `limit`/`top_k`/`decay` tidak valid) → `400 AI_VALIDATION_ERROR`
+  dengan `message` ramah dari AI.
+- `503` AI tidak siap (`chat_unavailable` / artefak model belum siap) → `503 AI_SERVICE_UNAVAILABLE`.
+- `503` upstream Gemini gagal/kuota habis (`chat_upstream_error`) → `503 AI_UPSTREAM_ERROR`.
+- `500` error internal AI → `500 AI_SERVICE_ERROR`; error lain dari AI → `502 AI_SERVICE_ERROR`.
+- AI tidak bisa dihubungi/timeout → `502 AI_SERVICE_UNAVAILABLE`.
 
 ---
 

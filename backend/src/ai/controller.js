@@ -1,9 +1,9 @@
-const aiService = require('../services/aiService');
+const aiClient = require('./client');
 const { successResponse } = require('../utils/response');
 
 async function getHealth(req, res, next) {
   try {
-    const data = await aiService.getHealth();
+    const data = await aiClient.getHealth();
     return successResponse(res, data, 'AI service health retrieved');
   } catch (err) {
     return next(err);
@@ -12,8 +12,8 @@ async function getHealth(req, res, next) {
 
 async function getKatalog(req, res, next) {
   try {
-    const { q, kategori, limit } = req.query;
-    const data = await aiService.getKatalog({ q, kategori, limit });
+    const { q, kategori, kelompok, limit } = req.query;
+    const data = await aiClient.getKatalog({ q, kategori, kelompok, limit });
     return successResponse(res, data.items || [], 'AI catalog retrieved', 200, {
       total: data.total || 0,
     });
@@ -25,7 +25,7 @@ async function getKatalog(req, res, next) {
 // Mirrors the existing root-level recommendation response shape for the AI model.
 async function recommend(req, res, next) {
   try {
-    const result = await aiService.getRecommendations(req.body);
+    const result = await aiClient.getRecommendations(req.body);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     return next(err);
@@ -34,8 +34,17 @@ async function recommend(req, res, next) {
 
 async function recommendByQuery(req, res, next) {
   try {
-    const result = await aiService.getRecommendationsByQuery(req.query);
+    const result = await aiClient.getRecommendationsByQuery(req.query);
     return res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function chat(req, res, next) {
+  try {
+    const result = await aiClient.chat(req.body || {});
+    return successResponse(res, result, 'AI chat reply retrieved');
   } catch (err) {
     return next(err);
   }
@@ -46,4 +55,5 @@ module.exports = {
   getKatalog,
   recommend,
   recommendByQuery,
+  chat,
 };

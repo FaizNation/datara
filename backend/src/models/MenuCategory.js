@@ -14,6 +14,17 @@ module.exports = (sequelize, DataTypes) => {
   MenuCategory.associate = (models) => {
     MenuCategory.belongsTo(models.Service, { foreignKey: 'service_id', as: 'service' });
     MenuCategory.hasMany(models.Menu, { foreignKey: 'category_id', as: 'menus' });
+    MenuCategory.hasMany(models.PackageMenuOption, {
+      foreignKey: 'category_id',
+      as: 'options',
+    });
+    MenuCategory.belongsToMany(models.PackageComponent, {
+      through: 'package_component_categories',
+      foreignKey: 'menu_category_id',
+      otherKey: 'package_component_id',
+      timestamps: false,
+      as: 'components',
+    });
   };
 
   return MenuCategory;
