@@ -25,7 +25,7 @@ CATALOG_MENU_DIR = (
 )
 
 HOST = "0.0.0.0"
-PORT = 5000
+PORT = int(os.getenv("PORT") or "5000")
 
 # Bobot default model hybrid.
 ALPHA = 0.15
@@ -61,7 +61,9 @@ GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
 GEMINI_CHAT_MODEL = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-2.5-flash").strip()
 
 # Vertex AI (default). Set USE_VERTEX_AI=false untuk fallback ke GEMINI_API_KEY.
-USE_VERTEX_AI = _env_bool("USE_VERTEX_AI", True)
+USE_VERTEX_AI = _env_bool(
+    "USE_VERTEX_AI", _env_bool("GOOGLE_GENAI_USE_VERTEXAI", True)
+)
 GOOGLE_CLOUD_PROJECT = (os.getenv("GOOGLE_CLOUD_PROJECT") or "").strip()
 GOOGLE_CLOUD_LOCATION = (os.getenv("GOOGLE_CLOUD_LOCATION") or "us-central1").strip()
 # Opsional: path Service Account JSON; kosong = Application Default Credentials.
