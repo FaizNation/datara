@@ -7,5 +7,6 @@ pytest
 gunicorn
 google-genai
 faiss-cpu
+flasgger
 python-dotenv
 sentence-transformers
