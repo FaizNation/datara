@@ -12,8 +12,8 @@ async function getHealth(req, res, next) {
 
 async function getKatalog(req, res, next) {
   try {
-    const { q, kategori, limit } = req.query;
-    const data = await aiService.getKatalog({ q, kategori, limit });
+    const { q, kategori, kelompok, limit } = req.query;
+    const data = await aiService.getKatalog({ q, kategori, kelompok, limit });
     return successResponse(res, data.items || [], 'AI catalog retrieved', 200, {
       total: data.total || 0,
     });
@@ -41,9 +41,19 @@ async function recommendByQuery(req, res, next) {
   }
 }
 
+async function chat(req, res, next) {
+  try {
+    const result = await aiService.chat(req.body || {});
+    return successResponse(res, result, 'AI chat reply retrieved');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getHealth,
   getKatalog,
   recommend,
   recommendByQuery,
+  chat,
 };

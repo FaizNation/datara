@@ -18,6 +18,7 @@ module.exports = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
   aiServiceUrl: (process.env.AI_SERVICE_URL || 'http://localhost:5000').replace(/\/+$/, ''),
   aiTimeoutMs: parseInt(process.env.AI_SERVICE_TIMEOUT_MS, 10) || 10000,
+  aiChatTimeoutMs: parseInt(process.env.AI_CHAT_TIMEOUT_MS, 10) || 30000,
   businessRules: {
     minInvitations: 100,
     maxConfirmedBookingsPerDate: 3,
