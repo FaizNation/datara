@@ -22,10 +22,10 @@ class ClickItemRecommender:
     def __init__(
         self,
         artifact_path: str | Path | None = None,
-        alpha: float = config.ALPHA,
-        beta: float = config.BETA,
-        gamma: float = config.GAMMA,
-        decay: float = config.DECAY,
+        alpha: float | None = None,
+        beta: float | None = None,
+        gamma: float | None = None,
+        decay: float | None = None,
     ):
         path = Path(artifact_path) if artifact_path else config.resolve_artifact_path()
         data = joblib.load(path)
@@ -40,6 +40,7 @@ class ClickItemRecommender:
         self.content_sim = np.asarray(data["content_sim_matrix"], dtype=float)
         self.cooc_sim = np.asarray(data["cooc_sim_matrix"], dtype=float)
         self.pop_score = np.asarray(data["pop_score"], dtype=float).reshape(-1)
+        self.metadata = dict(data.get("metadata") or {})
 
         n = len(self.katalog)
         if (
@@ -49,10 +50,23 @@ class ClickItemRecommender:
         ):
             raise ValueError("Ukuran katalog dan matriks artefak tidak konsisten")
 
-        self.alpha = float(alpha)
-        self.beta = float(beta)
-        self.gamma = float(gamma)
-        self.decay = float(decay)
+        hybrid = data.get("hybrid_sim_matrix")
+        self.hybrid_sim = None if hybrid is None else np.asarray(hybrid, dtype=float)
+        if self.hybrid_sim is not None and self.hybrid_sim.shape != (n, n):
+            raise ValueError("Ukuran hybrid_sim_matrix tidak konsisten dengan katalog")
+
+        # Bobot diambil dari artefak; argumen eksplisit hanya untuk override manual.
+        weights = data.get("weights") or {}
+        self.alpha = float(
+            alpha if alpha is not None else weights.get("alpha_content", config.ALPHA)
+        )
+        self.beta = float(
+            beta if beta is not None else weights.get("beta_cooc", config.BETA)
+        )
+        self.gamma = float(
+            gamma if gamma is not None else weights.get("gamma_pop", config.GAMMA)
+        )
+        self.decay = float(config.DECAY if decay is None else decay)
 
         self.category_col = next(
             (col for col in ("sub_kategori", "kelompok") if col in self.katalog.columns),
@@ -159,6 +173,11 @@ class ClickItemRecommender:
         payload = {
             "nama_item": self._clean(self.katalog["nama_item"].iloc[idx]),
             "kategori": self._clean(self._category_value(idx)),
+            "kelompok": (
+                self._clean(self.katalog["kelompok"].iloc[idx])
+                if "kelompok" in self.katalog.columns
+                else None
+            ),
             "harga_rp": self._clean(self._price_value(idx)),
             "min_order": self._clean(self._min_order_value(idx)),
         }
@@ -188,6 +207,12 @@ class ClickItemRecommender:
         )
         return [self._item_payload(i, self.pop_score[i]) for i in idxs]
 
+    def _hybrid_scores(self, idx: int) -> np.ndarray:
+        """Baris skor hybrid dari artefak, atau hitung ulang bila tidak tersedia."""
+        if self.hybrid_sim is not None:
+            return self.hybrid_sim[idx]
+        return self.alpha * self.content_sim[idx] + self.beta * self.cooc_sim[idx]
+
     def session_recommendations(
         self,
         clicked_idxs: list[int],
@@ -199,9 +224,7 @@ class ClickItemRecommender:
         n = len(clicked_idxs)
         for pos, idx in enumerate(clicked_idxs):
             recency = decay_value ** (n - 1 - pos)
-            scores += recency * (
-                self.alpha * self.content_sim[idx] + self.beta * self.cooc_sim[idx]
-            )
+            scores += recency * self._hybrid_scores(idx)
         scores += self.gamma * self.pop_score
 
         mask = np.ones(self.total_items, dtype=bool)
