@@ -1,0 +1,1372 @@
+[
+  {
+    "id": "menu-0",
+    "type": "menu",
+    "title": "Paket Ekonomis 1",
+    "nama_item": "Paket Ekonomis 1",
+    "kategori": "Paket Prasmanan",
+    "text": "Menu: Paket Ekonomis 1\nKategori: Paket Prasmanan\nHarga: Rp 29.000\nMinimum order: 150 porsi\nSatuan: per pax\nDeskripsi: Paket Ekonomis 1 adalah paket prasmanan Reza Catering seharga Rp29.000 per pax. Minimum order 150 pax. Menu pilihan prasmanan sudah termasuk dalam harga paket.\nKata kunci: paket ekonomis 1 prasmanan buffet"
+  },
+  {
+    "id": "menu-1",
+    "type": "menu",
+    "title": "Paket Ekonomis 2",
+    "nama_item": "Paket Ekonomis 2",
+    "kategori": "Paket Prasmanan",
+    "text": "Menu: Paket Ekonomis 2\nKategori: Paket Prasmanan\nHarga: Rp 32.000\nMinimum order: 150 porsi\nSatuan: per pax\nDeskripsi: Paket Ekonomis 2 adalah paket prasmanan Reza Catering seharga Rp32.000 per pax. Minimum order 150 pax. Menu pilihan prasmanan sudah termasuk dalam harga paket.\nKata kunci: paket ekonomis 2 prasmanan buffet"
+  },
+  {
+    "id": "menu-2",
+    "type": "menu",
+    "title": "Paket Spesial 1",
+    "nama_item": "Paket Spesial 1",
+    "kategori": "Paket Prasmanan",
+    "text": "Menu: Paket Spesial 1\nKategori: Paket Prasmanan\nHarga: Rp 35.000\nMinimum order: 150 porsi\nSatuan: per pax\nDeskripsi: Paket Spesial 1 adalah paket prasmanan Reza Catering seharga Rp35.000 per pax. Minimum order 150 pax. Menu pilihan prasmanan sudah termasuk dalam harga paket.\nKata kunci: paket spesial 1 prasmanan buffet"
+  },
+  {
+    "id": "menu-3",
+    "type": "menu",
+    "title": "Paket Spesial 2",
+    "nama_item": "Paket Spesial 2",
+    "kategori": "Paket Prasmanan",
+    "text": "Menu: Paket Spesial 2\nKategori: Paket Prasmanan\nHarga: Rp 41.000\nMinimum order: 150 porsi\nSatuan: per pax\nDeskripsi: Paket Spesial 2 adalah paket prasmanan Reza Catering seharga Rp41.000 per pax. Minimum order 150 pax. Menu pilihan prasmanan sudah termasuk dalam harga paket.\nKata kunci: paket spesial 2 prasmanan buffet"
+  },
+  {
+    "id": "menu-4",
+    "type": "menu",
+    "title": "Menu Indonesia Paket Ekonomi",
+    "nama_item": "Menu Indonesia Paket Ekonomi",
+    "kategori": "Paket Nasi Box / Menu Indonesia",
+    "text": "Menu: Menu Indonesia Paket Ekonomi\nKategori: Paket Nasi Box / Menu Indonesia\nHarga: Rp 29.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Menu Indonesia Paket Ekonomi adalah paket menu indonesia seharga Rp29.000 per box. Minimum order 100 box.\nKata kunci: menu indonesia paket ekonomi nasi box kotak"
+  },
+  {
+    "id": "menu-5",
+    "type": "menu",
+    "title": "Menu Indonesia Paket Spesial",
+    "nama_item": "Menu Indonesia Paket Spesial",
+    "kategori": "Paket Nasi Box / Menu Indonesia",
+    "text": "Menu: Menu Indonesia Paket Spesial\nKategori: Paket Nasi Box / Menu Indonesia\nHarga: Rp 35.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Menu Indonesia Paket Spesial adalah paket menu indonesia seharga Rp35.000 per box. Minimum order 100 box.\nKata kunci: menu indonesia paket spesial nasi box kotak"
+  },
+  {
+    "id": "menu-6",
+    "type": "menu",
+    "title": "Nasi Box Paket Hemat",
+    "nama_item": "Nasi Box Paket Hemat",
+    "kategori": "Paket Nasi Box / Nasi Box",
+    "text": "Menu: Nasi Box Paket Hemat\nKategori: Paket Nasi Box / Nasi Box\nHarga: Rp 25.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Nasi Box Paket Hemat adalah paket nasi box seharga Rp25.000 per box. Minimum order 100 box.\nKata kunci: nasi box paket hemat kotak"
+  },
+  {
+    "id": "menu-7",
+    "type": "menu",
+    "title": "Nasi Box Paket Sederhana",
+    "nama_item": "Nasi Box Paket Sederhana",
+    "kategori": "Paket Nasi Box / Nasi Box",
+    "text": "Menu: Nasi Box Paket Sederhana\nKategori: Paket Nasi Box / Nasi Box\nHarga: Rp 26.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Nasi Box Paket Sederhana adalah paket nasi box seharga Rp26.000 per box. Minimum order 100 box.\nKata kunci: nasi box paket sederhana kotak"
+  },
+  {
+    "id": "menu-8",
+    "type": "menu",
+    "title": "Nasi Box Paket Spesial",
+    "nama_item": "Nasi Box Paket Spesial",
+    "kategori": "Paket Nasi Box / Nasi Box",
+    "text": "Menu: Nasi Box Paket Spesial\nKategori: Paket Nasi Box / Nasi Box\nHarga: Rp 28.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Nasi Box Paket Spesial adalah paket nasi box seharga Rp28.000 per box. Minimum order 100 box.\nKata kunci: nasi box paket spesial kotak"
+  },
+  {
+    "id": "menu-9",
+    "type": "menu",
+    "title": "Nasi Box Paket Istimewa",
+    "nama_item": "Nasi Box Paket Istimewa",
+    "kategori": "Paket Nasi Box / Nasi Box",
+    "text": "Menu: Nasi Box Paket Istimewa\nKategori: Paket Nasi Box / Nasi Box\nHarga: Rp 30.000\nMinimum order: 100 porsi\nSatuan: per box\nDeskripsi: Nasi Box Paket Istimewa adalah paket nasi box seharga Rp30.000 per box. Minimum order 100 box.\nKata kunci: nasi box paket istimewa kotak"
+  },
+  {
+    "id": "menu-10",
+    "type": "menu",
+    "title": "Ice Cone",
+    "nama_item": "Ice Cone",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Ice Cone\nKategori: Menu Joglo\nHarga: Rp 5.000\nMinimum order: 300 porsi\nSatuan: per pax\nDeskripsi: Ice Cone adalah menu joglo seharga Rp5.000 per pax. Minimum order 300 pax.\nKata kunci: ice cone joglo menu"
+  },
+  {
+    "id": "menu-11",
+    "type": "menu",
+    "title": "Martabak",
+    "nama_item": "Martabak",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Martabak\nKategori: Menu Joglo\nHarga: Rp 7.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Martabak adalah menu joglo seharga Rp7.000 per pax. Minimum order 100 pax.\nKata kunci: martabak joglo menu"
+  },
+  {
+    "id": "menu-12",
+    "type": "menu",
+    "title": "Jajan Madura",
+    "nama_item": "Jajan Madura",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Jajan Madura\nKategori: Menu Joglo\nHarga: Rp 7.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Jajan Madura adalah menu joglo seharga Rp7.000 per pax. Minimum order 100 pax.\nKata kunci: jajan madura joglo menu"
+  },
+  {
+    "id": "menu-13",
+    "type": "menu",
+    "title": "Bubur Pasar",
+    "nama_item": "Bubur Pasar",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Bubur Pasar\nKategori: Menu Joglo\nHarga: Rp 7.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Bubur Pasar adalah menu joglo seharga Rp7.000 per pax. Minimum order 100 pax.\nKata kunci: bubur pasar joglo menu"
+  },
+  {
+    "id": "menu-14",
+    "type": "menu",
+    "title": "Semanggi",
+    "nama_item": "Semanggi",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Semanggi\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Semanggi adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: semanggi joglo menu"
+  },
+  {
+    "id": "menu-15",
+    "type": "menu",
+    "title": "Bakso",
+    "nama_item": "Bakso",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Bakso\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Bakso adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: bakso joglo menu"
+  },
+  {
+    "id": "menu-16",
+    "type": "menu",
+    "title": "Crepes",
+    "nama_item": "Crepes",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Crepes\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Crepes adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: crepes joglo menu"
+  },
+  {
+    "id": "menu-17",
+    "type": "menu",
+    "title": "Kebab",
+    "nama_item": "Kebab",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Kebab\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Kebab adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: kebab joglo menu"
+  },
+  {
+    "id": "menu-18",
+    "type": "menu",
+    "title": "Lontong Sate",
+    "nama_item": "Lontong Sate",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Lontong Sate\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Lontong Sate adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: lontong sate joglo menu"
+  },
+  {
+    "id": "menu-19",
+    "type": "menu",
+    "title": "Siomay",
+    "nama_item": "Siomay",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Siomay\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Siomay adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: siomay joglo menu"
+  },
+  {
+    "id": "menu-20",
+    "type": "menu",
+    "title": "Gado-Gado Joglo",
+    "nama_item": "Gado-Gado Joglo",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Gado-Gado Joglo\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Gado-Gado Joglo adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: gado-gado joglo menu"
+  },
+  {
+    "id": "menu-21",
+    "type": "menu",
+    "title": "Pempek Palembang",
+    "nama_item": "Pempek Palembang",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Pempek Palembang\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Pempek Palembang adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: pempek palembang joglo menu"
+  },
+  {
+    "id": "menu-22",
+    "type": "menu",
+    "title": "Takoyaki",
+    "nama_item": "Takoyaki",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Takoyaki\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Takoyaki adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: takoyaki joglo menu"
+  },
+  {
+    "id": "menu-23",
+    "type": "menu",
+    "title": "Batagor",
+    "nama_item": "Batagor",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Batagor\nKategori: Menu Joglo\nHarga: Rp 10.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Batagor adalah menu joglo seharga Rp10.000 per pax. Minimum order 100 pax.\nKata kunci: batagor joglo menu"
+  },
+  {
+    "id": "menu-24",
+    "type": "menu",
+    "title": "Tahu Campur",
+    "nama_item": "Tahu Campur",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Tahu Campur\nKategori: Menu Joglo\nHarga: Rp 13.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Tahu Campur adalah menu joglo seharga Rp13.000 per pax. Minimum order 100 pax.\nKata kunci: tahu campur joglo menu"
+  },
+  {
+    "id": "menu-25",
+    "type": "menu",
+    "title": "Lontong Kikil",
+    "nama_item": "Lontong Kikil",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Lontong Kikil\nKategori: Menu Joglo\nHarga: Rp 13.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Lontong Kikil adalah menu joglo seharga Rp13.000 per pax. Minimum order 100 pax.\nKata kunci: lontong kikil joglo menu"
+  },
+  {
+    "id": "menu-26",
+    "type": "menu",
+    "title": "Soto Daging",
+    "nama_item": "Soto Daging",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Soto Daging\nKategori: Menu Joglo\nHarga: Rp 13.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Soto Daging adalah menu joglo seharga Rp13.000 per pax. Minimum order 100 pax.\nKata kunci: soto daging joglo menu"
+  },
+  {
+    "id": "menu-27",
+    "type": "menu",
+    "title": "Rujak Cingur",
+    "nama_item": "Rujak Cingur",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Rujak Cingur\nKategori: Menu Joglo\nHarga: Rp 13.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Rujak Cingur adalah menu joglo seharga Rp13.000 per pax. Minimum order 100 pax.\nKata kunci: rujak cingur joglo menu"
+  },
+  {
+    "id": "menu-28",
+    "type": "menu",
+    "title": "Beef Steak Lidah",
+    "nama_item": "Beef Steak Lidah",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Beef Steak Lidah\nKategori: Menu Joglo\nHarga: Rp 15.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Beef Steak Lidah adalah menu joglo seharga Rp15.000 per pax. Minimum order 100 pax.\nKata kunci: beef steak lidah joglo menu"
+  },
+  {
+    "id": "menu-29",
+    "type": "menu",
+    "title": "Dimsum",
+    "nama_item": "Dimsum",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Dimsum\nKategori: Menu Joglo\nHarga: Rp 15.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Dimsum adalah menu joglo seharga Rp15.000 per pax. Minimum order 100 pax.\nKata kunci: dimsum joglo menu"
+  },
+  {
+    "id": "menu-30",
+    "type": "menu",
+    "title": "Lontong Kupang",
+    "nama_item": "Lontong Kupang",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Lontong Kupang\nKategori: Menu Joglo\nHarga: Rp 15.000\nMinimum order: 100 porsi\nSatuan: per pax\nDeskripsi: Lontong Kupang adalah menu joglo seharga Rp15.000 per pax. Minimum order 100 pax.\nKata kunci: lontong kupang joglo menu"
+  },
+  {
+    "id": "menu-31",
+    "type": "menu",
+    "title": "Kambing Guling 1 Ekor",
+    "nama_item": "Kambing Guling 1 Ekor",
+    "kategori": "Menu Joglo",
+    "text": "Menu: Kambing Guling 1 Ekor\nKategori: Menu Joglo\nHarga: Rp 2.300.000\nMinimum order: 1 porsi\nSatuan: per ekor\nDeskripsi: Kambing Guling 1 Ekor adalah menu joglo seharga Rp2.300.000 per ekor. Minimum order 1 ekor.\nKata kunci: kambing guling 1 ekor joglo menu"
+  },
+  {
+    "id": "menu-32",
+    "type": "menu",
+    "title": "Nasi Tumpeng 10 Orang",
+    "nama_item": "Nasi Tumpeng 10 Orang",
+    "kategori": "Nasi Tumpeng",
+    "text": "Menu: Nasi Tumpeng 10 Orang\nKategori: Nasi Tumpeng\nHarga: Rp 300.000\nMinimum order: 1 porsi\nSatuan: per tumpeng\nDeskripsi: Nasi Tumpeng 10 Orang seharga Rp300.000 per tumpeng. Minimum order 1 tumpeng.\nKata kunci: nasi tumpeng 10 orang"
+  },
+  {
+    "id": "menu-33",
+    "type": "menu",
+    "title": "Nasi Tumpeng 20 Orang",
+    "nama_item": "Nasi Tumpeng 20 Orang",
+    "kategori": "Nasi Tumpeng",
+    "text": "Menu: Nasi Tumpeng 20 Orang\nKategori: Nasi Tumpeng\nHarga: Rp 600.000\nMinimum order: 1 porsi\nSatuan: per tumpeng\nDeskripsi: Nasi Tumpeng 20 Orang seharga Rp600.000 per tumpeng. Minimum order 1 tumpeng.\nKata kunci: nasi tumpeng 20 orang"
+  },
+  {
+    "id": "menu-34",
+    "type": "menu",
+    "title": "Nasi Tumpeng 40 Orang",
+    "nama_item": "Nasi Tumpeng 40 Orang",
+    "kategori": "Nasi Tumpeng",
+    "text": "Menu: Nasi Tumpeng 40 Orang\nKategori: Nasi Tumpeng\nHarga: Rp 1.200.000\nMinimum order: 1 porsi\nSatuan: per tumpeng\nDeskripsi: Nasi Tumpeng 40 Orang seharga Rp1.200.000 per tumpeng. Minimum order 1 tumpeng.\nKata kunci: nasi tumpeng 40 orang"
+  },
+  {
+    "id": "menu-35",
+    "type": "menu",
+    "title": "Bolu Pandan",
+    "nama_item": "Bolu Pandan",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Bolu Pandan\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Bolu Pandan adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: bolu pandan kue snack box camilan"
+  },
+  {
+    "id": "menu-36",
+    "type": "menu",
+    "title": "Bolu Pelangi",
+    "nama_item": "Bolu Pelangi",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Bolu Pelangi\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Bolu Pelangi adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: bolu pelangi kue snack box camilan"
+  },
+  {
+    "id": "menu-37",
+    "type": "menu",
+    "title": "Bolen Pisang",
+    "nama_item": "Bolen Pisang",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Bolen Pisang\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Bolen Pisang adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: bolen pisang kue snack box camilan"
+  },
+  {
+    "id": "menu-38",
+    "type": "menu",
+    "title": "Burger Mini",
+    "nama_item": "Burger Mini",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Burger Mini\nKategori: Kue & Snack Box\nHarga: Rp 7.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Burger Mini adalah kue/snack box seharga Rp7.000 per pcs. Minimum order 100 pcs.\nKata kunci: burger mini kue snack box camilan"
+  },
+  {
+    "id": "menu-39",
+    "type": "menu",
+    "title": "Bombo",
+    "nama_item": "Bombo",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Bombo\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Bombo adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: bombo kue snack box camilan"
+  },
+  {
+    "id": "menu-40",
+    "type": "menu",
+    "title": "Brownies Lumer",
+    "nama_item": "Brownies Lumer",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Brownies Lumer\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Brownies Lumer adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: brownies lumer kue snack box camilan"
+  },
+  {
+    "id": "menu-41",
+    "type": "menu",
+    "title": "Brownies Lumer Cream Cheese",
+    "nama_item": "Brownies Lumer Cream Cheese",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Brownies Lumer Cream Cheese\nKategori: Kue & Snack Box\nHarga: Rp 5.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Brownies Lumer Cream Cheese adalah kue/snack box seharga Rp5.500 per pcs. Minimum order 100 pcs.\nKata kunci: brownies lumer cream cheese kue snack box camilan"
+  },
+  {
+    "id": "menu-42",
+    "type": "menu",
+    "title": "Cake Roll",
+    "nama_item": "Cake Roll",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Cake Roll\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Cake Roll adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: cake roll kue snack box camilan"
+  },
+  {
+    "id": "menu-43",
+    "type": "menu",
+    "title": "Donat Cheese",
+    "nama_item": "Donat Cheese",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Donat Cheese\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Donat Cheese adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: donat cheese kue snack box camilan"
+  },
+  {
+    "id": "menu-44",
+    "type": "menu",
+    "title": "Donat Full Coklat",
+    "nama_item": "Donat Full Coklat",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Donat Full Coklat\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Donat Full Coklat adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: donat full coklat kue snack box camilan"
+  },
+  {
+    "id": "menu-45",
+    "type": "menu",
+    "title": "Eclairs Pie",
+    "nama_item": "Eclairs Pie",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Eclairs Pie\nKategori: Kue & Snack Box\nHarga: Rp 5.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Eclairs Pie adalah kue/snack box seharga Rp5.500 per pcs. Minimum order 100 pcs.\nKata kunci: eclairs pie kue snack box camilan"
+  },
+  {
+    "id": "menu-46",
+    "type": "menu",
+    "title": "Kue Sus",
+    "nama_item": "Kue Sus",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Kue Sus\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Kue Sus adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: kue sus snack box camilan"
+  },
+  {
+    "id": "menu-47",
+    "type": "menu",
+    "title": "Kue Lumpur",
+    "nama_item": "Kue Lumpur",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Kue Lumpur\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Kue Lumpur adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: kue lumpur snack box camilan"
+  },
+  {
+    "id": "menu-48",
+    "type": "menu",
+    "title": "Kroket",
+    "nama_item": "Kroket",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Kroket\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Kroket adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: kroket kue snack box camilan"
+  },
+  {
+    "id": "menu-49",
+    "type": "menu",
+    "title": "Klappert Tart",
+    "nama_item": "Klappert Tart",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Klappert Tart\nKategori: Kue & Snack Box\nHarga: Rp 6.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Klappert Tart adalah kue/snack box seharga Rp6.000 per pcs. Minimum order 100 pcs.\nKata kunci: klappert tart kue snack box camilan"
+  },
+  {
+    "id": "menu-50",
+    "type": "menu",
+    "title": "Lapis Kukus Keju",
+    "nama_item": "Lapis Kukus Keju",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Lapis Kukus Keju\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Lapis Kukus Keju adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: lapis kukus keju kue snack box camilan"
+  },
+  {
+    "id": "menu-51",
+    "type": "menu",
+    "title": "Lapis Kukus",
+    "nama_item": "Lapis Kukus",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Lapis Kukus\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Lapis Kukus adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: lapis kukus kue snack box camilan"
+  },
+  {
+    "id": "menu-52",
+    "type": "menu",
+    "title": "Lemper Ayam",
+    "nama_item": "Lemper Ayam",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Lemper Ayam\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Lemper Ayam adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: lemper ayam kue snack box camilan"
+  },
+  {
+    "id": "menu-53",
+    "type": "menu",
+    "title": "Lumpia",
+    "nama_item": "Lumpia",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Lumpia\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Lumpia adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: lumpia kue snack box camilan"
+  },
+  {
+    "id": "menu-54",
+    "type": "menu",
+    "title": "Mac Brulee Cheese",
+    "nama_item": "Mac Brulee Cheese",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Mac Brulee Cheese\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Mac Brulee Cheese adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: mac brulee cheese kue snack box camilan"
+  },
+  {
+    "id": "menu-55",
+    "type": "menu",
+    "title": "Mac Schotel",
+    "nama_item": "Mac Schotel",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Mac Schotel\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Mac Schotel adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: mac schotel kue snack box camilan"
+  },
+  {
+    "id": "menu-56",
+    "type": "menu",
+    "title": "Nogosari",
+    "nama_item": "Nogosari",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Nogosari\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Nogosari adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: nogosari kue snack box camilan"
+  },
+  {
+    "id": "menu-57",
+    "type": "menu",
+    "title": "Pastel Ayam",
+    "nama_item": "Pastel Ayam",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pastel Ayam\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pastel Ayam adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: pastel ayam kue snack box camilan"
+  },
+  {
+    "id": "menu-58",
+    "type": "menu",
+    "title": "Pastel Tutup",
+    "nama_item": "Pastel Tutup",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pastel Tutup\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pastel Tutup adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: pastel tutup kue snack box camilan"
+  },
+  {
+    "id": "menu-59",
+    "type": "menu",
+    "title": "Pie Brownies",
+    "nama_item": "Pie Brownies",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pie Brownies\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pie Brownies adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: pie brownies kue snack box camilan"
+  },
+  {
+    "id": "menu-60",
+    "type": "menu",
+    "title": "Pie Buah Vla",
+    "nama_item": "Pie Buah Vla",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pie Buah Vla\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pie Buah Vla adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: pie buah vla kue snack box camilan"
+  },
+  {
+    "id": "menu-61",
+    "type": "menu",
+    "title": "Pie Cheese",
+    "nama_item": "Pie Cheese",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pie Cheese\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pie Cheese adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: pie cheese kue snack box camilan"
+  },
+  {
+    "id": "menu-62",
+    "type": "menu",
+    "title": "Pie Red Velvet",
+    "nama_item": "Pie Red Velvet",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pie Red Velvet\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pie Red Velvet adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: pie red velvet kue snack box camilan"
+  },
+  {
+    "id": "menu-63",
+    "type": "menu",
+    "title": "Pizza Mini",
+    "nama_item": "Pizza Mini",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Pizza Mini\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Pizza Mini adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: pizza mini kue snack box camilan"
+  },
+  {
+    "id": "menu-64",
+    "type": "menu",
+    "title": "Puding Caramel Fruit",
+    "nama_item": "Puding Caramel Fruit",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Puding Caramel Fruit\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Puding Caramel Fruit adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: puding caramel fruit kue snack box camilan"
+  },
+  {
+    "id": "menu-65",
+    "type": "menu",
+    "title": "Puding Coklat Fruits",
+    "nama_item": "Puding Coklat Fruits",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Puding Coklat Fruits\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Puding Coklat Fruits adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: puding coklat fruits kue snack box camilan"
+  },
+  {
+    "id": "menu-66",
+    "type": "menu",
+    "title": "Puding Duck 3D",
+    "nama_item": "Puding Duck 3D",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Puding Duck 3D\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Puding Duck 3D adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: puding duck 3d kue snack box camilan"
+  },
+  {
+    "id": "menu-67",
+    "type": "menu",
+    "title": "Putu Ayu Suji",
+    "nama_item": "Putu Ayu Suji",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Putu Ayu Suji\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Putu Ayu Suji adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: putu ayu suji kue snack box camilan"
+  },
+  {
+    "id": "menu-68",
+    "type": "menu",
+    "title": "Quiche Lorraine",
+    "nama_item": "Quiche Lorraine",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Quiche Lorraine\nKategori: Kue & Snack Box\nHarga: Rp 5.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Quiche Lorraine adalah kue/snack box seharga Rp5.000 per pcs. Minimum order 100 pcs.\nKata kunci: quiche lorraine kue snack box camilan"
+  },
+  {
+    "id": "menu-69",
+    "type": "menu",
+    "title": "Risoles",
+    "nama_item": "Risoles",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Risoles\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Risoles adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: risoles kue snack box camilan"
+  },
+  {
+    "id": "menu-70",
+    "type": "menu",
+    "title": "Roti Keju Coklat",
+    "nama_item": "Roti Keju Coklat",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Roti Keju Coklat\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Roti Keju Coklat adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: roti keju coklat kue snack box camilan"
+  },
+  {
+    "id": "menu-71",
+    "type": "menu",
+    "title": "Roti Pisang",
+    "nama_item": "Roti Pisang",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Roti Pisang\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Roti Pisang adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: roti pisang kue snack box camilan"
+  },
+  {
+    "id": "menu-72",
+    "type": "menu",
+    "title": "Roti Sosis",
+    "nama_item": "Roti Sosis",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Roti Sosis\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Roti Sosis adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: roti sosis kue snack box camilan"
+  },
+  {
+    "id": "menu-73",
+    "type": "menu",
+    "title": "Rotiboy",
+    "nama_item": "Rotiboy",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Rotiboy\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Rotiboy adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: rotiboy kue snack box camilan"
+  },
+  {
+    "id": "menu-74",
+    "type": "menu",
+    "title": "Roll Cake Cheese Velvet",
+    "nama_item": "Roll Cake Cheese Velvet",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Roll Cake Cheese Velvet\nKategori: Kue & Snack Box\nHarga: Rp 6.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Roll Cake Cheese Velvet adalah kue/snack box seharga Rp6.000 per pcs. Minimum order 100 pcs.\nKata kunci: roll cake cheese velvet kue snack box camilan"
+  },
+  {
+    "id": "menu-75",
+    "type": "menu",
+    "title": "Sosis Mayo",
+    "nama_item": "Sosis Mayo",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Sosis Mayo\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Sosis Mayo adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: sosis mayo kue snack box camilan"
+  },
+  {
+    "id": "menu-76",
+    "type": "menu",
+    "title": "Soes Choux",
+    "nama_item": "Soes Choux",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Soes Choux\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Soes Choux adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: soes choux kue snack box camilan"
+  },
+  {
+    "id": "menu-77",
+    "type": "menu",
+    "title": "Soes Pie",
+    "nama_item": "Soes Pie",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Soes Pie\nKategori: Kue & Snack Box\nHarga: Rp 4.500\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Soes Pie adalah kue/snack box seharga Rp4.500 per pcs. Minimum order 100 pcs.\nKata kunci: soes pie kue snack box camilan"
+  },
+  {
+    "id": "menu-78",
+    "type": "menu",
+    "title": "Sosis Solo",
+    "nama_item": "Sosis Solo",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Sosis Solo\nKategori: Kue & Snack Box\nHarga: Rp 4.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Sosis Solo adalah kue/snack box seharga Rp4.000 per pcs. Minimum order 100 pcs.\nKata kunci: sosis solo kue snack box camilan"
+  },
+  {
+    "id": "menu-79",
+    "type": "menu",
+    "title": "Zupa Zupa",
+    "nama_item": "Zupa Zupa",
+    "kategori": "Kue & Snack Box",
+    "text": "Menu: Zupa Zupa\nKategori: Kue & Snack Box\nHarga: Rp 7.000\nMinimum order: 100 porsi\nSatuan: per pcs\nDeskripsi: Zupa Zupa adalah kue/snack box seharga Rp7.000 per pcs. Minimum order 100 pcs.\nKata kunci: zupa kue snack box camilan"
+  },
+  {
+    "id": "menu-80",
+    "type": "menu",
+    "title": "Paket Bundling 15 Juta A",
+    "nama_item": "Paket Bundling 15 Juta A",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 15 Juta A\nKategori: Paket Bundling\nHarga: Rp 15.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 15 Juta A seharga Rp15.000.000 per paket (untuk 200 undangan). Isi paket: Paket Ekonomis 2 (350 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (150 pax).\nIsi paket: Paket Ekonomis 2 (350 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (150 pax)\nKata kunci: paket bundling 15 juta a hemat lengkap"
+  },
+  {
+    "id": "menu-81",
+    "type": "menu",
+    "title": "Paket Bundling 15 Juta B",
+    "nama_item": "Paket Bundling 15 Juta B",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 15 Juta B\nKategori: Paket Bundling\nHarga: Rp 15.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 15 Juta B seharga Rp15.000.000 per paket (untuk 200 undangan). Isi paket: Paket Ekonomis 1 (350 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (100 pax); Salad Buah (150 pax).\nIsi paket: Paket Ekonomis 1 (350 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (100 pax); Salad Buah (150 pax)\nKata kunci: paket bundling 15 juta b hemat lengkap"
+  },
+  {
+    "id": "menu-82",
+    "type": "menu",
+    "title": "Paket Bundling 20 Juta A",
+    "nama_item": "Paket Bundling 20 Juta A",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 20 Juta A\nKategori: Paket Bundling\nHarga: Rp 20.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 20 Juta A seharga Rp20.000.000 per paket (untuk 300 undangan). Isi paket: Paket Ekonomis 2 (500 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (200 pax).\nIsi paket: Paket Ekonomis 2 (500 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (200 pax)\nKata kunci: paket bundling 20 juta a hemat lengkap"
+  },
+  {
+    "id": "menu-83",
+    "type": "menu",
+    "title": "Paket Bundling 20 Juta B",
+    "nama_item": "Paket Bundling 20 Juta B",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 20 Juta B\nKategori: Paket Bundling\nHarga: Rp 20.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 20 Juta B seharga Rp20.000.000 per paket (untuk 300 undangan). Isi paket: Paket Ekonomis 1 (500 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (200 pax); Ice Cone (300 pax).\nIsi paket: Paket Ekonomis 1 (500 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (200 pax); Ice Cone (300 pax)\nKata kunci: paket bundling 20 juta b hemat lengkap"
+  },
+  {
+    "id": "menu-84",
+    "type": "menu",
+    "title": "Paket Bundling 40 Juta A",
+    "nama_item": "Paket Bundling 40 Juta A",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 40 Juta A\nKategori: Paket Bundling\nHarga: Rp 40.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 40 Juta A seharga Rp40.000.000 per paket (untuk 600 undangan). Isi paket: Paket Ekonomis 2 (1000 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp15.000 (200 pax); Salad Buah (100 pax); Ice Cone (300 pax).\nIsi paket: Paket Ekonomis 2 (1000 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp15.000 (200 pax); Salad Buah (100 pax); Ice Cone (300 pax)\nKata kunci: paket bundling 40 juta a hemat lengkap"
+  },
+  {
+    "id": "menu-85",
+    "type": "menu",
+    "title": "Paket Bundling 40 Juta B",
+    "nama_item": "Paket Bundling 40 Juta B",
+    "kategori": "Paket Bundling",
+    "text": "Menu: Paket Bundling 40 Juta B\nKategori: Paket Bundling\nHarga: Rp 40.000.000\nMinimum order: 1 porsi\nSatuan: per paket\nDeskripsi: Paket Bundling 40 Juta B seharga Rp40.000.000 per paket (untuk 600 undangan). Isi paket: Paket Spesial 1 (1000 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (100 pax); Ice Cone (300 pax).\nIsi paket: Paket Spesial 1 (1000 pax); Menu Joglo Rp10.000 (200 pax); Menu Joglo Rp10.000 (200 pax); Salad Buah (100 pax); Ice Cone (300 pax)\nKata kunci: paket bundling 40 juta b hemat lengkap"
+  },
+  {
+    "id": "menu-86",
+    "type": "menu",
+    "title": "Ayam Goreng Laos",
+    "nama_item": "Ayam Goreng Laos",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Laos\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Laos adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng laos menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-87",
+    "type": "menu",
+    "title": "Ayam Woku-woku",
+    "nama_item": "Ayam Woku-woku",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Woku-woku\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Woku-woku adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam woku-woku menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-88",
+    "type": "menu",
+    "title": "Ayam Garang Asem",
+    "nama_item": "Ayam Garang Asem",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Garang Asem\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Garang Asem adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam garang asem menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-89",
+    "type": "menu",
+    "title": "Ayam Saus Teriyaki",
+    "nama_item": "Ayam Saus Teriyaki",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Saus Teriyaki\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Saus Teriyaki adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam saus teriyaki menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-90",
+    "type": "menu",
+    "title": "Ayam Lada Hitam",
+    "nama_item": "Ayam Lada Hitam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Lada Hitam\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Lada Hitam adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam lada hitam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-91",
+    "type": "menu",
+    "title": "Ayam Goreng Saus Inggris",
+    "nama_item": "Ayam Goreng Saus Inggris",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Saus Inggris\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Saus Inggris adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng saus inggris menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-92",
+    "type": "menu",
+    "title": "Ayam Goreng Tepung",
+    "nama_item": "Ayam Goreng Tepung",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Tepung\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Tepung adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng tepung menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-93",
+    "type": "menu",
+    "title": "Ayam Goreng Kalasan",
+    "nama_item": "Ayam Goreng Kalasan",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Kalasan\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Kalasan adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng kalasan menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-94",
+    "type": "menu",
+    "title": "Ayam Canton",
+    "nama_item": "Ayam Canton",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Canton\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Canton adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam canton menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-95",
+    "type": "menu",
+    "title": "Ayam Kecap",
+    "nama_item": "Ayam Kecap",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Kecap\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Kecap adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam kecap menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-96",
+    "type": "menu",
+    "title": "Ayam Bakar",
+    "nama_item": "Ayam Bakar",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Bakar\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Bakar adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam bakar menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-97",
+    "type": "menu",
+    "title": "Ayam Katsu",
+    "nama_item": "Ayam Katsu",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Katsu\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Katsu adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam katsu menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-98",
+    "type": "menu",
+    "title": "Ayam Goreng Kremes",
+    "nama_item": "Ayam Goreng Kremes",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Kremes\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Kremes adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng kremes menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-99",
+    "type": "menu",
+    "title": "Ayam Goreng Saus Thailand",
+    "nama_item": "Ayam Goreng Saus Thailand",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Goreng Saus Thailand\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Goreng Saus Thailand adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam goreng saus thailand menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-100",
+    "type": "menu",
+    "title": "Ayam Rica-Rica",
+    "nama_item": "Ayam Rica-Rica",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Ayam Rica-Rica\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ayam Rica-Rica adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ayam rica-rica menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-101",
+    "type": "menu",
+    "title": "Rolade Ayam",
+    "nama_item": "Rolade Ayam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Rolade Ayam\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Rolade Ayam adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: rolade ayam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-102",
+    "type": "menu",
+    "title": "Koloke",
+    "nama_item": "Koloke",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ayam",
+    "text": "Menu: Koloke\nKategori: Menu Pilihan Prasmanan / Aneka Ayam\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Koloke adalah menu pilihan prasmanan kategori Aneka Ayam dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: koloke menu pilihan prasmanan lauk aneka ayam"
+  },
+  {
+    "id": "menu-103",
+    "type": "menu",
+    "title": "Cah Sosis Jagung Muda",
+    "nama_item": "Cah Sosis Jagung Muda",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Sosis Jagung Muda\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Sosis Jagung Muda adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah sosis jagung muda menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-104",
+    "type": "menu",
+    "title": "Cap Cay Goreng",
+    "nama_item": "Cap Cay Goreng",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cap Cay Goreng\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cap Cay Goreng adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cap cay goreng menu pilihan prasmanan lauk aneka cah"
+  },
+  {
+    "id": "menu-105",
+    "type": "menu",
+    "title": "Cah Jamur Brokoli",
+    "nama_item": "Cah Jamur Brokoli",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Jamur Brokoli\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Jamur Brokoli adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah jamur brokoli menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-106",
+    "type": "menu",
+    "title": "Cah Kangkung Udang",
+    "nama_item": "Cah Kangkung Udang",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Kangkung Udang\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Kangkung Udang adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah kangkung udang menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-107",
+    "type": "menu",
+    "title": "Cah Tofu",
+    "nama_item": "Cah Tofu",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Tofu\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Tofu adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah tofu menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-108",
+    "type": "menu",
+    "title": "Cah Jamur Ayam",
+    "nama_item": "Cah Jamur Ayam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Jamur Ayam\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Jamur Ayam adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah jamur ayam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-109",
+    "type": "menu",
+    "title": "Cah Jagung Muda Ayam",
+    "nama_item": "Cah Jagung Muda Ayam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Cah",
+    "text": "Menu: Cah Jagung Muda Ayam\nKategori: Menu Pilihan Prasmanan / Aneka Cah\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Cah Jagung Muda Ayam adalah menu pilihan prasmanan kategori Aneka Cah dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: cah jagung muda ayam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-110",
+    "type": "menu",
+    "title": "Lapis Daging",
+    "nama_item": "Lapis Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Lapis Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Lapis Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: lapis daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-111",
+    "type": "menu",
+    "title": "Rendang Daging",
+    "nama_item": "Rendang Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Rendang Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Rendang Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: rendang daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-112",
+    "type": "menu",
+    "title": "Sate Daging",
+    "nama_item": "Sate Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Sate Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sate Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sate daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-113",
+    "type": "menu",
+    "title": "Rolade Daging",
+    "nama_item": "Rolade Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Rolade Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Rolade Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: rolade daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-114",
+    "type": "menu",
+    "title": "Krengsengan Daging",
+    "nama_item": "Krengsengan Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Krengsengan Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Krengsengan Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: krengsengan daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-115",
+    "type": "menu",
+    "title": "Rawon Daging",
+    "nama_item": "Rawon Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Rawon Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Rawon Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: rawon daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-116",
+    "type": "menu",
+    "title": "Steak Lidah",
+    "nama_item": "Steak Lidah",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Steak Lidah\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Steak Lidah adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: steak lidah menu pilihan prasmanan lauk aneka daging"
+  },
+  {
+    "id": "menu-117",
+    "type": "menu",
+    "title": "Semur Daging",
+    "nama_item": "Semur Daging",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Semur Daging\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Semur Daging adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: semur daging menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-118",
+    "type": "menu",
+    "title": "Daging Lada Hitam",
+    "nama_item": "Daging Lada Hitam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Daging Lada Hitam\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Daging Lada Hitam adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: daging lada hitam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-119",
+    "type": "menu",
+    "title": "Daging Rica-Rica",
+    "nama_item": "Daging Rica-Rica",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Daging Rica-Rica\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Daging Rica-Rica adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: daging rica-rica menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-120",
+    "type": "menu",
+    "title": "Daging Sapi Teriyaki",
+    "nama_item": "Daging Sapi Teriyaki",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Daging",
+    "text": "Menu: Daging Sapi Teriyaki\nKategori: Menu Pilihan Prasmanan / Aneka Daging\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Daging Sapi Teriyaki adalah menu pilihan prasmanan kategori Aneka Daging dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: daging sapi teriyaki menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-121",
+    "type": "menu",
+    "title": "Es Manado",
+    "nama_item": "Es Manado",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Manado\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Manado adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es manado menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-122",
+    "type": "menu",
+    "title": "Es Teller",
+    "nama_item": "Es Teller",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Teller\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Teller adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es teller menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-123",
+    "type": "menu",
+    "title": "Es Campur",
+    "nama_item": "Es Campur",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Campur\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Campur adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es campur menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-124",
+    "type": "menu",
+    "title": "Es Melon Kelapa Muda",
+    "nama_item": "Es Melon Kelapa Muda",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Melon Kelapa Muda\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Melon Kelapa Muda adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es melon kelapa muda menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-125",
+    "type": "menu",
+    "title": "Es Oyen",
+    "nama_item": "Es Oyen",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Oyen\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Oyen adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es oyen menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-126",
+    "type": "menu",
+    "title": "Es Dawet",
+    "nama_item": "Es Dawet",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Dawet\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Dawet adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es dawet menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-127",
+    "type": "menu",
+    "title": "Es Puter",
+    "nama_item": "Es Puter",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Puter\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Puter adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es puter menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-128",
+    "type": "menu",
+    "title": "Es Buah",
+    "nama_item": "Es Buah",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Buah\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Buah adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es buah menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-129",
+    "type": "menu",
+    "title": "Es Orange Nata De Coco",
+    "nama_item": "Es Orange Nata De Coco",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Es Orange Nata De Coco\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Es Orange Nata De Coco adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: es orange nata de coco menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-130",
+    "type": "menu",
+    "title": "Macam-Macam Puding",
+    "nama_item": "Macam-Macam Puding",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Dessert",
+    "text": "Menu: Macam-Macam Puding\nKategori: Menu Pilihan Prasmanan / Aneka Dessert\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Macam-Macam Puding adalah menu pilihan prasmanan kategori Aneka Dessert dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: macam-macam puding menu pilihan prasmanan lauk aneka dessert"
+  },
+  {
+    "id": "menu-131",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Asam Manis",
+    "nama_item": "Ikan Dori/Kakap Asam Manis",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Asam Manis\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Asam Manis adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap asam manis menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-132",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Rica-Rica",
+    "nama_item": "Ikan Dori/Kakap Rica-Rica",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Rica-Rica\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Rica-Rica adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap rica-rica menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-133",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Saus Bangkok",
+    "nama_item": "Ikan Dori/Kakap Saus Bangkok",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Saus Bangkok\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Saus Bangkok adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap saus bangkok menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-134",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Acar Kuning",
+    "nama_item": "Ikan Dori/Kakap Acar Kuning",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Acar Kuning\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Acar Kuning adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap acar kuning menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-135",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Dabu-dabu",
+    "nama_item": "Ikan Dori/Kakap Dabu-dabu",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Dabu-dabu\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Dabu-dabu adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap dabu-dabu menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-136",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Sambal Matah",
+    "nama_item": "Ikan Dori/Kakap Sambal Matah",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Sambal Matah\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Sambal Matah adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap sambal matah menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-137",
+    "type": "menu",
+    "title": "Ikan Dori/Kakap Ala Meuniere",
+    "nama_item": "Ikan Dori/Kakap Ala Meuniere",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Ikan Dori/Kakap Ala Meuniere\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Ikan Dori/Kakap Ala Meuniere adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: ikan dori/kakap ala meuniere menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-138",
+    "type": "menu",
+    "title": "Asam Asam Dori/Kakap",
+    "nama_item": "Asam Asam Dori/Kakap",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Asam Asam Dori/Kakap\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Asam Asam Dori/Kakap adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: asam dori/kakap menu pilihan prasmanan lauk aneka ikan"
+  },
+  {
+    "id": "menu-139",
+    "type": "menu",
+    "title": "Pesmol",
+    "nama_item": "Pesmol",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Pesmol\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Pesmol adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: pesmol menu pilihan prasmanan lauk aneka ikan"
+  },
+  {
+    "id": "menu-140",
+    "type": "menu",
+    "title": "Fu Yung Hai",
+    "nama_item": "Fu Yung Hai",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Fu Yung Hai\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Fu Yung Hai adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: fu yung hai menu pilihan prasmanan lauk aneka ikan"
+  },
+  {
+    "id": "menu-141",
+    "type": "menu",
+    "title": "Bandeng Presto",
+    "nama_item": "Bandeng Presto",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Ikan",
+    "text": "Menu: Bandeng Presto\nKategori: Menu Pilihan Prasmanan / Aneka Ikan\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Bandeng Presto adalah menu pilihan prasmanan kategori Aneka Ikan dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: bandeng presto menu pilihan prasmanan lauk aneka ikan"
+  },
+  {
+    "id": "menu-142",
+    "type": "menu",
+    "title": "Nasi Goreng Oriental",
+    "nama_item": "Nasi Goreng Oriental",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Goreng Oriental\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Goreng Oriental adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi goreng oriental menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-143",
+    "type": "menu",
+    "title": "Nasi Goreng Jawa",
+    "nama_item": "Nasi Goreng Jawa",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Goreng Jawa\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Goreng Jawa adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi goreng jawa menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-144",
+    "type": "menu",
+    "title": "Nasi Goreng Hongkong",
+    "nama_item": "Nasi Goreng Hongkong",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Goreng Hongkong\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Goreng Hongkong adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi goreng hongkong menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-145",
+    "type": "menu",
+    "title": "Nasi Goreng Ikan Asin",
+    "nama_item": "Nasi Goreng Ikan Asin",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Goreng Ikan Asin\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Goreng Ikan Asin adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi goreng ikan asin menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-146",
+    "type": "menu",
+    "title": "Nasi Biryani",
+    "nama_item": "Nasi Biryani",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Biryani\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Biryani adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi biryani menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-147",
+    "type": "menu",
+    "title": "Nasi Kuning",
+    "nama_item": "Nasi Kuning",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Kuning\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Kuning adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi kuning menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-148",
+    "type": "menu",
+    "title": "Nasi Goreng Seafood",
+    "nama_item": "Nasi Goreng Seafood",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Goreng Seafood\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Goreng Seafood adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi goreng seafood menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-149",
+    "type": "menu",
+    "title": "Nasi Kebuli",
+    "nama_item": "Nasi Kebuli",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Kebuli\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Kebuli adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi kebuli menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-150",
+    "type": "menu",
+    "title": "Nasi Putih",
+    "nama_item": "Nasi Putih",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Putih\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Putih adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi putih menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-151",
+    "type": "menu",
+    "title": "Nasi Uduk",
+    "nama_item": "Nasi Uduk",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Nasi",
+    "text": "Menu: Nasi Uduk\nKategori: Menu Pilihan Prasmanan / Aneka Nasi\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Nasi Uduk adalah menu pilihan prasmanan kategori Aneka Nasi dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: nasi uduk menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-152",
+    "type": "menu",
+    "title": "Fruit Salad",
+    "nama_item": "Fruit Salad",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Fruit Salad\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Fruit Salad adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: fruit salad menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-153",
+    "type": "menu",
+    "title": "Mixed Salad",
+    "nama_item": "Mixed Salad",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Mixed Salad\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Mixed Salad adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: mixed salad menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-154",
+    "type": "menu",
+    "title": "Russian Salad",
+    "nama_item": "Russian Salad",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Russian Salad\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Russian Salad adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: russian salad menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-155",
+    "type": "menu",
+    "title": "Rujak Manis",
+    "nama_item": "Rujak Manis",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Rujak Manis\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Rujak Manis adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: rujak manis menu pilihan prasmanan lauk aneka salad"
+  },
+  {
+    "id": "menu-156",
+    "type": "menu",
+    "title": "Gado-Gado",
+    "nama_item": "Gado-Gado",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Gado-Gado\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Gado-Gado adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: gado-gado menu pilihan prasmanan lauk aneka salad"
+  },
+  {
+    "id": "menu-157",
+    "type": "menu",
+    "title": "Asinan Jakarta",
+    "nama_item": "Asinan Jakarta",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Salad",
+    "text": "Menu: Asinan Jakarta\nKategori: Menu Pilihan Prasmanan / Aneka Salad\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Asinan Jakarta adalah menu pilihan prasmanan kategori Aneka Salad dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: asinan jakarta menu pilihan prasmanan lauk aneka salad"
+  },
+  {
+    "id": "menu-158",
+    "type": "menu",
+    "title": "Sup Juanlo",
+    "nama_item": "Sup Juanlo",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Juanlo\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Juanlo adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup juanlo menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-159",
+    "type": "menu",
+    "title": "Sup Kimlo",
+    "nama_item": "Sup Kimlo",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Kimlo\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Kimlo adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup kimlo menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-160",
+    "type": "menu",
+    "title": "Sup Asparagus",
+    "nama_item": "Sup Asparagus",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Asparagus\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Asparagus adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup asparagus menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-161",
+    "type": "menu",
+    "title": "Sup Jamur+Puyuh",
+    "nama_item": "Sup Jamur+Puyuh",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Jamur+Puyuh\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Jamur+Puyuh adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup jamur+puyuh menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-162",
+    "type": "menu",
+    "title": "Sup Merah",
+    "nama_item": "Sup Merah",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Merah\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Merah adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup merah menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-163",
+    "type": "menu",
+    "title": "Sup Aneka Jamur",
+    "nama_item": "Sup Aneka Jamur",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Aneka Jamur\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Aneka Jamur adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup aneka jamur menu pilihan prasmanan lauk"
+  },
+  {
+    "id": "menu-164",
+    "type": "menu",
+    "title": "Sup Makaroni",
+    "nama_item": "Sup Makaroni",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Makaroni\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Makaroni adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup makaroni menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "menu-165",
+    "type": "menu",
+    "title": "Sup Ayam",
+    "nama_item": "Sup Ayam",
+    "kategori": "Menu Pilihan Prasmanan / Aneka Sup",
+    "text": "Menu: Sup Ayam\nKategori: Menu Pilihan Prasmanan / Aneka Sup\nHarga: Hubungi Admin\nMinimum order: Fleksibel\nSatuan: termasuk harga paket\nDeskripsi: Sup Ayam adalah menu pilihan prasmanan kategori Aneka Sup dan sudah termasuk dalam harga paket prasmanan.\nKata kunci: sup ayam menu pilihan prasmanan lauk aneka"
+  },
+  {
+    "id": "faq-jam-operasional",
+    "type": "faq",
+    "title": "FAQ Jam Operasional",
+    "text": "FAQ Reza Catering Surabaya - Jam Operasional. Kantor dan admin Reza Catering melayani konsultasi pesanan pada hari Senin sampai Sabtu pukul 08.00-20.00 WIB dan Minggu pukul 09.00-17.00 WIB. Pesan WhatsApp di luar jam tersebut akan dibalas pada jam operasional berikutnya."
+  },
+  {
+    "id": "faq-cara-pemesanan",
+    "type": "faq",
+    "title": "FAQ Cara Pemesanan",
+    "text": "FAQ Reza Catering Surabaya - Cara Pemesanan. Pemesanan dilakukan melalui WhatsApp admin Reza Catering. Kirimkan tanggal acara, jenis acara, jumlah tamu, paket atau menu yang diminati, serta alamat pengiriman. Admin akan mengecek ketersediaan, menghitung total, lalu mengirim konfirmasi dan instruksi pembayaran DP."
+  },
+  {
+    "id": "faq-minimal-pemesanan",
+    "type": "faq",
+    "title": "FAQ Minimal Pemesanan",
+    "text": "FAQ Reza Catering Surabaya - Minimal Pemesanan. Minimal pemesanan mengikuti jenis menu: paket prasmanan umumnya minimal 150 pax, paket nasi box minimal 100 box, dan menu joglo atau menu pilihan biasanya minimal 100 porsi. Minimum order setiap menu juga tercantum pada katalog. Untuk jumlah khusus, silakan konsultasikan dengan admin."
+  },
+  {
+    "id": "faq-kebijakan-h7-kuota",
+    "type": "faq",
+    "title": "FAQ Pemesanan H-7 dan Kuota Harian",
+    "text": "FAQ Reza Catering Surabaya - Pemesanan H-7 dan Kuota Penuh. Pemesanan sebaiknya dikonfirmasi paling lambat H-7 sebelum acara agar bahan dan jadwal produksi dapat disiapkan. Kuota harian terbatas; jika tanggal yang diminta sudah penuh, admin akan menawarkan tanggal alternatif atau menu pengganti yang tersedia. Pemesanan mendadak tetap dapat ditanyakan, tetapi bergantung pada kuota."
+  },
+  {
+    "id": "faq-area-layanan",
+    "type": "faq",
+    "title": "FAQ Area Layanan",
+    "text": "FAQ Reza Catering Surabaya - Area Layanan. Reza Catering melayani area Surabaya dan sekitarnya, termasuk Sidoarjo dan Gresik. Pengiriman ke luar area tersebut dapat dipertimbangkan dengan biaya transportasi tambahan sesuai jarak dan jumlah pesanan. Konfirmasikan alamat lengkap kepada admin untuk mendapatkan estimasi biaya pengiriman."
+  },
+  {
+    "id": "faq-pembayaran-dp",
+    "type": "faq",
+    "title": "FAQ Pembayaran dan DP",
+    "text": "FAQ Reza Catering Surabaya - Pembayaran dan DP. Pesanan dikonfirmasi setelah pembayaran uang muka (DP). Sisa pembayaran dilunasi sesuai kesepakatan dengan admin, umumnya sebelum atau pada hari acara. Simpan bukti transfer dan konfirmasikan kembali kepada admin agar pesanan tercatat dengan benar."
+  },
+  {
+    "id": "faq-perubahan-pesanan",
+    "type": "faq",
+    "title": "FAQ Perubahan dan Pembatalan Pesanan",
+    "text": "FAQ Reza Catering Surabaya - Perubahan dan Pembatalan. Perubahan jumlah porsi atau menu sebaiknya disampaikan sesegera mungkin dan paling lambat sebelum jadwal produksi dimulai. Pembatalan atau perubahan mendekati hari acara dapat memengaruhi biaya yang sudah diproses. Hubungi admin untuk membahas kebijakan yang berlaku pada pesanan Anda."
+  }
+]
