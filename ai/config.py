@@ -18,6 +18,12 @@ FALLBACK_ARTIFACT_PATH = (
 # Opsional: sumber harga jika artefak belum menyimpan kolom harga.
 KATALOG_CSV_PATH = BASE_DIR.parent / "data-science" / "katalog_menu" / "katalog_menu.csv"
 
+# Sumber katalog relasional 5 tabel untuk indexing RAG.
+CATALOG_PERIOD = (os.getenv("CATALOG_PERIOD") or "2027").strip()
+CATALOG_MENU_DIR = (
+    BASE_DIR.parent / "data-science" / "katalog_menu" / CATALOG_PERIOD
+)
+
 HOST = "0.0.0.0"
 PORT = 5000
 
