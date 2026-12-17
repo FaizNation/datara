@@ -5,3 +5,7 @@ numpy
 pandas
 pytest
 gunicorn
+google-genai
+faiss-cpu
+python-dotenv
+sentence-transformers

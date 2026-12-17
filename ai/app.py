@@ -8,11 +8,15 @@ from werkzeug.exceptions import HTTPException
 
 try:
     from . import config
+    from .routes.chat import bp as chat_bp
     from .routes.recommendations import bp as recommendations_bp
+    from .services.rag_chatbot import get_chatbot
     from .services.recommender import get_recommender
 except ImportError:  # dijalankan dari folder ai/
     import config
+    from routes.chat import bp as chat_bp
     from routes.recommendations import bp as recommendations_bp
+    from services.rag_chatbot import get_chatbot
     from services.recommender import get_recommender
 
 
@@ -20,9 +24,11 @@ def create_app() -> Flask:
     app = Flask(__name__)
     CORS(app)
     app.register_blueprint(recommendations_bp)
+    app.register_blueprint(chat_bp)
 
-    # Muat artefak satu kali saat startup, bukan per request.
+    # Muat artefak rekomendasi & indeks RAG satu kali saat startup.
     get_recommender()
+    get_chatbot()
 
     @app.errorhandler(HTTPException)
     def handle_http_error(error: HTTPException):

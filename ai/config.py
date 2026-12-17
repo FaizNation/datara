@@ -1,8 +1,12 @@
-"""Konfigurasi service rekomendasi click-item Reza Catering."""
+"""Konfigurasi service rekomendasi click-item & RAG chatbot Reza Catering."""
 
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 ARTIFACT_PATH = BASE_DIR / "artifacts" / "recommender_click_item.joblib"
 FALLBACK_ARTIFACT_PATH = (
@@ -27,6 +31,47 @@ DEFAULT_TOP_K = 6
 MIN_TOP_K = 1
 MAX_TOP_K = 20
 DEFAULT_KATALOG_LIMIT = 50
+
+
+def _env_bool(env_name: str, default: bool) -> bool:
+    raw = (os.getenv(env_name) or "").strip().lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "y", "on"}
+
+
+def _resolve_rag_path(env_name: str, default_value: str) -> Path:
+    raw = (os.getenv(env_name) or default_value).strip()
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    if path.parts and path.parts[0] == "ai":
+        return (BASE_DIR.parent / path).resolve()
+    return (BASE_DIR / path).resolve()
+
+
+# Konfigurasi Gemini & RAG chatbot.
+GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
+GEMINI_CHAT_MODEL = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-2.5-flash").strip()
+
+# Vertex AI (default). Set USE_VERTEX_AI=false untuk fallback ke GEMINI_API_KEY.
+USE_VERTEX_AI = _env_bool("USE_VERTEX_AI", True)
+GOOGLE_CLOUD_PROJECT = (os.getenv("GOOGLE_CLOUD_PROJECT") or "").strip()
+GOOGLE_CLOUD_LOCATION = (os.getenv("GOOGLE_CLOUD_LOCATION") or "us-central1").strip()
+# Opsional: path Service Account JSON; kosong = Application Default Credentials.
+GOOGLE_APPLICATION_CREDENTIALS = (
+    os.getenv("GOOGLE_APPLICATION_CREDENTIALS") or ""
+).strip()
+RAG_EMBED_MODEL = (
+    os.getenv("RAG_EMBED_MODEL")
+    or "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+).strip()
+RAG_INDEX_PATH = _resolve_rag_path("RAG_INDEX_PATH", "ai/artifacts/rag_faiss.index")
+RAG_DOCS_PATH = _resolve_rag_path("RAG_DOCS_PATH", "ai/artifacts/rag_docs.json")
+RAG_TOP_K = 5
+CHAT_MAX_HISTORY = 6
+CHAT_MAX_MESSAGE_LENGTH = 500
+RAG_EMBED_BATCH_SIZE = 32
 
 
 def resolve_artifact_path() -> Path:
