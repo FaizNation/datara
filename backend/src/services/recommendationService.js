@@ -1,10 +1,4 @@
-const {
-  Service,
-  Menu,
-  BundlePackage,
-  BundleItem,
-  RecommendationRule,
-} = require('../models');
+const { Package, Menu, Service } = require('../models');
 const { validateAndEstimateEvent } = require('./pricingService');
 const { formatRupiah } = require('../utils/response');
 
@@ -69,226 +63,293 @@ function selectCandidateMenus(menus, preferredMenuIds = [], maxCount = 6) {
 }
 
 /**
- * Knowledge-Based Recommendation Engine using Forward Chaining (PRD Section 8).
+ * Knowledge-Based Recommendation Engine aligned with Katalog 2027
+ * (Prasmanan, Menu Tradisional, Pondok Joglo add-on, Wedding Package All-In).
  */
 async function generateRecommendations({
   event_type,
   invitation_quantity,
   budget,
   service_preferences = ['buffet', 'joglo', 'bundle'],
-  menu_preferences = [],
 }) {
-  // RULE 1 & RULE 2: Validate minimum 100 invitations & calculate estimated attendees
-  const { eventType, estimatedAttendees } = await validateAndEstimateEvent(
+  const { eventType, estimatedAttendees: G } = await validateAndEstimateEvent(
     event_type,
     invitation_quantity
   );
 
-  const numericBudget = Number(budget);
-  const allowedServices = new Set(
+  const U = Number(invitation_quantity);
+  const B = Number(budget);
+  const preferences =
     Array.isArray(service_preferences) && service_preferences.length > 0
       ? service_preferences
-      : ['buffet', 'joglo', 'bundle']
-  );
+      : ['buffet', 'joglo', 'bundle'];
 
-  // RULE 3: Retrieve active service prices, menus, rules, and bundles
-  const [activeMenus, activeRules, activeBundles] = await Promise.all([
+  const [packages, jogloMenus] = await Promise.all([
+    Package.findAll({ where: { is_active: true }, order: [['id', 'ASC']] }),
     Menu.findAll({
       where: { is_active: true },
       include: [
         {
           model: Service,
           as: 'service',
-          where: { is_active: true },
-          attributes: ['id', 'code', 'name', 'service_type'],
+          where: { is_active: true, code: 'joglo' },
+          attributes: ['id', 'code', 'name'],
         },
       ],
       order: [['price_per_portion', 'ASC']],
     }),
-    RecommendationRule.findAll({
-      where: { is_active: true },
-      order: [['priority', 'ASC'], ['id', 'ASC']],
-    }),
-    BundlePackage.findAll({
-      where: { is_active: true },
-      include: [{ model: BundleItem, as: 'items', required: false }],
-      order: [['price', 'ASC']],
-    }),
   ]);
 
-  const menusByType = {
-    buffet: selectCandidateMenus(
-      activeMenus.filter((m) => m.service.service_type === 'buffet'),
-      menu_preferences
-    ),
-    joglo: selectCandidateMenus(
-      activeMenus.filter((m) => m.service.service_type === 'joglo'),
-      menu_preferences
-    ),
-  };
+  const prasmananPkgs = packages.filter(
+    (p) => p.group_name === 'Paket Prasmanan' || p.group_name === 'Paket Menu Tradisional'
+  );
+  const weddingPkgs = packages.filter((p) => p.group_name === 'Paket Bundling');
+  const sortedJoglo = jogloMenus
+    .map((m) => ({
+      menu_id: m.id,
+      id: m.id,
+      name: m.name,
+      price_per_portion: Number(m.price_per_portion),
+    }))
+    .sort((a, b) => a.price_per_portion - b.price_per_portion);
 
-  const candidates = [];
+  const rawRecommendations = [];
 
-  // RULE 4, 5, 6: Generate valid service configurations from rules & calculate total cost
-  for (const rule of activeRules) {
-    const components = Array.isArray(rule.components_json) ? rule.components_json : [];
-    if (components.length === 0) continue;
-
-    // Check if all required service types in the rule are allowed by service_preferences
-    const isRuleAllowed = components.every((comp) => allowedServices.has(comp.service_type));
-    if (!isRuleAllowed) continue;
-
-    // Build slot menu combinations for each component in the rule
-    let ruleCombinations = [[]];
-    let possible = true;
-
-    for (const comp of components) {
-      const pool = menusByType[comp.service_type] || [];
-      if (pool.length === 0) {
-        possible = false;
-        break;
-      }
-      const slotCombos = combinationsWithReplacement(pool, comp.slots);
-      const nextCombinations = [];
-      for (const existing of ruleCombinations) {
-        for (const combo of slotCombos) {
-          nextCombinations.push([...existing, ...combo]);
-        }
-      }
-      ruleCombinations = nextCombinations;
-    }
-
-    if (!possible) continue;
-
-    const componentDesc = components
-      .map((c) => `${c.slots} ${c.service_type === 'buffet' ? 'Prasmanan' : 'Joglo'}`)
-      .join(' dan ');
-
-    for (const menuList of ruleCombinations) {
-      let totalPrice = 0;
-      const selectedMenus = [];
-      const priceBreakdown = [];
-
-      menuList.forEach((menu, index) => {
-        const unitPrice = Number(menu.price_per_portion);
-        const subtotal = unitPrice * estimatedAttendees;
-        totalPrice += subtotal;
-
-        selectedMenus.push({
-          slot_index: index + 1,
-          service_id: menu.service.id,
-          service_name: menu.service.name,
-          service_type: menu.service.service_type,
-          menu_id: menu.id,
-          menu_name: menu.name,
-          price_per_portion: unitPrice,
-        });
-
-        priceBreakdown.push({
-          slot_index: index + 1,
-          item_name: `${menu.service.name} - ${menu.name}`,
-          portions: estimatedAttendees,
-          unit_price: unitPrice,
-          subtotal,
-        });
-      });
-
-      const budgetDiff = totalPrice - numericBudget;
-      const isWithinBudget = totalPrice <= numericBudget;
-
-      const explanation = [
-        isWithinBudget
-          ? `Sesuai budget karena total biaya (${formatRupiah(totalPrice)}) berada di bawah atau sama dengan anggaran (${formatRupiah(numericBudget)}).`
-          : `Alternatif di atas budget karena biaya melebihi anggaran sebesar ${formatRupiah(budgetDiff)}.`,
-        `Pilihan ini menggunakan konfigurasi ${rule.name} dengan ${componentDesc} untuk estimasi ${estimatedAttendees} tamu.`,
-      ];
-
-      candidates.push({
-        recommendation_type: 'rule',
-        rule_id: rule.id,
-        rule_code: rule.code,
-        rule_name: rule.name,
-        bundle_id: null,
-        selected_menus: selectedMenus,
-        price_breakdown: priceBreakdown,
-        total_price: totalPrice,
-        budget_status: isWithinBudget ? 'within_budget' : 'above_budget',
-        budget_difference: budgetDiff,
-        explanation,
-      });
-    }
-  }
-
-  // Include valid fixed bundle packages if 'bundle' is in service_preferences
-  if (allowedServices.has('bundle')) {
-    for (const bundle of activeBundles) {
-      // PRD 3.4: Bundle capacity is compared against invitation_quantity, NOT estimated_attendees
-      if (bundle.capacity_invitations < invitation_quantity) {
-        continue;
-      }
-
-      const totalPrice = Number(bundle.price);
-      const budgetDiff = totalPrice - numericBudget;
-      const isWithinBudget = totalPrice <= numericBudget;
-
-      const explanation = [
-        isWithinBudget
-          ? `Sesuai budget karena harga paket (${formatRupiah(totalPrice)}) tidak melebihi anggaran (${formatRupiah(numericBudget)}).`
-          : `Alternatif di atas budget karena biaya melebihi anggaran sebesar ${formatRupiah(budgetDiff)}.`,
-        `Paket tetap ${bundle.name} dengan kapasitas hingga ${bundle.capacity_invitations} undangan (untuk ${invitation_quantity} undangan Anda).`,
-      ];
-
-      candidates.push({
-        recommendation_type: 'bundle',
-        rule_id: null,
-        rule_code: bundle.code,
-        rule_name: bundle.name,
-        bundle_id: bundle.id,
-        capacity_invitations: bundle.capacity_invitations,
-        selected_menus: [],
-        bundle_items: (bundle.items || []).map((bi) => ({
-          item_name: bi.item_name,
-          quantity_info: bi.quantity_info,
-        })),
-        price_breakdown: [
+  // 1. Buffet / Tradisional packages from Katalog 2027
+  if (preferences.includes('buffet')) {
+    prasmananPkgs.forEach((pkg) => {
+      const minOrder = Number(pkg.min_order || 100);
+      const portions = Math.max(G, minOrder);
+      const price = Number(pkg.price);
+      const totalCost = price * portions;
+      rawRecommendations.push({
+        id: `k2027-${pkg.code}`,
+        config_type: 'catalog_2027',
+        configuration_type: 'custom',
+        package_code: pkg.code,
+        package_quantity: portions,
+        addons: [],
+        title: pkg.name,
+        subtitle: `${pkg.group_name} (${portions} porsi)`,
+        is_bundle: false,
+        portions,
+        components: [
           {
-            slot_index: 1,
-            item_name: bundle.name,
-            portions: 1,
-            unit_price: totalPrice,
-            subtotal: totalPrice,
+            name: pkg.name,
+            type: pkg.group_name,
+            portions,
+            price_per_portion: price,
+            subtotal: totalCost,
           },
         ],
-        total_price: totalPrice,
-        budget_status: isWithinBudget ? 'within_budget' : 'above_budget',
-        budget_difference: budgetDiff,
-        explanation,
+        totalCost,
+        explanation: `Menggunakan paket resmi Katalog 2027 ${pkg.name} (${formatRupiah(price)}/pax) untuk ${portions} porsi tamu.`,
       });
-    }
+    });
   }
 
-  // RULE 7 & 8: Separate into within_budget and above_budget
-  const withinBudget = candidates
-    .filter((c) => c.budget_status === 'within_budget')
-    // RULE 9: Sort within-budget by ascending total price
-    .sort((a, b) => a.total_price - b.total_price);
+  // 2. Buffet + Joglo combinations from Katalog 2027
+  if (
+    preferences.includes('buffet') &&
+    preferences.includes('joglo') &&
+    prasmananPkgs.length > 0 &&
+    sortedJoglo.length > 0
+  ) {
+    const popularJoglo =
+      sortedJoglo.find((j) => j.price_per_portion === 12000) || sortedJoglo[0];
+    const secondJoglo =
+      sortedJoglo.find((j) => j.price_per_portion === 15000) ||
+      sortedJoglo[1] ||
+      popularJoglo;
 
-  const aboveBudget = candidates
-    .filter((c) => c.budget_status === 'above_budget')
-    // RULE 10: Sort above-budget by smallest positive budget difference
-    .sort((a, b) => a.budget_difference - b.budget_difference);
+    prasmananPkgs.slice(0, 3).forEach((pkg) => {
+      const portions = Math.max(G, Number(pkg.min_order || 100));
+      const buffetPrice = Number(pkg.price);
+      const buffetSubtotal = buffetPrice * portions;
+      const jogloPortions = Math.max(100, Math.round((portions * 0.5) / 50) * 50);
+      const jogloSubtotal = popularJoglo.price_per_portion * jogloPortions;
+      const totalCost = buffetSubtotal + jogloSubtotal;
+      const baseComponents = [
+        {
+          name: pkg.name,
+          type: pkg.group_name,
+          portions,
+          price_per_portion: buffetPrice,
+          subtotal: buffetSubtotal,
+        },
+        {
+          name: `${popularJoglo.name} (${jogloPortions} porsi)`,
+          type: 'Menu Joglo',
+          portions: jogloPortions,
+          price_per_portion: popularJoglo.price_per_portion,
+          subtotal: jogloSubtotal,
+        },
+      ];
 
+      rawRecommendations.push({
+        id: `k2027-${pkg.code}-joglo-${popularJoglo.id}`,
+        config_type: 'catalog_2027',
+        configuration_type: 'custom',
+        package_code: pkg.code,
+        package_quantity: portions,
+        addons: [
+          {
+            menu_id: popularJoglo.menu_id,
+            name: popularJoglo.name,
+            qty: jogloPortions,
+          },
+        ],
+        title: `${pkg.name} + ${popularJoglo.name}`,
+        subtitle: 'Prasmanan 2027 + Pondok Joglo',
+        is_bundle: false,
+        portions,
+        components: baseComponents,
+        totalCost,
+        explanation: `Kombinasi ${pkg.name} (${portions} porsi) dengan tambahan pondokan ${popularJoglo.name} (${jogloPortions} porsi).`,
+      });
+
+      if (secondJoglo && secondJoglo.name !== popularJoglo.name) {
+        const secondSubtotal = secondJoglo.price_per_portion * jogloPortions;
+        rawRecommendations.push({
+          id: `k2027-${pkg.code}-2joglo`,
+          config_type: 'catalog_2027',
+          configuration_type: 'custom',
+          package_code: pkg.code,
+          package_quantity: portions,
+          addons: [
+            {
+              menu_id: popularJoglo.menu_id,
+              name: popularJoglo.name,
+              qty: jogloPortions,
+            },
+            {
+              menu_id: secondJoglo.menu_id,
+              name: secondJoglo.name,
+              qty: jogloPortions,
+            },
+          ],
+          title: `${pkg.name} + 2 Pondok Joglo`,
+          subtitle: `${popularJoglo.name} & ${secondJoglo.name}`,
+          is_bundle: false,
+          portions,
+          components: [
+            ...baseComponents,
+            {
+              name: `${secondJoglo.name} (${jogloPortions} porsi)`,
+              type: 'Menu Joglo',
+              portions: jogloPortions,
+              price_per_portion: secondJoglo.price_per_portion,
+              subtotal: secondSubtotal,
+            },
+          ],
+          totalCost: totalCost + secondSubtotal,
+          explanation: `Paket lengkap ${pkg.name} ditambah 2 pondokan gubokan (${popularJoglo.name} & ${secondJoglo.name}).`,
+        });
+      }
+    });
+  }
+
+  // 3. Wedding Package All-In from Katalog 2027
+  if (preferences.includes('bundle')) {
+    weddingPkgs.forEach((pkg) => {
+      const capPortions = pkg.code <= 'P15' ? 350 : pkg.code <= 'P17' ? 500 : 1000;
+      const capInvitations = Math.round(capPortions / 1.6);
+      if (U > capInvitations && capPortions < G) return;
+
+      const totalCost = Number(pkg.price);
+      rawRecommendations.push({
+        id: `k2027-${pkg.code}`,
+        config_type: 'catalog_2027',
+        configuration_type: 'bundle',
+        package_code: pkg.code,
+        package_quantity: 1,
+        addons: [],
+        title: pkg.name,
+        subtitle: `Wedding Package All-In (~${capPortions} porsi)`,
+        is_bundle: true,
+        portions: capPortions,
+        components: [
+          {
+            name: `${pkg.name} (Paket Tetap All-In)`,
+            type: 'Wedding Package',
+            portions: capPortions,
+            price_per_portion: 0,
+            subtotal: totalCost,
+          },
+        ],
+        totalCost,
+        explanation: `Paket pernikahan tetap ${pkg.name} (~${capPortions} porsi tamu) sesuai brosur Katalog 2027.`,
+      });
+    });
+  }
+
+  const withinBudget = [];
+  const aboveBudget = [];
+
+  rawRecommendations.forEach((rec) => {
+    const diff = rec.totalCost - B;
+    const isWithin = rec.totalCost <= B;
+    const priceBreakdown = rec.components.map((c, idx) => ({
+      slot_index: idx + 1,
+      item_name: c.name,
+      portions: c.portions,
+      unit_price: c.price_per_portion,
+      subtotal: c.subtotal,
+    }));
+    const base = {
+      recommendation_type: rec.configuration_type === 'bundle' ? 'bundle' : 'catalog_2027',
+      rule_id: null,
+      rule_code: rec.package_code,
+      rule_name: rec.title,
+      bundle_id: null,
+      selected_menus: [],
+      config_type: rec.config_type,
+      configuration_type: rec.configuration_type,
+      package_code: rec.package_code,
+      package_quantity: rec.package_quantity,
+      addons: rec.addons,
+      title: rec.title,
+      subtitle: rec.subtitle,
+      is_bundle: rec.is_bundle,
+      portions: rec.portions,
+      components: rec.components,
+      price_breakdown: priceBreakdown,
+      total_cost: rec.totalCost,
+      total_price: rec.totalCost,
+      budget_difference: diff,
+      difference_from_budget: Math.abs(diff),
+      budget_status: isWithin ? 'within_budget' : 'above_budget',
+    };
+
+    if (isWithin) {
+      withinBudget.push({
+        ...base,
+        explanation: `${rec.explanation} Sesuai budget karena total biaya (${formatRupiah(rec.totalCost)}) berada di bawah anggaran Anda (${formatRupiah(B)}).`,
+      });
+    } else {
+      aboveBudget.push({
+        ...base,
+        explanation: `${rec.explanation} Alternatif di atas budget karena biaya melebihi anggaran sebesar ${formatRupiah(diff)}.`,
+      });
+    }
+  });
+
+  // Closest to budget first for within-budget, smallest gap first for above-budget.
+  withinBudget.sort((a, b) => b.total_cost - a.total_cost);
+  aboveBudget.sort((a, b) => a.difference_from_budget - b.difference_from_budget);
+
+  const numericBudget = B;
   const message =
     withinBudget.length > 0
-      ? 'Recommendation generated successfully'
-      : `Belum ditemukan pilihan yang memenuhi anggaran ${formatRupiah(numericBudget)}, berikut alternatif terdekat di atas budget.`;
+      ? `Ditemukan ${withinBudget.length} konfigurasi Katalog 2027 sesuai anggaran Anda dan ${aboveBudget.length} alternatif di atas budget.`
+      : `Belum ada konfigurasi Katalog 2027 di bawah ${formatRupiah(numericBudget)}. Kami menampilkan alternatif terdekat.`;
 
   return {
     event_summary: {
       event_type: eventType.code,
       event_type_name: eventType.name,
-      invitation_quantity,
-      estimated_attendees: estimatedAttendees,
+      invitation_quantity: U,
+      estimated_attendees: G,
       budget: numericBudget,
     },
     recommendations: {

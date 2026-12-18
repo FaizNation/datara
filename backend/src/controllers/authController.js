@@ -37,6 +37,28 @@ async function logout(req, res, next) {
   }
 }
 
+async function forgotPassword(req, res, next) {
+  try {
+    const result = await authService.requestPasswordReset(req.body.email);
+    return successResponse(
+      res,
+      result,
+      'Jika email terdaftar, tautan reset kata sandi telah dikirim'
+    );
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const result = await authService.resetPassword(req.body);
+    return successResponse(res, result, 'Password reset successfully');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function getProfile(req, res, next) {
   try {
     const user = await authService.getProfile(req.user.id);
@@ -51,5 +73,7 @@ module.exports = {
   login,
   refresh,
   logout,
+  forgotPassword,
+  resetPassword,
   getProfile,
 };

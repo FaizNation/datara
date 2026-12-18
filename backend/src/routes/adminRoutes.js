@@ -32,6 +32,20 @@ router.put('/menus/:id', adminController.menus.update);
 router.patch('/menus/:id', adminController.menus.update);
 router.delete('/menus/:id', adminController.menus.remove);
 
+// Catalog 2027 Packages CRUD
+router.get('/packages', adminController.packages.list);
+router.post('/packages', adminController.packages.create);
+router.put('/packages/:id', adminController.packages.update);
+router.patch('/packages/:id', adminController.packages.update);
+router.delete('/packages/:id', adminController.packages.remove);
+
+// Package Menu Options CRUD
+router.get('/package-menu-options', adminController.packageMenuOptions.list);
+router.post('/package-menu-options', adminController.packageMenuOptions.create);
+router.put('/package-menu-options/:id', adminController.packageMenuOptions.update);
+router.patch('/package-menu-options/:id', adminController.packageMenuOptions.update);
+router.delete('/package-menu-options/:id', adminController.packageMenuOptions.remove);
+
 // Bundles CRUD
 router.get('/bundles', adminController.bundles.list);
 router.post('/bundles', adminController.bundles.create);

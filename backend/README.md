@@ -24,9 +24,20 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
    JWT_REFRESH_SECRET=<isi-jwt-refresh-secret-berbeda>
    JWT_REFRESH_EXPIRES_IN=7d
    CORS_ORIGIN=http://localhost:5173
+   FRONTEND_URL=http://localhost:5173
+   # Opsional — reset password via email (tanpa SMTP di dev, link reset di-log ke console)
+   RESET_PASSWORD_EXPIRES_MINUTES=30
+   SMTP_HOST=
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=
+   SMTP_PASS=
+   SMTP_FROM=Reza Catering <no-reply@rezacatering.local>
    ```
    `CORS_ORIGIN` mendukung satu origin atau beberapa origin dipisahkan koma, misalnya
    `CORS_ORIGIN=http://localhost:5173,https://domain-production.com`.
+   `FRONTEND_URL` dipakai untuk membentuk tautan reset password
+   (`{FRONTEND_URL}/reset-password?token=...`). Di production `SMTP_HOST` wajib diisi.
 3. Install dependencies, jalankan migrasi per tabel, dan isi data awal (seeder):
    ```powershell
    npm install
@@ -158,7 +169,16 @@ Jika melebihi batas, server mengembalikan `429` dengan kode `TOO_MANY_REQUESTS`.
 - **Body**: `{ "refresh_token": "<jwt_refresh_token>" }`
 - **Response `200`**: `{ "success": true, "message": "Logged out successfully", "data": { "logged_out": true } }`
 
-#### 5. `GET /api/auth/me`
+#### 5. `POST /api/auth/forgot-password`
+- **Body**: `{ "email": "budi@example.com" }`
+- **Response `200`**: Selalu balas generik `{ "requested": true }` agar tidak membocorkan apakah email terdaftar. Jika user aktif, backend membuat token reset (hashed di `password_reset_tokens`, berlaku `RESET_PASSWORD_EXPIRES_MINUTES`, default 30 menit, token lama otomatis hangus) dan mengirim tautan `{FRONTEND_URL}/reset-password?token=...` lewat SMTP.
+
+#### 6. `POST /api/auth/reset-password`
+- **Body**: `{ "token": "<token_dari_email>", "new_password": "PasswordBaru123!" }`
+- **Response `200`**: `{ "password_reset": true }`. Token sekali pakai; semua refresh token user di-revoke sehingga harus login ulang.
+- **Error `400`**: `INVALID_RESET_TOKEN` (token salah, kadaluarsa, atau sudah dipakai).
+
+#### 7. `GET /api/auth/me`
 - **Header**: `Authorization: Bearer <access_token>`
 - **Response `200`**: Data profil user yang sedang login.
 
@@ -174,6 +194,7 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
 | `GET` | `/api/catalog/services` | `page`, `limit` | Daftar layanan (`prasmanan`, `joglo`) beserta `prices` |
 | `GET` | `/api/catalog/menus` | `page`, `limit`, `service_code`, `category_slug` | Daftar menu aktif beserta kategori & harga per porsi |
 | `GET` | `/api/catalog/bundles` | `page`, `limit` | Daftar paket bundling tetap |
+| `GET` | `/api/catalog/packages` | `page`, `limit` | Daftar paket Katalog 2027 aktif beserta `components` dan kategorinya |
 
 ---
 
@@ -201,8 +222,18 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
     "bundle_id": 1
   }
   ```
+- **Body (Mode Katalog 2027 — Paket + Add-on Joglo)**:
+  ```json
+  {
+    "event_type": "wedding",
+    "invitation_quantity": 100,
+    "package_code": "P03",
+    "package_quantity": 160,
+    "addons": [{ "menu_id": 5, "qty": 100 }]
+  }
+  ```
 - **Response `200`**: Mengembalikan `event_summary`, `configuration_type`, `bundle`, `items` (dengan `portions` & `subtotal`), dan `total_amount`.
-- **Error `400`**: `MIN_INVITATIONS_NOT_MET`, `BUNDLE_CAPACITY_EXCEEDED`, `BUNDLE_CUSTOMIZATION_NOT_ALLOWED`, `INVALID_OR_INACTIVE_MENU`, `INSUFFICIENT_PORTIONS`.
+- **Error `400`**: `MIN_INVITATIONS_NOT_MET`, `MIN_ORDER_NOT_MET`, `BUNDLE_CAPACITY_EXCEEDED`, `BUNDLE_CUSTOMIZATION_NOT_ALLOWED`, `INVALID_OR_INACTIVE_MENU`, `INSUFFICIENT_PORTIONS`.
 
 #### 2. `POST /api/recommendations`
 - **Body**:
@@ -215,6 +246,7 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
     "menu_preferences": [1, 5]
   }
   ```
+- **Mesin**: memakai Katalog 2027 (paket `Paket Prasmanan`/`Paket Menu Tradisional`, kombinasi tambahan Pondok Joglo, dan `Paket Bundling` Wedding Package), bukan katalog menu/bundle lama.
 - **Response `200`**:
   *(Catatan: struktur response endpoint ini mengembalikan field langsung di root)*
   ```json
@@ -228,13 +260,27 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
       "budget": 7000000
     },
     "recommendations": {
-      "within_budget": [ ... ],
+      "within_budget": [
+        {
+          "package_code": "P01",
+          "package_quantity": 160,
+          "configuration_type": "custom",
+          "title": "Paket Ekonomis 1",
+          "total_cost": 4960000,
+          "total_price": 4960000,
+          "components": [ ... ],
+          "addons": [],
+          "budget_status": "within_budget",
+          "difference_from_budget": 2040000
+        }
+      ],
       "above_budget": [ ... ]
     },
     "counts": { "within_budget": 2, "above_budget": 5 },
-    "message": "Recommendation generated successfully"
+    "message": "Ditemukan 2 konfigurasi Katalog 2027 sesuai anggaran Anda dan 5 alternatif di atas budget."
   }
   ```
+  `within_budget` diurutkan dari total terbesar (paling mendekati budget), `above_budget` dari selisih terkecil. Field `total_price`, `budget_difference`, `budget_status`, `price_breakdown`, `selected_menus` dipertahankan sebagai alias kompatibilitas.
 
 ---
 
@@ -351,6 +397,14 @@ selain admin mendapat `403 FORBIDDEN`).
 | `POST` | `/api/admin/menus` | Tambah menu (`service_id`, `category_id`, `name`, `price_per_portion`, `description?`) |
 | `PUT` / `PATCH` | `/api/admin/menus/:id` | Update menu |
 | `DELETE` | `/api/admin/menus/:id` | Hapus menu |
+| `GET` | `/api/admin/packages` | Daftar paket Katalog 2027 beserta `components` dan `categories` (`?page=1&limit=10`) |
+| `POST` | `/api/admin/packages` | Tambah paket (`code`, `group_name`, `name`, `price`, `unit`, `min_order`, `capacity?`, `capacity_unit?`, `description?`, `is_active?`, `components?: [{ sort_order, component_type, label, selection_count?, options_json?, joglo_price_rp?, qty_pax?, ref_package_id?, ref_menu_id?, category_ids?: [id] }]`) |
+| `PUT` / `PATCH` | `/api/admin/packages/:id` | Update paket. Jika `components` dikirim, seluruh komponen paket diganti dengan array baru |
+| `DELETE` | `/api/admin/packages/:id` | Hapus paket (komponen ikut terhapus) |
+| `GET` | `/api/admin/package-menu-options` | Daftar opsi menu pilihan paket (`?page=1&limit=10`) |
+| `POST` | `/api/admin/package-menu-options` | Tambah opsi (`code`, `category_id`, `name`, `is_recommended?`, `is_active?`) |
+| `PUT` / `PATCH` | `/api/admin/package-menu-options/:id` | Update opsi menu paket |
+| `DELETE` | `/api/admin/package-menu-options/:id` | Hapus opsi menu paket |
 | `GET` | `/api/admin/bundles` | Daftar bundling (`?page=1&limit=10`) |
 | `POST` | `/api/admin/bundles` | Tambah bundling (`code`, `name`, `price`, `capacity_invitations`, `description?`) |
 | `PUT` / `PATCH` | `/api/admin/bundles/:id` | Update bundling (`is_customizable` tetap dikunci `false` pada MVP) |
@@ -366,8 +420,8 @@ selain admin mendapat `403 FORBIDDEN`).
 
 ### G. AI Service Bridge (`/api/ai`)
 Jembatan server-to-server ke service AI Flask (`ai/`). Konfigurasi lewat env `AI_SERVICE_URL`
-(default `http://localhost:5000`), `AI_SERVICE_TIMEOUT_MS` (default `10000`), dan
-`AI_CHAT_TIMEOUT_MS` (default `30000`, karena chat RAG memanggil Gemini).
+(default `http://localhost:5000`; Cloud Run produksi: `https://reza-catering-ai-50141537493.asia-southeast2.run.app`), `AI_SERVICE_TIMEOUT_MS` (default `60000`, agar tahan cold start Cloud Run), dan
+`AI_CHAT_TIMEOUT_MS` (default `60000`, karena chat RAG memanggil Gemini).
 Route lama (`POST /api/recommendations`, `GET /api/health`) tetap knowledge-based dan tidak berubah.
 
 | Method | Endpoint | Query/Body | Keterangan |
@@ -395,7 +449,7 @@ Mapping error dari service AI:
 
 | HTTP Status | Kapan Terjadi |
 | :--- | :--- |
-| `400 Bad Request` | Validasi Zod gagal (`VALIDATION_ERROR`), undangan `< 100`, manipulasi harga, DP `< Rp1.000.000`, pembayaran melebihi sisa tagihan, atau kustomisasi bundle MVP |
+| `400 Bad Request` | Validasi Zod gagal (`VALIDATION_ERROR`), undangan `< 100`, manipulasi harga, DP `< Rp1.000.000`, pembayaran melebihi sisa tagihan, kustomisasi bundle MVP, atau token reset password tidak valid/kadaluarsa (`INVALID_RESET_TOKEN`) |
 | `401 Unauthorized` | JWT access token tidak ada/invalid/expired, atau refresh token invalid/revoked |
 | `403 Forbidden` | Role bukan `admin` mengakses `/api/admin/*`, atau customer mengakses booking milik user lain |
 | `404 Not Found` | Resource atau route tidak ditemukan |

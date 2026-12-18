@@ -30,6 +30,7 @@ const db = {
   BookingItem: require('./BookingItem')(sequelize, Sequelize.DataTypes),
   BookingPayment: require('./BookingPayment')(sequelize, Sequelize.DataTypes),
   RefreshToken: require('./RefreshToken')(sequelize, Sequelize.DataTypes),
+  PasswordResetToken: require('./PasswordResetToken')(sequelize, Sequelize.DataTypes),
 };
 
 Object.keys(db).forEach((modelName) => {

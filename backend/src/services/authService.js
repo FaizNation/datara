@@ -1,7 +1,13 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { sequelize, User, RefreshToken } = require('../models');
+const {
+  sequelize,
+  User,
+  RefreshToken,
+  PasswordResetToken,
+} = require('../models');
+const mailService = require('./mailService');
 const config = require('../config/env');
 const {
   BadRequestError,
@@ -199,11 +205,84 @@ async function getProfile(userId) {
   return sanitizeUser(user);
 }
 
+async function requestPasswordReset(email) {
+  const user = await User.findOne({ where: { email: email.toLowerCase(), is_active: true } });
+  // Selalu balas generik agar tidak membocorkan apakah email terdaftar.
+  if (!user) {
+    return { requested: true };
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const now = new Date();
+  await PasswordResetToken.update(
+    { used_at: now },
+    { where: { user_id: user.id, used_at: null } }
+  );
+  await PasswordResetToken.create({
+    user_id: user.id,
+    token_hash: hashToken(rawToken),
+    expires_at: new Date(now.getTime() + config.resetPasswordExpiresMinutes * 60 * 1000),
+  });
+
+  const resetUrl = `${config.frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+  await mailService.sendPasswordResetEmail({ to: user.email, name: user.name, resetUrl });
+
+  return { requested: true };
+}
+
+async function resetPassword({ token, new_password }) {
+  const tokenHash = hashToken(token);
+
+  return sequelize.transaction(async (t) => {
+    const resetToken = await PasswordResetToken.findOne({
+      where: { token_hash: tokenHash },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (
+      !resetToken ||
+      resetToken.used_at ||
+      new Date(resetToken.expires_at) <= new Date()
+    ) {
+      throw new BadRequestError(
+        'Reset token is invalid or has expired',
+        null,
+        'INVALID_RESET_TOKEN'
+      );
+    }
+
+    const user = await User.findByPk(resetToken.user_id, { transaction: t });
+    if (!user || !user.is_active) {
+      throw new BadRequestError(
+        'Reset token is invalid or has expired',
+        null,
+        'INVALID_RESET_TOKEN'
+      );
+    }
+
+    user.password_hash = await bcrypt.hash(new_password, 10);
+    await user.save({ transaction: t });
+
+    resetToken.used_at = new Date();
+    await resetToken.save({ transaction: t });
+
+    await RefreshToken.update(
+      { revoked_at: new Date() },
+      { where: { user_id: user.id, revoked_at: null }, transaction: t }
+    );
+
+    return { password_reset: true };
+  });
+}
+
 module.exports = {
   register,
   login,
   refreshSession,
   logout,
   getProfile,
+  requestPasswordReset,
+  resetPassword,
   sanitizeUser,
 };

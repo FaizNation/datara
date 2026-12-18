@@ -4,10 +4,14 @@ const config = require('../../src/config/env');
 const {
   sequelize,
   Menu,
+  User,
+  Package,
   Booking,
   BookingPayment,
   RefreshToken,
+  PasswordResetToken,
 } = require('../../src/models');
+const mailService = require('../../src/services/mailService');
 
 const API_KEY = config.apiKeys[0];
 
@@ -247,6 +251,8 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
 
     within_budget.forEach((rec) => {
       expect(rec.total_price).toBeLessThanOrEqual(7000000);
+      expect(rec.total_cost).toBe(rec.total_price);
+      expect(rec.package_code).toBeTruthy();
       expect(rec.budget_status).toBe('within_budget');
     });
 
@@ -255,9 +261,9 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
       expect(rec.budget_status).toBe('above_budget');
     });
 
-    // Check sorting: within_budget ascending by total_price
+    // Check sorting: within_budget descending by total_cost (closest to budget first)
     for (let i = 1; i < within_budget.length; i += 1) {
-      expect(within_budget[i].total_price).toBeGreaterThanOrEqual(within_budget[i - 1].total_price);
+      expect(within_budget[i].total_cost).toBeLessThanOrEqual(within_budget[i - 1].total_cost);
     }
     // Check sorting: above_budget ascending by budget_difference
     for (let i = 1; i < above_budget.length; i += 1) {
@@ -265,6 +271,18 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
         above_budget[i - 1].budget_difference
       );
     }
+
+    // Rekomendasi bisa langsung dihitung Pricing API dengan total yang sama
+    const sample = within_budget[0] || above_budget[0];
+    const pricingRes = await api.post('/api/pricing/calculate').send({
+      event_type: 'wedding',
+      invitation_quantity: 100,
+      package_code: sample.package_code,
+      package_quantity: sample.package_quantity,
+      addons: sample.addons,
+    });
+    expect(pricingRes.statusCode).toBe(200);
+    expect(Number(pricingRes.body.data.total_amount)).toBe(Number(sample.total_cost));
   });
 
   test('AC-09: Tidak ada pilihan sesuai budget -> alternatif di atas budget tetap ditampilkan', async () => {
@@ -526,5 +544,142 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
 
     const avail = await api.get(`/api/bookings/availability?date=${concurrentTestDate}`);
     expect(avail.body.data.confirmed_count).toBe(3);
+  });
+
+  test('Forgot & Reset Password: token sekali pakai dan password baru bisa login', async () => {
+    const existing = await User.findOne({ where: { email: 'customer@example.com' } });
+    const tempEmail = `reset_${Date.now()}@example.com`;
+    const tempUser = await User.create({
+      name: 'Reset Test',
+      email: tempEmail,
+      password_hash: existing.password_hash,
+      role: 'customer',
+      is_active: true,
+    });
+
+    const mailSpy = jest
+      .spyOn(mailService, 'sendPasswordResetEmail')
+      .mockResolvedValue({ delivered: false });
+
+    try {
+      const forgot = await api.post('/api/auth/forgot-password').send({ email: tempEmail });
+      expect(forgot.statusCode).toBe(200);
+      expect(forgot.body.data.requested).toBe(true);
+      expect(mailSpy).toHaveBeenCalledTimes(1);
+
+      const resetUrl = mailSpy.mock.calls[0][0].resetUrl;
+      const token = new URL(resetUrl).searchParams.get('token');
+      expect(token).toBeTruthy();
+
+      const reset = await api
+        .post('/api/auth/reset-password')
+        .send({ token, new_password: 'NewPassword123!' });
+      expect(reset.statusCode).toBe(200);
+      expect(reset.body.data.password_reset).toBe(true);
+
+      const login = await api
+        .post('/api/auth/login')
+        .send({ email: tempEmail, password: 'NewPassword123!' });
+      expect(login.statusCode).toBe(200);
+
+      // Token yang sudah dipakai ditolak
+      const reuse = await api
+        .post('/api/auth/reset-password')
+        .send({ token, new_password: 'AnotherPassword123!' });
+      expect(reuse.statusCode).toBe(400);
+      expect(reuse.body.code).toBe('INVALID_RESET_TOKEN');
+
+      // Email tidak terdaftar tetap balas generik
+      const unknown = await api
+        .post('/api/auth/forgot-password')
+        .send({ email: `unknown_${Date.now()}@example.com` });
+      expect(unknown.statusCode).toBe(200);
+      expect(unknown.body.data.requested).toBe(true);
+    } finally {
+      mailSpy.mockRestore();
+      await PasswordResetToken.destroy({ where: { user_id: tempUser.id }, force: true });
+      await RefreshToken.destroy({ where: { user_id: tempUser.id }, force: true });
+      await tempUser.destroy({ force: true });
+    }
+  });
+
+  test('Admin CRUD Packages 2027 + pricing memakai package baru', async () => {
+    const code = `T${String(Date.now()).slice(-6)}`;
+    const createRes = await api
+      .post('/api/admin/packages')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        code,
+        group_name: 'Paket Prasmanan',
+        name: 'Paket Uji Integrasi',
+        price: 33000,
+        unit: 'per pax',
+        min_order: 100,
+        components: [
+          {
+            sort_order: 1,
+            component_type: 'TETAP',
+            label: 'Nasi Putih',
+            qty_pax: 1,
+          },
+        ],
+      });
+    expect(createRes.statusCode).toBe(201);
+    expect(createRes.body.data.components).toHaveLength(1);
+
+    const pkgId = createRes.body.data.id;
+
+    const pricing = await api.post('/api/pricing/calculate').send({
+      event_type: 'wedding',
+      invitation_quantity: 100,
+      package_code: code,
+      package_quantity: 100,
+    });
+    expect(pricing.statusCode).toBe(200);
+    expect(Number(pricing.body.data.total_amount)).toBe(3300000);
+
+    const updateRes = await api
+      .patch(`/api/admin/packages/${pkgId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        price: 35000,
+        components: [
+          { sort_order: 1, component_type: 'TETAP', label: 'Nasi Putih', qty_pax: 1 },
+          { sort_order: 2, component_type: 'TETAP', label: 'Ayam Bakar', qty_pax: 1 },
+        ],
+      });
+    expect(updateRes.statusCode).toBe(200);
+    expect(Number(updateRes.body.data.price)).toBe(35000);
+    expect(updateRes.body.data.components).toHaveLength(2);
+
+    const deleteRes = await api
+      .delete(`/api/admin/packages/${pkgId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteRes.statusCode).toBe(200);
+    expect(await Package.findByPk(pkgId)).toBeNull();
+  });
+
+  test('Admin CRUD Package Menu Options', async () => {
+    const menusRes = await api.get('/api/catalog/menus');
+    const categoryId = menusRes.body.data[0].category.id;
+    const code = `O${String(Date.now()).slice(-7)}`;
+
+    const createRes = await api
+      .post('/api/admin/package-menu-options')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ code, category_id: categoryId, name: 'Menu Uji Opsi', is_recommended: true });
+    expect(createRes.statusCode).toBe(201);
+    const optionId = createRes.body.data.id;
+
+    const listRes = await api
+      .get('/api/admin/package-menu-options?limit=100')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listRes.statusCode).toBe(200);
+    expect(listRes.body.data.some((o) => o.id === optionId)).toBe(true);
+
+    const deleteRes = await api
+      .delete(`/api/admin/package-menu-options/${optionId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteRes.statusCode).toBe(200);
   });
 });

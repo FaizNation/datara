@@ -20,6 +20,7 @@ module.exports = (sequelize, DataTypes) => {
   User.associate = (models) => {
     User.hasMany(models.Booking, { foreignKey: 'user_id', as: 'bookings' });
     User.hasMany(models.BookingPayment, { foreignKey: 'verified_by', as: 'verified_payments' });
+    User.hasMany(models.PasswordResetToken, { foreignKey: 'user_id', as: 'password_reset_tokens' });
   };
 
   return User;

@@ -12,6 +12,15 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email().max(150),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(20, 'token is required'),
+  new_password: z.string().min(6).max(100),
+});
+
 const refreshTokenSchema = z.object({
   refresh_token: z.string().min(10, 'refresh_token is required'),
 });
@@ -99,6 +108,8 @@ module.exports = {
   registerSchema,
   loginSchema,
   refreshTokenSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   pricingCalculateSchema,
   recommendationSchema,
   createBookingSchema,

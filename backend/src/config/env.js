@@ -16,9 +16,26 @@ module.exports = {
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
   corsOrigin: process.env.CORS_ORIGIN || '*',
+  frontendUrl: (
+    process.env.FRONTEND_URL ||
+    (process.env.CORS_ORIGIN && process.env.CORS_ORIGIN !== '*'
+      ? process.env.CORS_ORIGIN.split(',')[0]
+      : 'http://localhost:5173')
+  )
+    .trim()
+    .replace(/\/+$/, ''),
+  resetPasswordExpiresMinutes: parseInt(process.env.RESET_PASSWORD_EXPIRES_MINUTES, 10) || 30,
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: parseInt(process.env.SMTP_PORT, 10) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || 'Reza Catering <no-reply@rezacatering.local>',
+  },
   aiServiceUrl: (process.env.AI_SERVICE_URL || 'http://localhost:5000').replace(/\/+$/, ''),
-  aiTimeoutMs: parseInt(process.env.AI_SERVICE_TIMEOUT_MS, 10) || 10000,
-  aiChatTimeoutMs: parseInt(process.env.AI_CHAT_TIMEOUT_MS, 10) || 30000,
+  aiTimeoutMs: parseInt(process.env.AI_SERVICE_TIMEOUT_MS, 10) || 60000,
+  aiChatTimeoutMs: parseInt(process.env.AI_CHAT_TIMEOUT_MS, 10) || 60000,
   businessRules: {
     minInvitations: 100,
     maxConfirmedBookingsPerDate: 3,

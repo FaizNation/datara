@@ -1,9 +1,13 @@
 const { fn, col } = require('sequelize');
 const {
+  sequelize,
   Service,
   ServicePrice,
   Menu,
   MenuCategory,
+  Package,
+  PackageComponent,
+  PackageMenuOption,
   BundlePackage,
   BundleItem,
   RecommendationRule,
@@ -129,6 +133,129 @@ async function deleteMenu(id) {
   return { deleted: true, id: Number(id) };
 }
 
+// --- Catalog 2027 Packages CRUD ---
+const PACKAGE_COMPONENT_FIELDS = [
+  'sort_order',
+  'component_type',
+  'label',
+  'selection_count',
+  'options_json',
+  'joglo_price_rp',
+  'qty_pax',
+  'ref_package_id',
+  'ref_menu_id',
+];
+
+const packageInclude = [
+  {
+    model: PackageComponent,
+    as: 'components',
+    required: false,
+    include: [
+      {
+        model: MenuCategory,
+        as: 'categories',
+        through: { attributes: [] },
+        attributes: ['id', 'name', 'slug'],
+        required: false,
+      },
+    ],
+  },
+];
+
+async function replacePackageComponents(packageId, components, transaction) {
+  await PackageComponent.destroy({ where: { package_id: packageId }, transaction });
+  for (const comp of components) {
+    const data = { package_id: packageId };
+    for (const field of PACKAGE_COMPONENT_FIELDS) {
+      if (comp[field] !== undefined) data[field] = comp[field];
+    }
+    const created = await PackageComponent.create(data, { transaction });
+    if (Array.isArray(comp.category_ids)) {
+      await created.setCategories(comp.category_ids, { transaction });
+    }
+  }
+}
+
+async function listPackages(query = {}) {
+  return paginateModel(
+    Package,
+    {
+      include: packageInclude,
+      order: [
+        ['id', 'ASC'],
+        [{ model: PackageComponent, as: 'components' }, 'sort_order', 'ASC'],
+      ],
+    },
+    query
+  );
+}
+
+async function createPackage(data) {
+  const { components = [], ...packageData } = data;
+  return sequelize.transaction(async (t) => {
+    const pkg = await Package.create(packageData, { transaction: t });
+    if (Array.isArray(components) && components.length > 0) {
+      await replacePackageComponents(pkg.id, components, t);
+    }
+    return Package.findByPk(pkg.id, { include: packageInclude, transaction: t });
+  });
+}
+
+async function updatePackage(id, data) {
+  const pkg = await Package.findByPk(id);
+  if (!pkg) throw new NotFoundError('Package not found');
+  const { components, id: _ignoredId, ...packageData } = data;
+  return sequelize.transaction(async (t) => {
+    await pkg.update(packageData, { transaction: t });
+    if (components !== undefined) {
+      if (!Array.isArray(components)) {
+        throw new BadRequestError('components must be an array');
+      }
+      await replacePackageComponents(pkg.id, components, t);
+    }
+    return Package.findByPk(pkg.id, { include: packageInclude, transaction: t });
+  });
+}
+
+async function deletePackage(id) {
+  const pkg = await Package.findByPk(id);
+  if (!pkg) throw new NotFoundError('Package not found');
+  await pkg.destroy();
+  return { deleted: true, id: Number(id) };
+}
+
+// --- Package Menu Options CRUD ---
+async function listPackageMenuOptions(query = {}) {
+  return paginateModel(
+    PackageMenuOption,
+    {
+      include: [
+        { model: MenuCategory, as: 'category', attributes: ['id', 'name', 'slug'] },
+      ],
+      order: [['id', 'ASC']],
+    },
+    query
+  );
+}
+
+async function createPackageMenuOption(data) {
+  return PackageMenuOption.create(data);
+}
+
+async function updatePackageMenuOption(id, data) {
+  const option = await PackageMenuOption.findByPk(id);
+  if (!option) throw new NotFoundError('Package menu option not found');
+  return option.update(data);
+}
+
+async function deletePackageMenuOption(id) {
+  const option = await PackageMenuOption.findByPk(id);
+  if (!option) throw new NotFoundError('Package menu option not found');
+  await option.destroy();
+  return { deleted: true, id: Number(id) };
+}
+
 // --- Bundles CRUD (is_customizable remains false in MVP) ---
 async function listBundles(query = {}) {
   return paginateModel(
@@ -221,6 +348,14 @@ module.exports = {
   createMenu,
   updateMenu,
   deleteMenu,
+  listPackages,
+  createPackage,
+  updatePackage,
+  deletePackage,
+  listPackageMenuOptions,
+  createPackageMenuOption,
+  updatePackageMenuOption,
+  deletePackageMenuOption,
   listBundles,
   createBundle,
   updateBundle,

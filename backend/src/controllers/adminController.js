@@ -87,6 +87,22 @@ const menus = makeCrudControllers(
   'Menu'
 );
 
+const packages = makeCrudControllers(
+  adminService.listPackages,
+  adminService.createPackage,
+  adminService.updatePackage,
+  adminService.deletePackage,
+  'Package'
+);
+
+const packageMenuOptions = makeCrudControllers(
+  adminService.listPackageMenuOptions,
+  adminService.createPackageMenuOption,
+  adminService.updatePackageMenuOption,
+  adminService.deletePackageMenuOption,
+  'Package menu option'
+);
+
 const bundles = makeCrudControllers(
   adminService.listBundles,
   adminService.createBundle,
@@ -131,6 +147,8 @@ module.exports = {
   updateBookingStatus,
   services,
   menus,
+  packages,
+  packageMenuOptions,
   bundles,
   rules,
   listPayments,

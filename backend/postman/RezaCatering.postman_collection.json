@@ -55,7 +55,11 @@
     { "key": "created_service_id", "value": "" },
     { "key": "created_menu_id", "value": "" },
     { "key": "created_bundle_id", "value": "" },
-    { "key": "created_rule_id", "value": "" }
+    { "key": "created_rule_id", "value": "" },
+    { "key": "created_package_id", "value": "" },
+    { "key": "created_package_code", "value": "" },
+    { "key": "created_option_id", "value": "" },
+    { "key": "created_option_code", "value": "" }
   ],
   "item": [
     {
@@ -300,6 +304,38 @@
               "raw": "{{base_url}}/auth/me",
               "host": ["{{base_url}}"],
               "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "POST Forgot Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Forgot password returns generic response', () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.requested).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customer_email}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
             }
           }
         },
@@ -1527,6 +1563,221 @@
                   "raw": "{{base_url}}/admin/menus/{{created_menu_id}}",
                   "host": ["{{base_url}}"],
                   "path": ["admin", "menus", "{{created_menu_id}}"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Packages CRUD (2027)",
+          "item": [
+            {
+              "name": "POST Admin Package",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const code = 'PM' + String(Date.now()).slice(-6);",
+                      "pm.collectionVariables.set('created_package_code', code);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "const json = pm.response.json();",
+                      "pm.test('Package created with component', () => {",
+                      "  pm.expect(json.success).to.eql(true);",
+                      "  pm.expect(json.data.components).to.be.an('array').with.lengthOf(1);",
+                      "});",
+                      "pm.collectionVariables.set('created_package_id', json.data.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{created_package_code}}\",\n  \"group_name\": \"Paket Prasmanan\",\n  \"name\": \"Paket Uji Postman\",\n  \"price\": 33000,\n  \"unit\": \"per pax\",\n  \"min_order\": 100,\n  \"components\": [{ \"sort_order\": 1, \"component_type\": \"TETAP\", \"label\": \"Nasi Putih\", \"qty_pax\": 1 }]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/packages",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "packages"]
+                }
+              }
+            },
+            {
+              "name": "GET Admin Packages",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Created package appears in list', () => {",
+                      "  const id = Number(pm.collectionVariables.get('created_package_id'));",
+                      "  pm.expect(json.data.some((p) => p.id === id)).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+                "url": {
+                  "raw": "{{base_url}}/admin/packages?limit=100",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "packages"],
+                  "query": [{ "key": "limit", "value": "100" }]
+                }
+              }
+            },
+            {
+              "name": "PATCH Admin Package",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Package price updated', () => {",
+                      "  pm.expect(Number(json.data.price)).to.eql(35000);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 35000\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/packages/{{created_package_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "packages", "{{created_package_id}}"]
+                }
+              }
+            },
+            {
+              "name": "DELETE Admin Package",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Package deleted', () => {",
+                      "  pm.expect(json.data.deleted).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+                "url": {
+                  "raw": "{{base_url}}/admin/packages/{{created_package_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "packages", "{{created_package_id}}"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Package Menu Options CRUD",
+          "item": [
+            {
+              "name": "POST Admin Package Menu Option",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const code = 'PO' + String(Date.now()).slice(-6);",
+                      "pm.collectionVariables.set('created_option_code', code);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "const json = pm.response.json();",
+                      "pm.collectionVariables.set('created_option_id', json.data.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{created_option_code}}\",\n  \"category_id\": {{joglo_category_id}},\n  \"name\": \"Menu Uji Postman\",\n  \"is_recommended\": true\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/package-menu-options",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "package-menu-options"]
+                }
+              }
+            },
+            {
+              "name": "DELETE Admin Package Menu Option",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Option deleted', () => {",
+                      "  pm.expect(json.data.deleted).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+                "url": {
+                  "raw": "{{base_url}}/admin/package-menu-options/{{created_option_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "package-menu-options", "{{created_option_id}}"]
                 }
               }
             }

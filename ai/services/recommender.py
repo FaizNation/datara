@@ -240,7 +240,7 @@ class ClickItemRecommender:
             mask = (self.categories == target_category).to_numpy(dtype=bool)
         else:
             mask = self.categories.isna().to_numpy(dtype=bool)
-        mask &= ~np.isin(np.arange(self.total_items), clicked_idxs)
+        mask = mask & ~np.isin(np.arange(self.total_items), clicked_idxs)
 
         idxs = self._top_indices(self.content_sim[last_idx], mask, top_k)
         return [self._item_payload(i, self.content_sim[last_idx][i]) for i in idxs]
