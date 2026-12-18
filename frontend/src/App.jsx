@@ -27,6 +27,7 @@ import FaqPage from './pages/FaqPage';
 // Admin Pages
 import AdminLayout from './components/layout/AdminLayout';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminBookingsPage from './pages/admin/AdminBookingsPage';
 import AdminCalendarPage from './pages/admin/AdminCalendarPage';
@@ -86,6 +87,7 @@ export default function App() {
 
           {/* Admin Auth Route */}
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* Protected Admin Routes */}
           <Route path="/admin" element={<AdminLayout />}>

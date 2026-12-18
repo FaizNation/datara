@@ -441,6 +441,16 @@ export async function fetchCurrentUser() {
   return inflightMePromise;
 }
 
+export async function requestPasswordReset(email) {
+  const res = await api.post('/auth/forgot-password', { email });
+  return res.data;
+}
+
+export async function confirmPasswordReset({ token, new_password }) {
+  const res = await api.post('/auth/reset-password', { token, new_password });
+  return res.data;
+}
+
 export async function logoutAccount() {
   clearCurrentUserCache();
   const refreshToken = getRefreshToken();

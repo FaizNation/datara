@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
+import ForgotPasswordModal from '../../components/common/ForgotPasswordModal';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   if (adminUser) {
     return <Navigate to="/admin" replace />;
@@ -96,15 +98,7 @@ export default function AdminLoginPage() {
               <label className="text-xs font-bold text-primary uppercase">Kata Sandi</label>
               <button
                 type="button"
-                onClick={() =>
-                  showFeedback({
-                    type: 'success',
-                    title: 'Panduan Pemulihan Kata Sandi Admin',
-                    confirmLabel: 'Mengerti',
-                    message:
-                      'Untuk keamanan portal admin, reset kata sandi hanya dilakukan oleh Super Admin / pengelola server Reza Catering. Silakan hubungi tim pengelola database atau WhatsApp resmi internal.',
-                  })
-                }
+                onClick={() => setForgotOpen(true)}
                 className="text-[11px] font-semibold text-gold-dark hover:underline cursor-pointer"
               >
                 Lupa Kata Sandi?
@@ -147,6 +141,13 @@ export default function AdminLoginPage() {
           <p>Kata Sandi: <code className="font-mono text-primary">AdminReza123!</code></p>
         </div>
       </div>
+
+      <ForgotPasswordModal
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        defaultEmail={email}
+        title="Reset Kata Sandi Admin"
+      />
     </div>
   );
 }

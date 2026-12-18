@@ -48,6 +48,10 @@ import {
   createAdminRule,
   updateAdminRule,
   deleteAdminRule,
+  fetchAdminPackages,
+  createAdminPackage,
+  updateAdminPackage,
+  deleteAdminPackage,
 } from '../services/adminApi';
 import FeedbackModal from '../components/common/FeedbackModal';
 import ConfirmModal from '../components/common/ConfirmModal';
@@ -196,6 +200,7 @@ export function CateringProvider({ children }) {
   const [adminServices, setAdminServices] = useState([]);
   const [adminMenus, setAdminMenus] = useState([]);
   const [adminBundles, setAdminBundles] = useState([]);
+  const [adminPackages, setAdminPackages] = useState([]);
   const [adminRules, setAdminRules] = useState([]);
   const [adminLoading, setAdminLoading] = useState(false);
 
@@ -296,12 +301,13 @@ export function CateringProvider({ children }) {
     if (!getAccessToken()) return;
     setAdminLoading(true);
     try {
-      const [dashboard, bookingsRes, svcs, mns, bndls, rls] = await Promise.all([
+      const [dashboard, bookingsRes, svcs, mns, bndls, pkgs, rls] = await Promise.all([
         fetchAdminDashboard(),
         fetchAdminBookings({ limit: 100 }),
         fetchAdminServices(),
         fetchAdminMenus(),
         fetchAdminBundles(),
+        fetchAdminPackages().catch(() => []),
         fetchAdminRules(),
       ]);
 
@@ -310,6 +316,7 @@ export function CateringProvider({ children }) {
       setAdminServices(svcs);
       setAdminMenus(mns);
       setAdminBundles(bndls);
+      setAdminPackages(pkgs);
       setAdminRules(rls);
       setBackendConnected(true);
     } catch (err) {
@@ -800,6 +807,21 @@ export function CateringProvider({ children }) {
     await refreshAdminData();
   };
 
+  const adminAddPackage = async (payload) => {
+    await createAdminPackage(payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminEditPackage = async (id, payload) => {
+    await updateAdminPackage(id, payload);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
+  const adminRemovePackage = async (id) => {
+    await deleteAdminPackage(id);
+    await Promise.all([refreshAdminData(), refreshCatalogAndAvailability()]);
+  };
+
   return (
     <CateringContext.Provider
       value={{
@@ -844,6 +866,7 @@ export function CateringProvider({ children }) {
         adminServices,
         adminMenus,
         adminBundles,
+        adminPackages,
         adminRules,
         refreshAdminData,
         adminChangeBookingStatus,
@@ -858,6 +881,9 @@ export function CateringProvider({ children }) {
         adminAddBundle,
         adminEditBundle,
         adminRemoveBundle,
+        adminAddPackage,
+        adminEditPackage,
+        adminRemovePackage,
         adminAddRule,
         adminEditRule,
         adminRemoveRule,

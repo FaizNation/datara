@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Layers, ShoppingBag, RotateCcw, ArrowRight, Plus } from 'lucide-react';
+import { Sparkles, Layers, ShoppingBag, ArrowRight, Plus } from 'lucide-react';
 import { fetchAiClickRecommendations } from '../../services/cateringApi';
 import { useCatering } from '../../context/CateringContext';
 
@@ -12,11 +12,6 @@ function ShelfCard({ item, onSelect, actionLabel = 'Pilih' }) {
           <span className="text-[11px] font-semibold uppercase tracking-wider text-gold-dark">
             {item.kategori || item.kelompok || 'Katalog 2027'}
           </span>
-          {item.skor !== undefined && (
-            <span className="text-[10px] font-sans tabular-nums px-1.5 py-0.5 rounded bg-surface-container text-slate-muted">
-              Skor {Number(item.skor).toFixed(2)}
-            </span>
-          )}
         </div>
         <h4 className="font-serif text-base font-bold text-primary leading-snug">
           {item.nama_item}
@@ -55,8 +50,9 @@ export default function AiRecommendationShelves({
   onSelectItem = null,
   actionLabel = 'Lihat Paket',
   companionOnly = false,
+  sessionOnly = false,
 }) {
-  const { aiClickedItems, trackAiClick, clearAiClicks } = useCatering();
+  const { aiClickedItems, trackAiClick } = useCatering();
   const [aiData, setAiData] = useState(null);
   const [activeShelf, setActiveShelf] = useState('session'); // 'session' | 'similar' | 'together'
 
@@ -132,26 +128,35 @@ export default function AiRecommendationShelves({
     );
   }
 
-  const shelfTabs = [
-    {
-      key: 'session',
-      label: mode === 'cold_start' ? 'Pilihan Populer' : 'Untuk Anda',
-      icon: Sparkles,
-      items: sessionRecs,
-    },
-    {
-      key: 'similar',
-      label: 'Menu Serupa',
-      icon: Layers,
-      items: similarItems,
-    },
-    {
-      key: 'together',
-      label: 'Sering Dipesan Bersama',
-      icon: ShoppingBag,
-      items: togetherItems,
-    },
-  ];
+  const shelfTabs = sessionOnly
+    ? [
+        {
+          key: 'session',
+          label: mode === 'cold_start' ? 'Pilihan Populer' : 'Untuk Anda',
+          icon: Sparkles,
+          items: sessionRecs,
+        },
+      ]
+    : [
+        {
+          key: 'session',
+          label: mode === 'cold_start' ? 'Pilihan Populer' : 'Untuk Anda',
+          icon: Sparkles,
+          items: sessionRecs,
+        },
+        {
+          key: 'similar',
+          label: 'Menu Serupa',
+          icon: Layers,
+          items: similarItems,
+        },
+        {
+          key: 'together',
+          label: 'Sering Dipesan Bersama',
+          icon: ShoppingBag,
+          items: togetherItems,
+        },
+      ];
 
   const currentTab =
     shelfTabs.find((t) => t.key === activeShelf && t.items.length > 0) ||
@@ -171,24 +176,13 @@ export default function AiRecommendationShelves({
           </h2>
           <p className="text-xs sm:text-sm text-slate-200">
             {mode === 'cold_start'
-              ? 'Klik salah satu paket atau menu untuk mengaktifkan rekomendasi personal AI (Menu Serupa & Sering Dipesan Bersama).'
+              ? 'Menampilkan rekomendasi paket & menu pilihan populer untuk acara Anda.'
               : `Disesuaikan dari pilihan terakhir Anda (${effectiveClicked[effectiveClicked.length - 1]}).`}
           </p>
         </div>
-
-        {aiClickedItems.length > 0 && (
-          <button
-            type="button"
-            onClick={clearAiClicks}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-light hover:text-white px-3 py-2 rounded-lg border border-gold-accent/40 bg-white/10 hover:bg-white/20 cursor-pointer self-start sm:self-auto transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Preferensi</span>
-          </button>
-        )}
       </div>
 
-      {/* 3-Tab Switcher */}
+      {/* Tab / Shelf Label */}
       <div className="flex flex-wrap gap-2">
         {shelfTabs.map((tab) => {
           const Icon = tab.icon;

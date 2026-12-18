@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, ShieldCheck, ChevronRight, Mail } from 'lucide-react';
+import { MapPin, Phone, ShieldCheck, ChevronRight, Mail, ExternalLink } from 'lucide-react';
 
 function InstagramIcon({ className = 'w-4 h-4' }) {
   return (
@@ -55,11 +55,13 @@ export default function Footer() {
           {/* Col 1: Brand Info (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
             <div>
-              <span className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                REZA CATERING
-              </span>
-              <p className="text-xs font-sans tracking-[0.2em] text-gold-light uppercase mt-1">
-                Eksklusif • Higienis • Berkah
+              <img
+                src="/logo-reza.png"
+                alt="Reza Catering Service"
+                className="h-12 sm:h-14 w-auto object-contain"
+              />
+              <p className="text-xs font-sans tracking-[0.18em] text-gold-light uppercase mt-2">
+                Harga Murah &amp; Terpercaya • Surabaya, Sidoarjo, Gresik
               </p>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
@@ -205,6 +207,18 @@ export default function Footer() {
                   className="text-sm text-slate-200 hover:text-gold-light transition-colors"
                 >
                   @cateringsurabayareza
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <ExternalLink className="w-4 h-4 text-gold-accent shrink-0" />
+                <a
+                  href="https://instabio.cc/cateringreza"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-slate-200 hover:text-gold-light transition-colors"
+                >
+                  instabio.cc/cateringreza
                 </a>
               </div>
             </div>

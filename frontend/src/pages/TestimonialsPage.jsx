@@ -1,37 +1,84 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Quote, MapPin, Calendar, Heart, Sparkles, ArrowRight } from 'lucide-react';
+import { Star, Quote, MapPin, Sparkles } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
-import StatusBadge from '../components/common/StatusBadge';
 
 export default function TestimonialsPage() {
   const { testimonials } = useCatering();
 
   const galleryPhotos = [
     {
-      title: 'Buffet Setup Grand Ballroom',
-      venue: 'Graha Widya Bhakti Surabaya',
-      image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80',
-      caption: 'Penataan meja buffet panjang dengan centerpiece bunga mawar segar dan chafing dish gold.'
+      title: 'Resepsi & Jamuan Prasmanan',
+      venue: 'Gedung Wanita Surabaya',
+      dateLabel: '4 Februari 2024',
+      image: '/dokumentasi/1_2024_4FEB_GEDUNGWANITA.jpg',
     },
     {
-      title: 'Pondokan Sate Ayam Madura & Es Doger',
-      venue: 'Islamic Centre Hall Surabaya',
-      image: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=800&q=80',
-      caption: 'Live cooking sate ayam arang dengan aroma menggugah selera.'
+      title: 'Setup Buffet & Dekorasi Area FnB',
+      venue: 'Asrama Haji Surabaya',
+      dateLabel: '18 Februari 2024',
+      image: '/dokumentasi/1_2024_18FEB_ASRAMAHAJI.jpg',
     },
     {
-      title: 'Zuppa Soup & Western Corner',
-      venue: 'Balai Samudera Morokrembangan',
-      image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80',
-      caption: 'Puff pastry renyah hangat disajikan langsung dari oven portable.'
+      title: 'Layanan Katering Resepsi Gedung',
+      venue: 'Convention Hall Surabaya',
+      dateLabel: '26 Januari 2024',
+      image: '/dokumentasi/1_2024_26JAN_CONVENTION%20HALL.jpg',
     },
     {
-      title: 'Kambing Guling Muda Oven',
-      venue: 'Gedung Barunawati Surabaya',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
-      caption: 'Carving station kambing guling empuk dengan bumbu rempah autentik.'
-    }
+      title: 'Jamuan Pernikahan & Gubokan',
+      venue: 'Masjid UNAIR Surabaya',
+      dateLabel: '7 Januari 2024',
+      image: '/dokumentasi/1_2024_7%20JAN_MASJID%20UNAIR.jpg',
+    },
+    {
+      title: 'Penataan Prasmanan Ballroom',
+      venue: 'Hotel Evolia Surabaya',
+      dateLabel: '18 Februari 2024',
+      image: '/dokumentasi/1_2024_18FEB_HOTELEVOLIA.jpg',
+    },
+    {
+      title: 'Acara Resepsi & Keluarga',
+      venue: 'Gedung Wijaya Kusuma Surabaya',
+      dateLabel: '22 Desember 2024',
+      image: '/dokumentasi/1_2024_22%20DES_WIJAYA%20KUSUMA.jpg',
+    },
+    {
+      title: 'Jamuan Prasmanan Eksklusif',
+      venue: 'Resto Dito Surabaya',
+      dateLabel: '10 Januari 2024',
+      image: '/dokumentasi/1_2024_10%20JAN_RESTODITO.jpg',
+    },
+    {
+      title: 'Dekorasi Meja & Hidangan Utama',
+      venue: 'History Surabaya',
+      dateLabel: '29 Desember 2024',
+      image: '/dokumentasi/1_2024_29%20DES_HISTORY%20SURABAYA.jpg',
+    },
+    {
+      title: 'Pelayanan Katering Acara',
+      venue: 'Perum De Nayla',
+      dateLabel: '27 Januari 2024',
+      image: '/dokumentasi/1_2024_27JAN_PERUM%20DE%20NAYLA.jpg',
+    },
+    {
+      title: 'Jamuan Keluarga & Tamu',
+      venue: 'Podo Joyo Surabaya',
+      dateLabel: '16 Desember 2024',
+      image: '/dokumentasi/1_2024_16%20DES_PODO%20JOYO.jpg',
+    },
+    {
+      title: 'Layanan Prasmanan Surabaya',
+      venue: 'Simo Rukun Surabaya',
+      dateLabel: '4 Februari 2024',
+      image: '/dokumentasi/1_2024_4FEB_SIMORUKUN.jpg',
+    },
+    {
+      title: 'Setup Meja Buffet Surabaya',
+      venue: 'Wikus Surabaya',
+      dateLabel: '3 Maret 2024',
+      image: '/dokumentasi/1_2024_3%20MAR_WIKUS.jpg',
+    },
   ];
 
   return (
@@ -120,7 +167,9 @@ export default function TestimonialsPage() {
                 </div>
                 <div className="p-4 space-y-1">
                   <h4 className="font-serif text-sm font-bold text-primary">{item.title}</h4>
-                  <p className="text-[11px] text-slate-muted leading-relaxed">{item.caption}</p>
+                  <p className="text-[11px] text-slate-muted leading-relaxed">
+                    {item.venue} • {item.dateLabel}
+                  </p>
                 </div>
               </div>
             ))}

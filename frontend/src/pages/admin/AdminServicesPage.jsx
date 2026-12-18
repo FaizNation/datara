@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Package, CheckCircle2, Info, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { Package, CheckCircle2, Info, Upload, X, Image as ImageIcon, Edit2, Save } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import { compressImageFile, DEFAULT_MENU_FALLBACK_IMAGE } from '../../services/cateringApi';
+import { getApiErrorMessage } from '../../services/api';
+import NumericInput from '../../components/common/NumericInput';
 import {
   formatPackageUnit,
   getPackageCoverImagesMap,
@@ -17,11 +19,65 @@ const GROUP_TABS = [
 ];
 
 export default function AdminServicesPage() {
-  const { packages2027, adminServices, showFeedback } = useCatering();
+  const { packages2027, adminPackages, adminServices, adminEditPackage, showFeedback } = useCatering();
   const [activeGroup, setActiveGroup] = useState('Paket Prasmanan');
   const [coverImages, setCoverImages] = useState(() => getPackageCoverImagesMap());
+  const [editingCode, setEditingCode] = useState(null);
+  const [editName, setEditName] = useState('');
+  const [editPrice, setEditPrice] = useState(0);
+  const [editMinOrder, setEditMinOrder] = useState(1);
+  const [saving, setSaving] = useState(false);
 
-  const visiblePackages = packages2027.filter((p) => p.group_name === activeGroup);
+  const sourceList = adminPackages.length > 0 ? adminPackages : packages2027;
+  const visiblePackages = sourceList.filter((p) => p.group_name === activeGroup);
+
+  const startEdit = (pkg) => {
+    setEditingCode(pkg.code);
+    setEditName(pkg.name);
+    setEditPrice(Number(pkg.price));
+    setEditMinOrder(Number(pkg.min_order || 1));
+  };
+
+  const handleSaveEdit = async (pkg) => {
+    if (!editName.trim() || Number(editPrice) < 1000) {
+      showFeedback({
+        type: 'error',
+        title: 'Data Paket Tidak Valid',
+        message: 'Nama paket dan harga minimal Rp1.000 wajib diisi.',
+      });
+      return;
+    }
+    if (!pkg.id) {
+      showFeedback({
+        type: 'error',
+        title: 'Backend Belum Terhubung',
+        message: 'ID paket database tidak ditemukan. Klik Muat Ulang di Dashboard atau pastikan server backend berjalan.',
+      });
+      return;
+    }
+    setSaving(true);
+    try {
+      await adminEditPackage(pkg.id, {
+        name: editName.trim(),
+        price: Number(editPrice),
+        min_order: Math.max(1, Number(editMinOrder) || 1),
+      });
+      setEditingCode(null);
+      showFeedback({
+        type: 'success',
+        title: 'Paket Katalog 2027 Diperbarui',
+        message: `Perubahan pada ${editName.trim()} berhasil disimpan ke database.`,
+      });
+    } catch (err) {
+      showFeedback({
+        type: 'error',
+        title: 'Gagal Memperbarui Paket',
+        message: getApiErrorMessage(err, 'Gagal menyimpan perubahan paket.'),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleUploadPackageCover = async (pkg, e) => {
     const file = e.target.files?.[0];
@@ -69,7 +125,7 @@ export default function AdminServicesPage() {
           Paket Katalog Resmi 2027
         </h1>
         <p className="text-xs sm:text-sm text-slate-muted mt-0.5">
-          Kelola foto sampul kartu paket utama (yang tampil di halaman awal Menu pelanggan) serta pantau rincian resmi Katalog 2027.
+          Kelola nama, harga satuan, minimal order, serta foto sampul kartu paket Katalog 2027 yang tersinkron ke halaman pelanggan.
         </p>
       </div>
 
@@ -99,6 +155,7 @@ export default function AdminServicesPage() {
           const fixedInclusions = resolved?.fixedInclusions || [];
           const customCover = coverImages[pkg.code] || null;
           const previewSrc = customCover || pkg.image || DEFAULT_MENU_FALLBACK_IMAGE;
+          const isEditing = editingCode === pkg.code;
 
           return (
             <div
@@ -107,15 +164,35 @@ export default function AdminServicesPage() {
             >
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="flex-1">
                     <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container text-primary">
                       {pkg.code} • {pkg.group_name}
                     </span>
-                    <h2 className="font-serif text-xl font-bold text-primary mt-1.5">
-                      {pkg.name}
-                    </h2>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="mt-1.5 w-full px-3 py-1.5 rounded border border-primary text-base font-serif font-bold text-primary outline-none"
+                      />
+                    ) : (
+                      <h2 className="font-serif text-xl font-bold text-primary mt-1.5">
+                        {pkg.name}
+                      </h2>
+                    )}
                   </div>
-                  <Package className="w-5 h-5 text-gold-dark shrink-0" />
+                  {!isEditing ? (
+                    <button
+                      type="button"
+                      onClick={() => startEdit(pkg)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-border hover:border-primary text-xs font-semibold text-primary hover:bg-surface-container cursor-pointer shrink-0"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 text-gold-dark" />
+                      <span>Edit</span>
+                    </button>
+                  ) : (
+                    <Package className="w-5 h-5 text-gold-dark shrink-0" />
+                  )}
                 </div>
 
                 {/* Cover Photo Upload (Displayed on Customer /menu Cards) */}
@@ -162,20 +239,62 @@ export default function AdminServicesPage() {
                   </div>
                 )}
 
-                <div className="p-3.5 rounded-lg bg-surface-container-low border border-slate-border flex flex-wrap items-baseline justify-between gap-2 font-sans tabular-nums">
-                  <div>
-                    <span className="text-2xl font-extrabold text-primary">
-                      Rp{Number(pkg.price).toLocaleString('id-ID')}
-                    </span>
-                    <span className="text-xs text-slate-muted ml-1">
-                      {formatPackageUnit(pkg.unit)}
+                {isEditing ? (
+                  <div className="p-3.5 rounded-lg bg-surface-container-low border border-primary/40 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-primary uppercase">Harga (Rp)</label>
+                        <NumericInput
+                          thousands
+                          value={editPrice}
+                          onChange={setEditPrice}
+                          className="w-full px-3 py-1.5 rounded border border-slate-border bg-white text-sm font-bold text-primary font-sans tabular-nums outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-primary uppercase">Minimal Order</label>
+                        <NumericInput
+                          value={editMinOrder}
+                          onChange={setEditMinOrder}
+                          className="w-full px-3 py-1.5 rounded border border-slate-border bg-white text-sm font-bold text-primary font-sans tabular-nums outline-none focus:border-primary"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingCode(null)}
+                        className="px-3 py-1.5 rounded border border-slate-border bg-white text-xs font-semibold text-primary cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleSaveEdit(pkg)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary hover:bg-navy-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                      >
+                        <Save className="w-3.5 h-3.5 text-gold-accent" />
+                        <span>{saving ? 'Menyimpan...' : 'Simpan ke DB'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-lg bg-surface-container-low border border-slate-border flex flex-wrap items-baseline justify-between gap-2 font-sans tabular-nums">
+                    <div>
+                      <span className="text-2xl font-extrabold text-primary">
+                        Rp{Number(pkg.price).toLocaleString('id-ID')}
+                      </span>
+                      <span className="text-xs text-slate-muted ml-1">
+                        {formatPackageUnit(pkg.unit)}
+                      </span>
+                    </div>
+                    <span className="text-xs font-semibold text-primary bg-white px-2.5 py-1 rounded border border-slate-border">
+                      Min. {pkg.min_order} {pkg.unit?.replace(/^per\s+/i, '') || 'pax'}
+                      {pkg.capacity ? ` • ${pkg.capacity} orang` : ''}
                     </span>
                   </div>
-                  <span className="text-xs font-semibold text-primary bg-white px-2.5 py-1 rounded border border-slate-border">
-                    Min. {pkg.min_order} {pkg.unit?.replace(/^per\s+/i, '') || 'pax'}
-                    {pkg.capacity ? ` • ${pkg.capacity} orang` : ''}
-                  </span>
-                </div>
+                )}
 
                 {summaryLines.length > 0 && (
                   <div className="space-y-1.5">

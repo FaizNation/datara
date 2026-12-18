@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, AlertTriangle } from 'lucide-react';
 
 /**
  * Centered Feedback Modal Popup with explicit Checkmark (success) or Cross (error) icon.
@@ -26,8 +26,9 @@ export default function FeedbackModal({
   if (!open) return null;
 
   const isSuccess = type === 'success';
-  const resolvedTitle = title || (isSuccess ? 'Berhasil' : 'Terjadi Kesalahan');
-  const resolvedLabel = confirmLabel || (isSuccess ? 'Mengerti' : 'Tutup & Perbaiki');
+  const isWarning = type === 'warning';
+  const resolvedTitle = title || (isSuccess ? 'Berhasil' : isWarning ? 'Perhatian' : 'Terjadi Kesalahan');
+  const resolvedLabel = confirmLabel || (isSuccess || isWarning ? 'Mengerti' : 'Tutup & Perbaiki');
 
   return (
     <div
@@ -51,16 +52,20 @@ export default function FeedbackModal({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Big Checkmark or Cross Icon Circle */}
+        {/* Big Checkmark, Warning Triangle, or Cross Icon Circle */}
         <div
           className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ring-8 ${
             isSuccess
               ? 'bg-emerald-100 text-emerald-700 ring-emerald-50'
-              : 'bg-rose-100 text-rose-700 ring-rose-50'
+              : isWarning
+                ? 'bg-amber-100 text-amber-600 ring-amber-50'
+                : 'bg-rose-100 text-rose-700 ring-rose-50'
           }`}
         >
           {isSuccess ? (
             <Check className="w-9 h-9 stroke-[2.75]" />
+          ) : isWarning ? (
+            <AlertTriangle className="w-8 h-8 stroke-[2.5]" />
           ) : (
             <X className="w-9 h-9 stroke-[2.75]" />
           )}
@@ -71,7 +76,7 @@ export default function FeedbackModal({
           <h3
             id="feedback-modal-title"
             className={`font-serif text-xl sm:text-2xl font-bold ${
-              isSuccess ? 'text-primary' : 'text-rose-900'
+              isSuccess ? 'text-primary' : isWarning ? 'text-amber-900' : 'text-rose-900'
             }`}
           >
             {resolvedTitle}
@@ -92,7 +97,9 @@ export default function FeedbackModal({
             className={`w-full py-3 px-5 rounded-lg font-semibold text-sm shadow-sm transition-colors cursor-pointer ${
               isSuccess
                 ? 'bg-primary hover:bg-navy-dark text-white'
-                : 'bg-rose-700 hover:bg-rose-800 text-white'
+                : isWarning
+                  ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                  : 'bg-rose-700 hover:bg-rose-800 text-white'
             }`}
           >
             {resolvedLabel}

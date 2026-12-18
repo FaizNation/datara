@@ -30,7 +30,7 @@ export default function CaraPesanPage() {
       title: 'Verifikasi Admin & Sesi Food Tasting',
       desc: 'Admin memverifikasi bukti transfer dan mengunci tanggal resmi Anda. Anda dipersilakan menjadwalkan sesi Food Tasting gratis di Rumah Produksi Jl. Banyu Urip Lor IIIC No. 4 Surabaya.',
       Icon: ShieldCheck,
-      action: { label: 'Jadwalkan Tasting via WA', to: 'https://wa.me/6281234567890', isExternal: true }
+      action: { label: 'Jadwalkan Tasting via WA', to: 'https://wa.me/628212580081?text=Halo%20Reza%20Catering,%20saya%20ingin%20jadwalkan%20test%20food', isExternal: true }
     }
   ];
 
@@ -142,8 +142,54 @@ export default function CaraPesanPage() {
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Kwitansi Resmi:</strong> Invoice resmi bertanda tangan & stempel basah akan diterbitkan setelah verifikasi.
+                  <strong>Kwitansi Resmi:</strong> Invoice resmi bertanda tangan &amp; stempel basah akan diterbitkan setelah verifikasi.
                 </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* DECORATION OPTIONS: WARNA KAIN & MOTIF RUNNER (FROM CATALOG PDF) */}
+        <div className="bg-white border border-slate-border rounded-xl p-8 shadow-sm space-y-6">
+          <div className="space-y-1">
+            <h2 className="font-serif text-2xl font-bold text-primary">
+              Pilihan Tema Dekorasi Meja Prasmanan (Gratis Area FnB)
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-muted">
+              Pelanggan dapat memilih warna taplak/kain meja dan motif runner sesuai tema acara saat konsultasi dengan tim kami:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-5 rounded-xl bg-surface-container-low border border-slate-border space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                9 Pilihan Warna Kain Meja
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['Putih', 'Pink', 'Hijau', 'Hijau Muda', 'Biru', 'Ungu', 'Gold', 'Cream', 'Maroon'].map((warna) => (
+                  <span
+                    key={warna}
+                    className="px-3 py-1 rounded-full bg-white border border-slate-border text-xs font-semibold text-primary"
+                  >
+                    {warna}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-5 rounded-xl bg-surface-container-low border border-slate-border space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                6 Pilihan Motif Runner Meja
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['Hitam', 'Gold', 'Bunga', 'Putih', 'Hijau Sage', 'Silver'].map((motif) => (
+                  <span
+                    key={motif}
+                    className="px-3 py-1 rounded-full bg-white border border-gold-dark/40 text-xs font-semibold text-primary"
+                  >
+                    {motif}
+                  </span>
+                ))}
               </div>
             </div>
           </div>

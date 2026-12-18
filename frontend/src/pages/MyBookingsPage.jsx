@@ -23,6 +23,7 @@ import { useCatering } from '../context/CateringContext';
 import { getApiErrorMessage } from '../services/api';
 import { trackPublicBooking } from '../services/cateringApi';
 import StatusBadge from '../components/common/StatusBadge';
+import ForgotPasswordModal from '../components/common/ForgotPasswordModal';
 
 export default function MyBookingsPage() {
   const { bookings, customerUser, backendConnected, loginCustomer, logoutCustomer, showFeedback } = useCatering();
@@ -38,6 +39,7 @@ export default function MyBookingsPage() {
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
 
   const showGuestPortal = !customerUser;
@@ -447,15 +449,7 @@ export default function MyBookingsPage() {
                     <div className="text-right">
                       <button
                         type="button"
-                        onClick={() =>
-                          showFeedback({
-                            type: 'success',
-                            title: 'Lupa Kata Sandi Akun Pelanggan?',
-                            confirmLabel: 'Mengerti',
-                            message:
-                              'Anda tetap bisa memantau status pesanan tanpa login melalui tab "Lacak Kode Booking" (gunakan Kode Booking + No. WhatsApp terdaftar). Untuk reset kata sandi akun, silakan hubungi Admin via WhatsApp 0821-2580-081 dengan menyertakan email terdaftar.',
-                          })
-                        }
+                        onClick={() => setForgotOpen(true)}
                         className="text-xs font-semibold text-gold-dark hover:underline cursor-pointer"
                       >
                         Lupa Kata Sandi?
@@ -635,6 +629,13 @@ export default function MyBookingsPage() {
           </>
         )}
       </div>
+
+      <ForgotPasswordModal
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        defaultEmail={loginEmail}
+        title="Reset Kata Sandi Pelanggan"
+      />
     </div>
   );
 }

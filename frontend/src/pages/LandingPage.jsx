@@ -4,6 +4,7 @@ import { Sparkles, Calendar, Utensils, ArrowRight, CheckCircle2, Star } from 'lu
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
 import RevealOnScroll from '../components/common/RevealOnScroll';
+import { getResolvedPackageStructure, formatPackageUnit } from '../services/catalog2027Helper';
 
 function computeUpcomingSaturday() {
   const d = new Date();
@@ -24,7 +25,8 @@ function computeUpcomingSaturday() {
 }
 
 export default function LandingPage() {
-  const { services, checkDateAvailability } = useCatering();
+  const { packages2027, checkDateAvailability } = useCatering();
+  const prasmanan2027 = packages2027.filter((p) => p.group_name === 'Paket Prasmanan');
   const [heroVisible, setHeroVisible] = useState(false);
   const [sampleWeekend] = useState(computeUpcomingSaturday);
 
@@ -113,7 +115,7 @@ export default function LandingPage() {
               </h2>
               <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
                 Kami percaya bahwa kepercayaan keluarga pengantin berakar dari rasa. Kunjungi Rumah Produksi kami di
-                <strong className="text-primary"> Jl. Banyu Urip Lor IIIC No. 4, Surabaya</strong> setiap Sabtu & Minggu untuk mencicipi langsung olahan daging lapis legit, rendang Minang, zuppa soup hangat, serta es doger tradisional kami sebelum memutuskan.
+                <strong className="text-primary"> Jl. Banyu Urip Lor IIIC No. 4, Surabaya</strong> setiap Sabtu &amp; Minggu untuk sesi <strong className="text-primary">Gratis Test Food</strong> dan mencicipi langsung olahan lapis daging, rendang daging, sup kimlo hangat, serta es manado atau es dawet kami sebelum memutuskan.
               </p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-on-surface pt-2">
                 <li className="flex items-center gap-2">
@@ -149,8 +151,8 @@ export default function LandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-lg overflow-hidden shadow-lg border-2 border-gold-dark/20">
                 <img
-                  src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
-                  alt="Food Tasting Reza Catering"
+                  src="/reza-buffet-blue.jpg"
+                  alt="Display Meja Prasmanan Reza Catering"
                   className="w-full h-80 object-cover"
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
@@ -352,61 +354,92 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white border border-slate-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div className="p-5 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-muted">
-                    <span className="font-medium">Prasmanan</span>
-                    <span>Min {item.min_portions} Pax</span>
-                  </div>
-                  <h3 className="font-serif text-lg font-bold text-primary leading-snug">
-                    {item.name}
-                  </h3>
-                  <div className="text-2xl font-extrabold text-primary font-sans tabular-nums">
-                    Rp{item.price_per_portion.toLocaleString('id-ID')}
-                    <span className="text-xs font-normal text-slate-muted"> / porsi</span>
-                  </div>
-                  <p className="text-xs text-slate-muted leading-relaxed line-clamp-2">
-                    {item.description}
-                  </p>
+            {prasmanan2027.map((pkg) => {
+              const resolved = getResolvedPackageStructure(pkg.code);
+              const summaryLines = resolved?.summaryLines || [];
+              const fixedInclusions = resolved?.fixedInclusions || [];
 
-                  <div className="pt-2 border-t border-slate-100">
-                    <p className="text-[11px] font-semibold text-primary mb-1">Sudah Termasuk:</p>
-                    <ul className="text-xs text-slate-muted space-y-1">
-                      {item.menu_inclusions.slice(0, 4).map((inc, i) => (
-                        <li key={i} className="flex items-center gap-1.5 truncate">
-                          <span className="w-1 h-1 rounded-full bg-gold-dark"></span>
-                          <span className="truncate">{inc}</span>
-                        </li>
-                      ))}
-                      {item.menu_inclusions.length > 4 && (
-                        <li className="text-[11px] text-gold-dark italic">
-                          + {item.menu_inclusions.length - 4} menu lainnya...
-                        </li>
-                      )}
-                    </ul>
+              return (
+                <div
+                  key={pkg.code}
+                  className="bg-white border border-slate-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                >
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-center justify-between text-xs text-slate-muted">
+                      <span className="font-medium">Prasmanan 2027</span>
+                      <span className="font-sans tabular-nums">Min {pkg.min_order} Pax</span>
+                    </div>
+                    <h3 className="font-serif text-lg font-bold text-primary leading-snug">
+                      {pkg.name}
+                    </h3>
+                    <div className="text-2xl font-extrabold text-primary font-sans tabular-nums">
+                      Rp{Number(pkg.price).toLocaleString('id-ID')}
+                      <span className="text-xs font-normal text-slate-muted"> {formatPackageUnit(pkg.unit)}</span>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100">
+                      <p className="text-[11px] font-semibold text-primary mb-1.5">Pilihan &amp; Isi Paket:</p>
+                      <ul className="text-xs text-slate-muted space-y-1">
+                        {summaryLines.slice(0, 4).map((line, i) => (
+                          <li key={i} className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark shrink-0"></span>
+                            <span>{line.label}</span>
+                          </li>
+                        ))}
+                        {fixedInclusions.length > 0 && (
+                          <li className="text-[11px] text-primary/80 font-medium pt-0.5">
+                            + {fixedInclusions.join(', ')}
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-surface-container-low border-t border-slate-border">
+                    <Link
+                      to={`/menu/paket/${pkg.code}`}
+                      className="w-full inline-flex items-center justify-center gap-1 bg-primary hover:bg-navy-dark text-white text-xs font-medium py-2.5 rounded transition-colors"
+                    >
+                      <span>Lihat &amp; Susun Menu</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
-
-                <div className="p-4 bg-surface-container-low border-t border-slate-border">
-                  <Link
-                    to={`/recommendation?menuId=${encodeURIComponent(item.menu_id || item.id)}&menuName=${encodeURIComponent(item.name)}&serviceType=buffet`}
-                    className="w-full inline-flex items-center justify-center gap-1 bg-primary hover:bg-navy-dark text-white text-xs font-medium py-2 rounded transition-colors"
-                  >
-                    <span>Pilih di Rekomendasi</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </RevealOnScroll>
 
-      {/* 6. CALL TO ACTION BANNER */}
+      {/* 6. TENTANG KAMI (OFFICIAL CATALOG PROFILE) */}
+      <RevealOnScroll>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white border border-slate-border rounded-2xl p-7 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3">
+              <img
+                src="/logo-reza.png"
+                alt="Reza Catering Service"
+                className="h-16 w-auto object-contain"
+              />
+              <span className="inline-block px-3 py-1 rounded-full bg-primary text-gold-light text-xs font-bold uppercase tracking-wider">
+                Harga Murah dan Terpercaya
+              </span>
+            </div>
+            <div className="lg:col-span-8 space-y-3">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-primary">
+                Tentang Reza Catering Surabaya
+              </h2>
+              <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
+                Reza Catering menghadirkan layanan kuliner profesional untuk wilayah{' '}
+                <strong className="text-primary">Surabaya, Sidoarjo, Gresik, dan sekitarnya</strong> dengan perpaduan kualitas, kepercayaan, dan pelayanan yang konsisten. Kami menyediakan berbagai pilihan sajian mulai dari{' '}
+                <strong className="text-primary">Prasmanan, Wedding Package, Menu Tradisional, Nasi Box, hingga Snack Box</strong> untuk kebutuhan acara sederhana hingga resepsi spesial.
+              </p>
+            </div>
+          </div>
+        </section>
+      </RevealOnScroll>
+
+      {/* 7. CALL TO ACTION BANNER */}
       <RevealOnScroll>
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-r from-primary via-navy-light to-primary text-white rounded-xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden">

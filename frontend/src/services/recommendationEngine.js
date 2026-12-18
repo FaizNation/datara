@@ -368,8 +368,8 @@ export function generateCatalog2027Recommendations(
             qty: jogloPortions,
           },
         ],
-        title: `${pkg.name} + ${popularJoglo.name}`,
-        subtitle: 'Prasmanan 2027 + Pondok Joglo',
+        title: `${pkg.name} + 1 Pondok Joglo`,
+        subtitle: 'Prasmanan 2027 + 1 Pondok Joglo (Bebas Pilih)',
         is_bundle: false,
         total_cost: totalCost,
         portions,
@@ -382,14 +382,14 @@ export function generateCatalog2027Recommendations(
             subtotal: buffetSubtotal,
           },
           {
-            name: `${popularJoglo.name} (${jogloPortions} porsi)`,
+            name: `1 Pondok Joglo Pilihan (${jogloPortions} porsi)`,
             type: 'Menu Joglo',
             portions: jogloPortions,
             price_per_portion: Number(popularJoglo.price_per_portion),
             subtotal: jogloSubtotal,
           },
         ],
-        explanation: `Kombinasi ${pkg.name} (${portions} porsi) dengan tambahan pondokan ${popularJoglo.name} (${jogloPortions} porsi).`,
+        explanation: `Kombinasi ${pkg.name} (${portions} porsi) dengan 1 Pondok Joglo bebas pilih (${jogloPortions} porsi, estimasi Rp${Number(popularJoglo.price_per_portion).toLocaleString('id-ID')}/porsi).`,
       });
 
       if (secondJoglo && secondJoglo.name !== popularJoglo.name) {
@@ -406,7 +406,7 @@ export function generateCatalog2027Recommendations(
             { menu_id: secondJoglo.menu_id || secondJoglo.id, name: secondJoglo.name, qty: jogloPortions },
           ],
           title: `${pkg.name} + 2 Pondok Joglo`,
-          subtitle: `${popularJoglo.name} & ${secondJoglo.name}`,
+          subtitle: 'Prasmanan 2027 + 2 Pondok Joglo (Bebas Pilih)',
           is_bundle: false,
           total_cost: comboTotal,
           portions,
@@ -419,21 +419,21 @@ export function generateCatalog2027Recommendations(
               subtotal: buffetSubtotal,
             },
             {
-              name: `${popularJoglo.name} (${jogloPortions} porsi)`,
+              name: `Pondok Joglo #1 (${jogloPortions} porsi)`,
               type: 'Menu Joglo',
               portions: jogloPortions,
               price_per_portion: Number(popularJoglo.price_per_portion),
               subtotal: jogloSubtotal,
             },
             {
-              name: `${secondJoglo.name} (${jogloPortions} porsi)`,
+              name: `Pondok Joglo #2 (${jogloPortions} porsi)`,
               type: 'Menu Joglo',
               portions: jogloPortions,
               price_per_portion: Number(secondJoglo.price_per_portion),
               subtotal: secondSubtotal,
             },
           ],
-          explanation: `Paket lengkap ${pkg.name} ditambah 2 pondokan gubokan (${popularJoglo.name} & ${secondJoglo.name}).`,
+          explanation: `Paket lengkap ${pkg.name} (${portions} porsi) ditambah 2 Pondok Joglo bebas pilih masing-masing ${jogloPortions} porsi.`,
         });
       }
     });

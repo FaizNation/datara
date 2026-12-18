@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { DEFAULT_MENU_FALLBACK_IMAGE } from '../services/cateringApi';
 import BookingStepper from '../components/common/BookingStepper';
+import AiRecommendationShelves from '../components/common/AiRecommendationShelves';
 import {
   formatPackageUnit,
   getPackageCoverImage,
@@ -16,7 +17,7 @@ import {
 export default function PackageDetailPage() {
   const { code } = useParams();
   const navigate = useNavigate();
-  const { setCatalogDraft, setSelectedConfig, preferredDate, services } = useCatering();
+  const { setCatalogDraft, setSelectedConfig, preferredDate, services, packages2027, trackAiClick } = useCatering();
   const [accordionOpen, setAccordionOpen] = useState(false);
 
   const resolved = getResolvedPackageStructure(code);
@@ -226,6 +227,26 @@ export default function PackageDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* AI Click-Item 3-Shelf Recommendations */}
+        <AiRecommendationShelves
+          seedItems={[pkg.name]}
+          actionLabel="Lihat Paket"
+          onSelectItem={(item) => {
+            trackAiClick(item.nama_item);
+            const needle = String(item.nama_item || '').toLowerCase();
+            const matchPkg = packages2027.find((p) => p.name.toLowerCase() === needle);
+            if (matchPkg) {
+              if (matchPkg.group_name === 'Paket Bundling') {
+                navigate('/wedding-package');
+              } else {
+                navigate(`/menu/paket/${matchPkg.code}`);
+              }
+            } else {
+              navigate('/menu?tab=Tambahan');
+            }
+          }}
+        />
       </div>
 
       {/* Sticky Bottom Action Bar */}

@@ -28,6 +28,7 @@ import { getApiErrorMessage } from '../services/api';
 import { compressImageFile } from '../services/cateringApi';
 import BookingStepper from '../components/common/BookingStepper';
 import NumericInput from '../components/common/NumericInput';
+import ForgotPasswordModal from '../components/common/ForgotPasswordModal';
 import { getBrochureBonus } from '../services/catalog2027Helper';
 
 export default function BookingPage() {
@@ -94,6 +95,7 @@ export default function BookingPage() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const effectiveDpValue = dpEdited
     ? dpAmount
@@ -533,15 +535,7 @@ export default function BookingPage() {
                           {authMode === 'login' && (
                             <button
                               type="button"
-                              onClick={() =>
-                                showFeedback({
-                                  type: 'success',
-                                  title: 'Bantuan Lupa Kata Sandi',
-                                  confirmLabel: 'Mengerti',
-                                  message:
-                                    'Jika Anda lupa kata sandi akun lama, silakan hubungi Admin Reza Catering di WhatsApp 0821-2580-081 dengan menyebutkan email terdaftar untuk dibantu reset kata sandi.',
-                                })
-                              }
+                              onClick={() => setForgotOpen(true)}
                               className="text-[11px] font-semibold text-gold-dark hover:underline cursor-pointer"
                             >
                               Lupa Kata Sandi?
@@ -1014,6 +1008,13 @@ export default function BookingPage() {
           </div>
         </div>
       </div>
+
+      <ForgotPasswordModal
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        defaultEmail={authEmail}
+        title="Reset Kata Sandi Akun"
+      />
     </div>
   );
 }

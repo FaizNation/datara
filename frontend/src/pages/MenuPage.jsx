@@ -228,8 +228,9 @@ export default function MenuPage() {
           </div>
         </section>
 
-        {/* 3 Rak AI Rekomendasi Click-Item (3 Tab Interaktif) */}
+        {/* 1-Shelf AI Recommendation (Pilihan Populer -> Untuk Anda) */}
         <AiRecommendationShelves
+          sessionOnly
           actionLabel="Lihat / Pilih"
           onSelectItem={(item) => {
             const nameLower = String(item.nama_item || '').toLowerCase();

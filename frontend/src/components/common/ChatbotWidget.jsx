@@ -176,13 +176,15 @@ export default function ChatbotWidget() {
           {/* HEADER */}
           <div className="bg-primary text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0 border-b border-primary-container">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="relative shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gold-accent text-primary flex items-center justify-center font-serif font-extrabold text-lg shadow-sm">
-                  R
-                </div>
+              <div className="relative shrink-0 bg-white/10 rounded-lg px-2 py-1 border border-gold-accent/40">
+                <img
+                  src="/logo-reza.png"
+                  alt="Reza Catering"
+                  className="h-7 w-auto object-contain"
+                />
                 <span
                   title="Online"
-                  className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-primary absolute bottom-0 right-0"
+                  className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-primary absolute -bottom-0.5 -right-0.5"
                 ></span>
               </div>
               <div className="min-w-0">

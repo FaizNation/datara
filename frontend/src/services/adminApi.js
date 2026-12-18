@@ -157,3 +157,24 @@ export async function deleteAdminRule(id) {
   const res = await api.delete(`/admin/recommendation-rules/${id}`);
   return res.data?.data;
 }
+
+// 8. Catalog 2027 Packages CRUD (/api/admin/packages)
+export async function fetchAdminPackages() {
+  const res = await api.get('/admin/packages', { params: { limit: 100 } });
+  return res.data?.data || [];
+}
+
+export async function createAdminPackage(payload) {
+  const res = await api.post('/admin/packages', payload);
+  return res.data?.data;
+}
+
+export async function updateAdminPackage(id, payload) {
+  const res = await api.patch(`/admin/packages/${id}`, payload);
+  return res.data?.data;
+}
+
+export async function deleteAdminPackage(id) {
+  const res = await api.delete(`/admin/packages/${id}`);
+  return res.data?.data;
+}

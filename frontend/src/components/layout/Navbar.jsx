@@ -106,13 +106,14 @@ export default function Navbar() {
             }`}
           >
           {/* Brand Logo */}
-          <Link to="/" className="flex flex-col shrink-0 group">
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary group-hover:text-gold-dark transition-colors leading-none">
-              REZA CATERING
-            </span>
-            <span className="text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.2em] text-slate-muted uppercase mt-1">
-              Surabaya • Wedding & Event
-            </span>
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <img
+              src="/logo-reza.png"
+              alt="Reza Catering Service"
+              className={`w-auto object-contain transition-all duration-200 ${
+                isScrolled ? 'h-9 sm:h-10' : 'h-10 sm:h-12'
+              }`}
+            />
           </Link>
 
           {/* Desktop Nav Links */}

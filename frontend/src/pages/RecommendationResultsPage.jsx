@@ -12,13 +12,13 @@ import {
 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import BookingStepper from '../components/common/BookingStepper';
-import AiRecommendationShelves from '../components/common/AiRecommendationShelves';
+import { getResolvedPackageStructure } from '../services/catalog2027Helper';
 
 const ITEMS_PER_PAGE = 4; // 2x2 grid per page so user never has to scroll endlessly
 
 export default function RecommendationResultsPage() {
   const navigate = useNavigate();
-  const { recommendationResult, setSelectedConfig, trackAiClick } = useCatering();
+  const { recommendationResult, setSelectedConfig, setCatalogDraft, trackAiClick } = useCatering();
   const listTopRef = useRef(null);
 
   const withinBudgetList = useMemo(
@@ -150,11 +150,37 @@ export default function RecommendationResultsPage() {
 
   const handleSelectConfiguration = (config) => {
     trackAiClick(config.title);
-    setSelectedConfig({
-      ...config,
-      event_summary,
+    if (config.is_bundle || !config.package_code) {
+      setCatalogDraft(null);
+      setSelectedConfig({
+        ...config,
+        event_summary,
+      });
+      navigate('/calendar', { state: { fromFlow: true } });
+      return;
+    }
+
+    const jogloSlotLimit = Array.isArray(config.addons) ? config.addons.length : 0;
+    const resolved = getResolvedPackageStructure(config.package_code);
+
+    setCatalogDraft({
+      packageCode: config.package_code,
+      quantity: Number(config.package_quantity || config.portions || 150),
+      selections: {},
+      addons: {},
+      recommendationContext: {
+        jogloSlotLimit,
+        budget: Number(event_summary?.budget || 0),
+        estimatedTotal: Number(config.total_cost || 0),
+        title: config.title,
+      },
     });
-    navigate('/calendar', { state: { fromFlow: true } });
+
+    if (resolved && resolved.selectableComponents.length > 0) {
+      navigate(`/menu/susun/${config.package_code}`);
+    } else {
+      navigate('/menu/tambahan');
+    }
   };
 
   return (
@@ -228,20 +254,6 @@ export default function RecommendationResultsPage() {
             <p className="opacity-90 mt-0.5">{message}</p>
           </div>
         </div>
-
-        {/* AI 3-Shelf Recommendations aligned with Katalog 2027 */}
-        <AiRecommendationShelves
-          seedItems={paginatedItems.slice(0, 1).map((i) => i.title)}
-          actionLabel="Lihat di Katalog"
-          onSelectItem={(item) => {
-            const nameLower = String(item.nama_item || '').toLowerCase();
-            if (nameLower.includes('intimate') || nameLower.includes('silver') || nameLower.includes('gold')) {
-              navigate('/wedding-package');
-            } else {
-              navigate('/menu');
-            }
-          }}
-        />
 
         {/* ANCHOR FOR PAGINATION SCROLL */}
         <div ref={listTopRef} className="scroll-mt-24 space-y-5">

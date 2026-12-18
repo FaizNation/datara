@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Minus, Plus, ArrowRight } from 'lucide-react';
+import { Minus, Plus, ArrowRight, AlertTriangle, Info } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import BookingStepper from '../components/common/BookingStepper';
 import NumericInput from '../components/common/NumericInput';
@@ -20,11 +20,18 @@ export default function AddonsPage() {
 
   const [subTab, setSubTab] = useState('joglo'); // 'joglo' | 'tumpeng' | 'snack'
   const [jogloPriceFilter, setJogloPriceFilter] = useState('all');
+  const [hasWarnedOverLimit, setHasWarnedOverLimit] = useState(false);
 
   const pkg = getPackageByCode(catalogDraft?.packageCode || 'P01');
   const resolved = pkg ? getResolvedPackageStructure(pkg.code) : null;
   const hasSelectableMenus = (resolved?.selectableComponents?.length || 0) > 0;
   const addons = catalogDraft?.addons || {};
+  const recCtx = catalogDraft?.recommendationContext || null;
+  const effectiveSubTab = recCtx && subTab === 'tumpeng' ? 'joglo' : subTab;
+  const selectedJogloCount = Object.values(addons).filter(
+    (a) => Number(a.qty) > 0 && String(a.key || '').startsWith('joglo-')
+  ).length;
+  const isOverJogloLimit = Boolean(recCtx) && selectedJogloCount > recCtx.jogloSlotLimit;
   const tumpengPackages = CATALOG_2027_PACKAGES.filter((p) => p.group_name === 'Nasi Tumpeng');
 
   const jogloPriceChips = [
@@ -43,6 +50,23 @@ export default function AddonsPage() {
       : CATALOG_2027_JOGLO.filter((j) => String(j.price) === jogloPriceFilter);
 
   const adjustAddon = (addonKey, item, delta, minOrder) => {
+    const isNewJoglo =
+      Boolean(recCtx) &&
+      delta > 0 &&
+      String(addonKey).startsWith('joglo-') &&
+      !addons[addonKey]?.qty &&
+      selectedJogloCount + 1 > recCtx.jogloSlotLimit;
+
+    if (isNewJoglo && !hasWarnedOverLimit) {
+      setHasWarnedOverLimit(true);
+      showFeedback({
+        type: 'warning',
+        title: 'Melebihi Jumlah Pondok Paket Anggaran',
+        confirmLabel: 'Mengerti, Lanjutkan',
+        message: `Paket anggaran yang Anda pilih sebelumnya menyarankan maksimal ${recCtx.jogloSlotLimit} jenis menu Joglo. Total harga kini berbeda dari estimasi paket anggaran awal, namun Anda tetap bebas menambah sesuai keinginan.`,
+      });
+    }
+
     setCatalogDraft((prev) => {
       const base = prev || {
         packageCode: pkg?.code || 'P01',
@@ -202,12 +226,41 @@ export default function AddonsPage() {
           }}
         />
 
-        {/* Sub-tabs: Menu Joglo | Nasi Tumpeng | Kue & Snack Box */}
+        {/* Recommendation Joglo Limit Guidance & Over-Limit Alert */}
+        {recCtx && (
+          <div
+            className={`p-4 sm:p-5 rounded-xl border-2 flex items-start gap-3 text-xs sm:text-sm transition-all ${
+              isOverJogloLimit
+                ? 'bg-amber-100 border-amber-500 text-amber-950 shadow-md'
+                : 'bg-gradient-to-r from-primary via-navy-light to-primary border-gold-accent/70 text-white shadow-sm'
+            }`}
+          >
+            {isOverJogloLimit ? (
+              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            ) : (
+              <Info className="w-5 h-5 text-gold-accent shrink-0 mt-0.5" />
+            )}
+            <div className="space-y-0.5">
+              <p className={`font-bold ${isOverJogloLimit ? 'text-amber-950' : 'text-gold-light'}`}>
+                {isOverJogloLimit
+                  ? `Pilihan Menu Joglo (${selectedJogloCount} jenis) melebihi batas paket anggaran (${recCtx.jogloSlotLimit} pondok)`
+                  : `Panduan Paket Anggaran: ${recCtx.title} (Saran ${recCtx.jogloSlotLimit} jenis Pondok Joglo)`}
+              </p>
+              <p className={isOverJogloLimit ? 'text-amber-900' : 'text-slate-200'}>
+                {isOverJogloLimit
+                  ? 'Total biaya pesanan sekarang berbeda dari estimasi paket anggaran sebelumnya. Anda tetap bebas memilih atau menambah sesuai kebutuhan acara.'
+                  : 'Silakan pilih menu Joglo atau tambah Kue & Snack Box. Anda tetap bebas menambah melebihi saran paket apabila diperlukan.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Sub-tabs: Menu Joglo | (Nasi Tumpeng if not from recommendation) | Kue & Snack Box */}
         <div className="bg-white border border-slate-border rounded-xl p-5 sm:p-6 space-y-6">
           <div className="flex flex-wrap gap-2.5 pb-4 border-b border-slate-border">
             {[
               { key: 'joglo', label: 'Menu Joglo' },
-              { key: 'tumpeng', label: 'Nasi Tumpeng' },
+              ...(!recCtx ? [{ key: 'tumpeng', label: 'Nasi Tumpeng' }] : []),
               { key: 'snack', label: 'Kue & Snack Box' },
             ].map((t) => (
               <button
@@ -215,7 +268,7 @@ export default function AddonsPage() {
                 type="button"
                 onClick={() => setSubTab(t.key)}
                 className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                  subTab === t.key
+                  effectiveSubTab === t.key
                     ? 'bg-primary text-white border border-gold-dark shadow-sm'
                     : 'bg-surface-container-low text-primary border border-slate-border hover:bg-primary hover:text-white hover:border-primary'
                 }`}
@@ -225,7 +278,7 @@ export default function AddonsPage() {
             ))}
           </div>
 
-          {subTab === 'joglo' && (
+          {effectiveSubTab === 'joglo' && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-2.5">
                 {jogloPriceChips.map((chip) => (
@@ -293,7 +346,7 @@ export default function AddonsPage() {
             </div>
           )}
 
-          {subTab === 'tumpeng' && (
+          {effectiveSubTab === 'tumpeng' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {tumpengPackages.map((tp) => {
                 const addonKey = `tumpeng-${tp.code}`;
@@ -347,7 +400,7 @@ export default function AddonsPage() {
             </div>
           )}
 
-          {subTab === 'snack' && (
+          {effectiveSubTab === 'snack' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {CATALOG_2027_SNACK_BOX.map((item) => {
                 const addonKey = `snack-${item.id}`;
