@@ -9,7 +9,7 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
 1. Pastikan **MySQL 8.x** berjalan dan buat database `reza_catering` serta `reza_catering_test`.
 2. Salin `.env.example` menjadi `.env` dan isi konfigurasi lokal Anda (jangan pernah commit `.env` ke Git):
    ```env
-   PORT=5000
+   PORT=5001
    NODE_ENV=development
    DB_HOST=127.0.0.1
    DB_PORT=3306
@@ -48,7 +48,7 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
 ## 2. Panduan Integrasi untuk Frontend (FE)
 
 ### Base URL, CORS & Global Headers
-- **Base URL**: `http://localhost:5000/api`
+- **Base URL**: `http://localhost:5001/api`
 - **Header Umum**:
   ```http
   Content-Type: application/json

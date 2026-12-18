@@ -32,7 +32,7 @@
     }
   ],
   "variable": [
-    { "key": "base_url", "value": "http://localhost:5000/api" },
+    { "key": "base_url", "value": "http://localhost:5001/api" },
     { "key": "admin_email", "value": "admin@rezacatering.com" },
     { "key": "admin_password", "value": "AdminReza123!" },
     { "key": "customer_password", "value": "Password123!" },

@@ -3,7 +3,7 @@ require('dotenv').config();
 const rawApiKeys = process.env.API_KEYS || process.env.API_KEY || 'reza-catering-api-key-dev-2026';
 
 module.exports = {
-  port: parseInt(process.env.PORT, 10) || 5000,
+  port: parseInt(process.env.PORT, 10) || 5001,
   nodeEnv: process.env.NODE_ENV || 'development',
   apiKeys: rawApiKeys
     .split(',')
