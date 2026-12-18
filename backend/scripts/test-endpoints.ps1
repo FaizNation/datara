@@ -1,5 +1,5 @@
 param(
-    [string]$BaseUrl = "http://localhost:5000/api",
+    [string]$BaseUrl = "http://localhost:5001/api",
     [string]$ApiKey = "reza-catering-api-key-dev-2026",
     [switch]$StartServer = $true
 )
