@@ -11,7 +11,7 @@ services:
       RAG_DOCS_PATH: /app/artifacts/rag_docs.json
       PORT: "5000"
     volumes:
-      - "${GCP_KEY_FILE:-./reza-catering-f9c50d44cc8d.json}:/secrets/gcp-key.json:ro"
+      - "${GCP_KEY_FILE:-./service-account-key.json}:/secrets/gcp-key.json:ro"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health', timeout=5)"]
       interval: 30s
