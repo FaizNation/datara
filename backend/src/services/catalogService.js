@@ -6,6 +6,8 @@ const {
   Menu,
   BundlePackage,
   BundleItem,
+  Package,
+  PackageComponent,
 } = require('../models');
 const { paginateModel } = require('../utils/pagination');
 
@@ -104,9 +106,40 @@ async function getActiveBundles(query = {}) {
   );
 }
 
+async function getActivePackages(query = {}) {
+  return paginateModel(
+    Package,
+    {
+      where: { is_active: true },
+      include: [
+        {
+          model: PackageComponent,
+          as: 'components',
+          required: false,
+          include: [
+            {
+              model: MenuCategory,
+              as: 'categories',
+              through: { attributes: [] },
+              attributes: ['id', 'name', 'slug'],
+              required: false,
+            },
+          ],
+        },
+      ],
+      order: [
+        ['id', 'ASC'],
+        [{ model: PackageComponent, as: 'components' }, 'sort_order', 'ASC'],
+      ],
+    },
+    query
+  );
+}
+
 module.exports = {
   getActiveEventTypes,
   getActiveServices,
   getActiveMenus,
   getActiveBundles,
+  getActivePackages,
 };

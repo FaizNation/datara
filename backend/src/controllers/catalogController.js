@@ -37,9 +37,19 @@ async function getBundles(req, res, next) {
   }
 }
 
+async function getPackages(req, res, next) {
+  try {
+    const { rows, meta } = await catalogService.getActivePackages(req.query);
+    return successResponse(res, rows, 'Packages retrieved', 200, meta);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getEventTypes,
   getServices,
   getMenus,
   getBundles,
+  getPackages,
 };
