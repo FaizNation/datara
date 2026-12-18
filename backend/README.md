@@ -1,13 +1,3 @@
----
-title: Reza Catering Backend
-emoji: 🍽️
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # Reza Catering — Backend API Documentation & Contract
 
 Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** untuk sistem pemesanan dan rekomendasi **Reza Catering**.
@@ -63,13 +53,56 @@ Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** un
    - `npm run test:integration` — Integration test pada database `reza_catering_test`
    - `npm test` — Seluruh unit + integration test
    - `npm run test:ps` — End-to-end endpoint test via PowerShell
+6. Cek isi database dengan cepat:
+   ```powershell
+   npm run db:check            # daftar tabel + jumlah baris (Aiven via .env.production)
+   node scripts/db-check.js menus
+   node scripts/db-check.js --local
+   ```
 
 ---
 
 ## 2. Panduan Integrasi untuk Frontend (FE)
 
+### Ringkasan Cepat untuk FE
+
+| Item | Nilai |
+| :--- | :--- |
+| **Base URL Production** | `https://datara-production.up.railway.app/api` |
+| **Base URL Lokal** | `http://localhost:5001/api` |
+| **Env FE (production)** | `VITE_API_URL=https://datara-production.up.railway.app/api` |
+| **Env FE (lokal)** | `VITE_API_URL=http://localhost:5001/api` |
+| **Health check** | `GET https://datara-production.up.railway.app/api/health` |
+| **Postman** | `postman/RezaCatering.postman_collection.json` + `postman/RezaCatering.postman_environment.json` |
+
+- **Chatbot**: FE cukup memanggil `POST {VITE_API_URL}/ai/chat` (sudah otomatis lewat `VITE_API_URL`). `VITE_AI_API_URL` opsional — hanya kalau ingin menembak service AI langsung.
+- **CORS production** saat ini `CORS_ORIGIN=*` (sementara). Setelah domain FE final, set `CORS_ORIGIN` dan `FRONTEND_URL` di Railway Variables ke domain FE, lalu redeploy.
+- **Akun demo (dari seeder)**:
+  - Customer: `customer@example.com` / `Customer123!` (telepon `081298765432`)
+  - Admin: `admin@rezacatering.com` / `AdminReza123!`
+- **Contoh panggil API**:
+  ```js
+  const base = import.meta.env.VITE_API_URL;
+
+  // Publik
+  const menus = await fetch(`${base}/catalog/menus?page=1&limit=10`).then((r) => r.json());
+
+  // Terproteksi
+  const me = await fetch(`${base}/auth/me`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  }).then((r) => r.json());
+
+  // Login
+  const login = await fetch(`${base}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'customer@example.com', password: 'Customer123!' }),
+  }).then((r) => r.json());
+  ```
+- **Rate limit**: `/api/*` maksimal 300 request / 15 menit per IP; `/api/auth/*` 20 request / 15 menit per IP; `/api/bookings/track` 30 request / 15 menit per IP.
+
 ### Base URL, CORS & Global Headers
-- **Base URL**: `http://localhost:5001/api`
+- **Base URL**: `http://localhost:5001/api` (lokal) atau `https://datara-production.up.railway.app/api` (production)
 - **Header Umum**:
   ```http
   Content-Type: application/json
@@ -465,3 +498,27 @@ Mapping error dari service AI:
 | `404 Not Found` | Resource atau route tidak ditemukan |
 | `409 Conflict` | Email sudah terdaftar (`EMAIL_EXISTS`) atau kuota 3 booking confirmed pada tanggal tersebut sudah penuh (`DATE_FULLY_BOOKED`) |
 | `429 Too Many Requests` | Terlalu banyak request ke `/api/auth/*` dari IP yang sama (maksimal 20 request per 15 menit, kode `TOO_MANY_REQUESTS`) |
+
+---
+
+## 5. Deploy Production (Railway + Aiven MySQL)
+
+- **URL API**: `https://datara-production.up.railway.app/api`
+- **Database**: Aiven MySQL (SSL wajib → `DB_SSL=true`)
+- **Service**: Railway, branch `backend`, Root Directory `backend`, builder Dockerfile (`railway.json`), target port domain `8080` (mengikuti `PORT` dari Railway).
+- **Env production**: disimpan di Railway Variables (contoh lengkap di `.env.production`, file ini di-gitignore).
+
+Menjalankan migrasi/seed ke database production dari laptop:
+
+```powershell
+cd backend
+Get-Content .env.production | Where-Object { $_ -match '^[^#].*=' } | ForEach-Object {
+  $k,$v = $_ -split '=',2
+  Set-Item -Path "Env:$($k.Trim())" -Value $v.Trim()
+}
+npm run db:migrate:prod
+npm run db:seed:prod
+npm run db:check
+```
+
+Catatan: fitur reset password via email butuh `SMTP_*` diisi di Railway Variables; tanpa itu endpoint forgot-password akan error di production.

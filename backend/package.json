@@ -11,6 +11,7 @@
     "db:migrate:undo": "npx sequelize-cli db:migrate:undo:all",
     "db:seed": "npx sequelize-cli db:seed:all",
     "db:seed:prod": "cross-env NODE_ENV=production sequelize-cli db:seed:all",
+    "db:check": "node scripts/db-check.js",
     "db:reset": "npx sequelize-cli db:migrate:undo:all && npx sequelize-cli db:migrate && npx sequelize-cli db:seed:all",
     "test": "cross-env NODE_ENV=test jest --runInBand --forceExit",
     "test:unit": "cross-env NODE_ENV=test jest tests/unit --runInBand",
