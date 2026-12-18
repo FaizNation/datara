@@ -7,8 +7,8 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
   const { loginAdmin, adminUser, showFeedback } = useCatering();
 
-  const [email, setEmail] = useState('admin@rezacatering.com');
-  const [password, setPassword] = useState('AdminReza123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -64,7 +64,7 @@ export default function AdminLoginPage() {
             Portal Masuk Admin
           </h1>
           <p className="text-xs text-slate-muted">
-            Autentikasi terhubung ke server backend untuk mengelola reservasi, verifikasi DP, dan katalog menu.
+            Halaman khusus pengelola Reza Catering. Masukkan alamat <strong>email</strong> dan <strong>kata sandi</strong> admin resmi untuk mengelola reservasi, verifikasi DP, dan katalog menu.
           </p>
         </div>
 
@@ -92,7 +92,24 @@ export default function AdminLoginPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-primary uppercase">Kata Sandi</label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-primary uppercase">Kata Sandi</label>
+              <button
+                type="button"
+                onClick={() =>
+                  showFeedback({
+                    type: 'success',
+                    title: 'Panduan Pemulihan Kata Sandi Admin',
+                    confirmLabel: 'Mengerti',
+                    message:
+                      'Untuk keamanan portal admin, reset kata sandi hanya dilakukan oleh Super Admin / pengelola server Reza Catering. Silakan hubungi tim pengelola database atau WhatsApp resmi internal.',
+                  })
+                }
+                className="text-[11px] font-semibold text-gold-dark hover:underline cursor-pointer"
+              >
+                Lupa Kata Sandi?
+              </button>
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-muted absolute left-3 top-3" />
               <input

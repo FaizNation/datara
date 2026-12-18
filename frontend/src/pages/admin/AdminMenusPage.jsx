@@ -5,13 +5,9 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
-  Image as ImageIcon,
-  Upload,
-  X,
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import { getApiErrorMessage } from '../../services/api';
-import { resolveMenuImage, DEFAULT_MENU_FALLBACK_IMAGE, compressImageFile } from '../../services/cateringApi';
 import NumericInput from '../../components/common/NumericInput';
 
 export default function AdminMenusPage() {
@@ -25,7 +21,7 @@ export default function AdminMenusPage() {
     confirmAction,
   } = useCatering();
 
-  const [filterService, setFilterService] = useState('all'); // 'all' | 'prasmanan' | 'joglo'
+  const [filterService, setFilterService] = useState('all'); // 'all' | 'joglo' | 'snack_box'
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -57,8 +53,6 @@ export default function AdminMenusPage() {
   const [serviceId, setServiceId] = useState(jogloServiceId);
   const [categoryId, setCategoryId] = useState(2);
   const [price, setPrice] = useState(10000);
-  const [imageUrl, setImageUrl] = useState('');
-  const [uploadedFileName, setUploadedFileName] = useState('');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
 
@@ -77,8 +71,6 @@ export default function AdminMenusPage() {
     setServiceId(jogloServiceId);
     setCategoryId(2);
     setPrice(10000);
-    setImageUrl('');
-    setUploadedFileName('');
     setDescription('');
     setIsActive(true);
     setIsAdding(false);
@@ -91,27 +83,9 @@ export default function AdminMenusPage() {
     setServiceId(menu.service_id || menu.service?.id || jogloServiceId);
     setCategoryId(menu.category_id || menu.category?.id || 2);
     setPrice(Number(menu.price_per_portion));
-    setImageUrl(menu.image_url || '');
-    setUploadedFileName(menu.image_url?.startsWith('data:image/') ? 'Gambar lokal tersimpan' : '');
     setDescription(menu.description || '');
     setIsActive(menu.is_active !== false);
     setIsAdding(false);
-  };
-
-  const handleLocalFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showMessage('Silakan pilih file gambar (JPG, PNG, atau WEBP).', 'error');
-      return;
-    }
-    try {
-      const compressedDataUrl = await compressImageFile(file);
-      setImageUrl(compressedDataUrl);
-      setUploadedFileName(file.name);
-    } catch (err) {
-      showMessage(err.message || 'Gagal memproses file gambar.', 'error');
-    }
   };
 
   const handleSave = async (e) => {
@@ -131,14 +105,13 @@ export default function AdminMenusPage() {
         category_id: Number(categoryId),
         name: name.trim(),
         price_per_portion: Number(price),
-        image_url: imageUrl.trim() || null,
         description: description.trim(),
         is_active: Boolean(isActive),
       };
 
       if (editingId) {
         await adminEditMenu(editingId, payload);
-        showMessage(`Menu "${name}" beserta fotonya berhasil diperbarui.`);
+        showMessage(`Menu "${name}" berhasil diperbarui.`);
       } else {
         await adminAddMenu(payload);
         showMessage(`Menu baru "${name}" berhasil ditambahkan.`);
@@ -166,7 +139,8 @@ export default function AdminMenusPage() {
     }
   };
 
-  const displayedMenus = adminMenus.filter((m) => {
+  const catalog2027Menus = adminMenus.filter((m) => m.service?.code !== 'prasmanan');
+  const displayedMenus = catalog2027Menus.filter((m) => {
     if (filterService === 'all') return true;
     return m.service?.code === filterService;
   });
@@ -176,10 +150,10 @@ export default function AdminMenusPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-bold text-primary">
-            Manajemen Katalog Menu &amp; Foto
+            Manajemen Menu Joglo &amp; Snack Box 2027
           </h1>
           <p className="text-xs sm:text-sm text-slate-muted">
-            Kelola seluruh item menu Prasmanan dan Gubokan Joglo beserta foto produk (`/api/admin/menus`).
+            Kelola seluruh item Gubokan Joglo dan Kue &amp; Snack Box Katalog 2027 beserta foto produk.
           </p>
         </div>
 
@@ -216,14 +190,14 @@ export default function AdminMenusPage() {
       {/* Service Filter Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { key: 'all', label: `Semua Menu (${adminMenus.length})` },
+          { key: 'all', label: `Semua Menu 2027 (${catalog2027Menus.length})` },
           {
             key: 'joglo',
-            label: `Gubokan Joglo (${adminMenus.filter((m) => m.service?.code === 'joglo').length})`,
+            label: `Gubokan Joglo (${catalog2027Menus.filter((m) => m.service?.code === 'joglo').length})`,
           },
           {
-            key: 'prasmanan',
-            label: `Prasmanan (${adminMenus.filter((m) => m.service?.code === 'prasmanan').length})`,
+            key: 'snack_box',
+            label: `Kue & Snack Box (${catalog2027Menus.filter((m) => m.service?.code === 'snack_box').length})`,
           },
         ].map((tab) => (
           <button
@@ -318,71 +292,6 @@ export default function AdminMenusPage() {
               />
             </div>
 
-            {/* LOCAL FILE UPLOAD + LIVE PREVIEW */}
-            <div className="sm:col-span-2 space-y-2.5 p-4 rounded-lg bg-surface-container-low border border-slate-border">
-              <label className="font-bold text-primary flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-gold-dark" />
-                <span>Foto Menu</span>
-              </label>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                {/* Preview Box */}
-                <div className="w-28 h-20 rounded-lg border border-slate-border overflow-hidden bg-white flex items-center justify-center shrink-0">
-                  {imageUrl.trim() ? (
-                    <img
-                      src={imageUrl.trim()}
-                      alt="Preview Foto Menu"
-                      onError={(e) => {
-                        e.currentTarget.src = DEFAULT_MENU_FALLBACK_IMAGE;
-                      }}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="text-center text-slate-400 space-y-1 p-2">
-                      <ImageIcon className="w-5 h-5 mx-auto" />
-                      <span className="text-[10px] block leading-tight">Belum ada foto</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Actions & File Status */}
-                <div className="flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-primary bg-white hover:bg-surface-container text-primary font-semibold cursor-pointer transition-colors">
-                      <Upload className="w-3.5 h-3.5 text-gold-dark" />
-                      <span>{imageUrl.trim() ? 'Ganti Gambar' : 'Pilih Gambar dari Perangkat'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleLocalFileChange}
-                        className="hidden"
-                      />
-                    </label>
-
-                    {imageUrl.trim() && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImageUrl('');
-                          setUploadedFileName('');
-                        }}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold transition-colors cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Hapus Foto</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <p className="text-[11px] text-slate-muted">
-                    {uploadedFileName
-                      ? `File terpilih: ${uploadedFileName}`
-                      : 'Mendukung format JPG, PNG, atau WEBP. Gambar otomatis dikompresi agar ringan disimpan.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="sm:col-span-2 space-y-1">
               <label className="font-bold text-primary">Deskripsi Masakan</label>
               <textarea
@@ -431,7 +340,6 @@ export default function AdminMenusPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-surface-container text-primary uppercase font-bold text-[10px] tracking-wider border-b border-slate-border">
               <tr>
-                <th className="py-3 px-4">Foto</th>
                 <th className="py-3 px-4">Nama Menu</th>
                 <th className="py-3 px-4">Layanan</th>
                 <th className="py-3 px-4">Kategori</th>
@@ -443,27 +351,8 @@ export default function AdminMenusPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {displayedMenus.map((item) => {
-                const isJoglo = item.service?.code === 'joglo';
-                const previewSrc = item.image_url || (isJoglo ? resolveMenuImage(item) : null);
-
                 return (
                   <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="py-2.5 px-4">
-                      {previewSrc ? (
-                        <img
-                          src={previewSrc}
-                          alt={item.name}
-                          onError={(e) => {
-                            e.currentTarget.src = DEFAULT_MENU_FALLBACK_IMAGE;
-                          }}
-                          className="w-12 h-9 object-cover rounded border border-slate-border"
-                        />
-                      ) : (
-                        <div className="w-12 h-9 rounded border border-dashed border-slate-300 bg-surface-container flex items-center justify-center text-slate-400">
-                          <ImageIcon className="w-3.5 h-3.5" />
-                        </div>
-                      )}
-                    </td>
                     <td className="py-3 px-4 font-bold text-primary">{item.name}</td>
                     <td className="py-3 px-4">{item.service?.name || '-'}</td>
                     <td className="py-3 px-4">

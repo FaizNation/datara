@@ -77,15 +77,31 @@ export default function RecommendationFormPage() {
     setIsSubmitting(true);
     try {
       const numericPrefId = Number(preferredMenu?.id);
+      const VALID_PREFS = new Set(['buffet', 'joglo', 'bundle']);
+      const rawServiceType = String(preferredMenu?.serviceType || '').toLowerCase();
+      const mappedPref =
+        VALID_PREFS.has(rawServiceType)
+          ? rawServiceType
+          : rawServiceType.includes('bundl') || rawServiceType.includes('wedding')
+            ? 'bundle'
+            : rawServiceType.includes('joglo')
+              ? 'joglo'
+              : rawServiceType.includes('prasmanan') || rawServiceType.includes('tradisional') || rawServiceType.includes('box')
+                ? 'buffet'
+                : null;
+
+      const basePrefs = preferences.filter((p) => VALID_PREFS.has(p));
       const effectivePrefs =
-        preferredMenu?.serviceType && !preferences.includes(preferredMenu.serviceType)
-          ? [...preferences, preferredMenu.serviceType]
-          : preferences;
+        mappedPref && !basePrefs.includes(mappedPref)
+          ? [...basePrefs, mappedPref]
+          : basePrefs.length > 0
+            ? basePrefs
+            : ['buffet', 'joglo', 'bundle'];
 
       const result = await runRecommendation({
         eventType,
-        invitations,
-        budget,
+        invitations: Number(invitations),
+        budget: Number(budget),
         preferences: effectivePrefs,
         menuPreferences: Number.isInteger(numericPrefId) && numericPrefId > 0 ? [numericPrefId] : [],
         preferredMenuName: preferredMenu?.name || '',
@@ -361,7 +377,7 @@ export default function RecommendationFormPage() {
                       onChange={() => togglePreference('bundle')}
                       className="rounded text-primary focus:ring-primary"
                     />
-                    <span className="text-sm">Paket Bundling All-In</span>
+                    <span className="text-sm">Wedding Package All-In</span>
                   </div>
                   <Package className="w-5 h-5 text-gold-dark shrink-0" />
                 </label>

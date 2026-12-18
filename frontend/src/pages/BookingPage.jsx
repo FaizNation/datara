@@ -28,6 +28,7 @@ import { getApiErrorMessage } from '../services/api';
 import { compressImageFile } from '../services/cateringApi';
 import BookingStepper from '../components/common/BookingStepper';
 import NumericInput from '../components/common/NumericInput';
+import { getBrochureBonus } from '../services/catalog2027Helper';
 
 export default function BookingPage() {
   const navigate = useNavigate();
@@ -67,7 +68,17 @@ export default function BookingPage() {
   const eventDate = editedDate !== null ? editedDate : dateFromQuery || preferredDate || '';
   const [eventTime, setEventTime] = useState('Siang (11:00 - 14:00 WIB)');
   const [venueAddress, setVenueAddress] = useState('');
-  const [dpAmount, setDpAmount] = useState(1000000); // Minimum Rp1.000.000
+  const config = selectedConfig;
+  const totalCost = config?.total_cost || 0;
+  const minDpRequired =
+    totalCost > 0 && totalCost < 1000000
+      ? Math.min(totalCost, Math.max(50000, Math.ceil(totalCost * 0.5)))
+      : 1000000;
+
+  const [dpAmount, setDpAmount] = useState(() =>
+    totalCost > 0 && totalCost < 1000000 ? minDpRequired : 1000000
+  );
+  const [dpEdited, setDpEdited] = useState(false);
   const [paymentProofName, setPaymentProofName] = useState('');
   const [paymentProofDataUrl, setPaymentProofDataUrl] = useState('');
   const [notes, setNotes] = useState('');
@@ -84,10 +95,14 @@ export default function BookingPage() {
   const [authLoading, setAuthLoading] = useState(false);
   const [showAuthPassword, setShowAuthPassword] = useState(false);
 
-  const config = selectedConfig;
-  const totalCost = config?.total_cost || 0;
-  const dpNumber = Number(dpAmount) || 0;
+  const effectiveDpValue = dpEdited
+    ? dpAmount
+    : totalCost > 0 && totalCost < 1000000
+      ? minDpRequired
+      : dpAmount;
+  const dpNumber = Number(effectiveDpValue) || 0;
   const remainingPayment = Math.max(0, totalCost - dpNumber);
+  const brochureBonus = getBrochureBonus(totalCost, Boolean(config?.is_bundle));
 
   // Date availability validation
   const availability = checkDateAvailability(eventDate);
@@ -136,10 +151,10 @@ export default function BookingPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handlePickPackageFirst('/packages')}
+                onClick={() => handlePickPackageFirst('/wedding-package')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-high border border-slate-border text-primary text-sm font-semibold px-6 py-3 rounded-lg transition-colors cursor-pointer"
               >
-                <span>Lihat Paket Bundling All-In</span>
+                <span>Lihat Wedding Package</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -306,10 +321,12 @@ export default function BookingPage() {
       return;
     }
 
-    if (!dpNumber || dpNumber < 1000000) {
+    if (!dpNumber || dpNumber < minDpRequired) {
       failValidation(
         'Nominal DP Kurang dari Batas Minimal',
-        'Down Payment (DP) untuk pengajuan kunci tanggal minimal adalah Rp1.000.000.'
+        totalCost < 1000000
+          ? `Untuk pesanan di bawah Rp1.000.000, minimal DP adalah 50% (Rp${minDpRequired.toLocaleString('id-ID')}) atau bayar lunas.`
+          : 'Down Payment (DP) untuk pengajuan kunci tanggal minimal adalah Rp1.000.000.'
       );
       return;
     }
@@ -351,6 +368,9 @@ export default function BookingPage() {
         budget: config.event_summary?.budget || totalCost,
         configuration_type: config.configuration_type || (config.is_bundle ? 'bundle' : 'custom'),
         bundle_id: config.bundle_id || undefined,
+        package_code: config.package_code || undefined,
+        package_quantity: config.package_quantity || undefined,
+        addons: config.addons || undefined,
         items: config.items || [{ menu_id: 2, slot_index: 1 }],
         selected_service_name: config.title,
         selected_menus: config.components?.map((c) => c.name) || [config.title],
@@ -383,7 +403,7 @@ export default function BookingPage() {
   return (
     <div className="py-10 sm:py-12 bg-surface-container-low min-h-screen">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <BookingStepper currentStep={4} />
+        <BookingStepper currentStep={5} />
 
         {/* Header */}
         <div className="text-center space-y-2">
@@ -391,7 +411,7 @@ export default function BookingPage() {
             Pengajuan Booking &amp; Kunci Kuota Tanggal
           </h1>
           <p className="text-xs sm:text-sm text-slate-muted max-w-xl mx-auto">
-            Lengkapi identitas akun pemesan, lokasi resepsi, dan bukti pembayaran DP (minimal Rp1.000.000). Status pemesanan akan <em>Menunggu Konfirmasi Admin</em> hingga bukti DP diverifikasi.
+            Lengkapi identitas akun pemesan, lokasi resepsi, dan bukti pembayaran {totalCost < 1000000 ? `DP minimal Rp${minDpRequired.toLocaleString('id-ID')} (50%) atau lunas` : 'DP (minimal Rp1.000.000)'}. Status pemesanan akan <em>Menunggu Konfirmasi Admin</em> hingga bukti pembayaran diverifikasi.
           </p>
         </div>
 
@@ -506,9 +526,28 @@ export default function BookingPage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className="text-xs font-bold text-primary uppercase">
-                          Kata Sandi *
-                        </label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-primary uppercase">
+                            Kata Sandi *
+                          </label>
+                          {authMode === 'login' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                showFeedback({
+                                  type: 'success',
+                                  title: 'Bantuan Lupa Kata Sandi',
+                                  confirmLabel: 'Mengerti',
+                                  message:
+                                    'Jika Anda lupa kata sandi akun lama, silakan hubungi Admin Reza Catering di WhatsApp 0821-2580-081 dengan menyebutkan email terdaftar untuk dibantu reset kata sandi.',
+                                })
+                              }
+                              className="text-[11px] font-semibold text-gold-dark hover:underline cursor-pointer"
+                            >
+                              Lupa Kata Sandi?
+                            </button>
+                          )}
+                        </div>
                         <div className="relative">
                           <input
                             type={showAuthPassword ? 'text' : 'password'}
@@ -788,7 +827,9 @@ export default function BookingPage() {
                       </div>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      * Minimum DP adalah Rp1.000.000. Sisa pelunasan dapat diselesaikan H-7 sebelum hari acara.
+                      {totalCost < 1000000
+                        ? `* Pesanan di bawah Rp1.000.000: minimal DP 50% (Rp${minDpRequired.toLocaleString('id-ID')}) atau langsung bayar penuh.`
+                        : '* Minimum DP adalah Rp1.000.000. Sisa pelunasan dapat diselesaikan H-7 sebelum hari acara.'}
                     </p>
                   </div>
 
@@ -803,8 +844,11 @@ export default function BookingPage() {
                           thousands
                           maxLength={14}
                           required
-                          value={dpAmount}
-                          onChange={setDpAmount}
+                          value={effectiveDpValue}
+                          onChange={(val) => {
+                            setDpEdited(true);
+                            setDpAmount(val);
+                          }}
                           className="w-full pl-9 pr-3 py-2 rounded border border-slate-border text-sm font-bold text-primary focus:border-primary outline-none font-sans tabular-nums"
                         />
                       </div>
@@ -950,6 +994,15 @@ export default function BookingPage() {
                   </div>
                 </div>
               </div>
+
+              {brochureBonus && (
+                <div className="p-3 rounded-lg bg-amber-50 border border-gold-dark/40 text-xs text-primary">
+                  <p className="font-bold">Bonus Transaksi {brochureBonus.tier}:</p>
+                  <p className="text-on-surface-variant mt-0.5">
+                    Gratis <strong>{brochureBonus.reward}</strong>
+                  </p>
+                </div>
+              )}
 
               <div className="p-3 rounded bg-amber-50 border border-gold-dark/20 text-xs text-amber-900 flex items-start gap-2">
                 <Info className="w-4 h-4 text-gold-dark shrink-0 mt-0.5" />

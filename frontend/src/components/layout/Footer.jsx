@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, ShieldCheck, ChevronRight } from 'lucide-react';
+import { MapPin, Phone, ShieldCheck, ChevronRight, Mail } from 'lucide-react';
 
 function InstagramIcon({ className = 'w-4 h-4' }) {
   return (
@@ -36,8 +36,8 @@ function TikTokIcon({ className = 'w-4 h-4' }) {
 
 export default function Footer() {
   const serviceLinks = [
-    { label: 'Katalog Prasmanan & Joglo', to: '/menu' },
-    { label: 'Paket Bundling All-In', to: '/packages' },
+    { label: 'Katalog Paket & Menu', to: '/menu' },
+    { label: 'Wedding Package', to: '/wedding-package' },
     { label: 'Simulasi & Rekomendasi Menu', to: '/recommendation' },
     { label: 'Kalender Ketersediaan Tanggal', to: '/calendar' },
   ];
@@ -152,15 +152,35 @@ export default function Footer() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
-                <Phone className="w-4 h-4 text-gold-accent shrink-0" />
+              <div className="flex items-start gap-2.5 pt-1">
+                <Phone className="w-4 h-4 text-gold-accent shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <a
+                    href="https://wa.me/628212580081"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-slate-200 hover:text-gold-light transition-colors block"
+                  >
+                    WhatsApp 1: 0821-2580-081
+                  </a>
+                  <a
+                    href="https://wa.me/6282231353350"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-slate-200 hover:text-gold-light transition-colors block"
+                  >
+                    WhatsApp 2: 0822-3135-3350
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-gold-accent shrink-0" />
                 <a
-                  href="https://wa.me/6281234567890"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:cateringreza48@gmail.com"
                   className="text-sm text-slate-200 hover:text-gold-light transition-colors"
                 >
-                  WhatsApp: 0812-3456-7890
+                  cateringreza48@gmail.com
                 </a>
               </div>
 

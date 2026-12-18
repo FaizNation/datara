@@ -7,12 +7,16 @@ import {
   INITIAL_FAQS,
   INITIAL_TESTIMONIALS,
 } from '../data/mockData';
-import { generateRecommendations } from '../services/recommendationEngine';
+import { generateCatalog2027Recommendations } from '../services/recommendationEngine';
 import { getAccessToken, clearAuthTokens, getApiErrorMessage } from '../services/api';
+import {
+  CATALOG_2027_PACKAGES,
+  CATALOG_2027_SNACK_BOX,
+} from '../data/catalog2027Data';
+import { syncCatalog2027FromBackend } from '../services/catalog2027Helper';
 import {
   fetchCatalogData,
   fetchAvailabilityMap,
-  fetchRecommendations,
   loginWithEmail,
   registerCustomerAccount,
   fetchCurrentUser,
@@ -81,7 +85,17 @@ export function CateringProvider({ children }) {
   const [services, setServices] = useState(INITIAL_SERVICES);
   const [jogloMenus, setJogloMenus] = useState(INITIAL_JOGLO_MENUS);
   const [bundles, setBundles] = useState(INITIAL_BUNDLES);
+  const [packages2027, setPackages2027] = useState(CATALOG_2027_PACKAGES);
+  const [snackBox2027, setSnackBox2027] = useState(CATALOG_2027_SNACK_BOX);
   const [availabilityMap, setAvailabilityMap] = useState({});
+  const [aiClickedItems, setAiClickedItems] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('rc_ai_clicked_items');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [backendConnected, setBackendConnected] = useState(false);
 
@@ -120,6 +134,32 @@ export function CateringProvider({ children }) {
       return '';
     }
   });
+
+  // Catalog 2027 customizer draft (package + quantity + selected menus + optional addons)
+  const [catalogDraft, setCatalogDraftState] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('rc_catalog_draft');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setCatalogDraft = useCallback((updater) => {
+    setCatalogDraftState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      try {
+        if (next) {
+          sessionStorage.setItem('rc_catalog_draft', JSON.stringify(next));
+        } else {
+          sessionStorage.removeItem('rc_catalog_draft');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const setPreferredDate = useCallback((dateVal) => {
     const next = dateVal || '';
@@ -221,6 +261,17 @@ export function CateringProvider({ children }) {
       if (catalog.services.length > 0) setServices(catalog.services);
       if (catalog.jogloMenus.length > 0) setJogloMenus(catalog.jogloMenus);
       if (catalog.bundles.length > 0) setBundles(catalog.bundles);
+      if (catalog.packages2027?.length > 0) {
+        setPackages2027(catalog.packages2027);
+        syncCatalog2027FromBackend({
+          packages: catalog.packages2027,
+          components: catalog.components2027,
+          jogloMenus: catalog.jogloMenus,
+        });
+      }
+      if (catalog.snackBox2027?.length > 0) {
+        setSnackBox2027(catalog.snackBox2027);
+      }
       setAvailabilityMap(availMap);
       setBackendConnected(true);
     } catch {
@@ -434,24 +485,34 @@ export function CateringProvider({ children }) {
     };
   };
 
-  // Run Recommendation Calculation (Backend API first, fallback to local engine)
-  const runRecommendation = async (inputParams) => {
-    try {
-      const result = await fetchRecommendations(inputParams);
-      setRecommendationResult(result);
-      return result;
-    } catch (err) {
-      if (err?.response?.data) {
-        return { success: false, error: getApiErrorMessage(err) };
+  const trackAiClick = useCallback((itemName) => {
+    const cleaned = String(itemName || '').trim();
+    if (!cleaned) return;
+    setAiClickedItems((prev) => {
+      const next = [...prev.filter((x) => x.toLowerCase() !== cleaned.toLowerCase()), cleaned].slice(-8);
+      try {
+        sessionStorage.setItem('rc_ai_clicked_items', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
       }
-      const localResult = generateRecommendations(inputParams, services, jogloMenus, bundles);
-      const enrichedLocal = {
-        ...localResult,
-        preferred_menu_name: inputParams?.preferredMenuName || '',
-      };
-      setRecommendationResult(enrichedLocal);
-      return enrichedLocal;
+      return next;
+    });
+  }, []);
+
+  const clearAiClicks = useCallback(() => {
+    setAiClickedItems([]);
+    try {
+      sessionStorage.removeItem('rc_ai_clicked_items');
+    } catch {
+      // Ignore storage errors
     }
+  }, []);
+
+  // Run Recommendation Calculation aligned 100% with Katalog 2027
+  const runRecommendation = async (inputParams) => {
+    const result = generateCatalog2027Recommendations(inputParams, packages2027, jogloMenus);
+    setRecommendationResult(result);
+    return result;
   };
 
   // Customer Hybrid Auth Actions
@@ -511,17 +572,21 @@ export function CateringProvider({ children }) {
         budget: Number(bookingData.budget || bookingData.total_cost),
         configuration_type: bookingData.configuration_type === 'bundle' ? 'bundle' : 'custom',
         bundle_id: bookingData.bundle_id || undefined,
-        items: bookingData.configuration_type === 'bundle' ? undefined : bookingData.items,
+        package_code: bookingData.package_code || undefined,
+        package_quantity: bookingData.package_quantity || undefined,
+        addons: Array.isArray(bookingData.addons) && bookingData.addons.length > 0 ? bookingData.addons : undefined,
+        items: bookingData.configuration_type === 'bundle' || bookingData.package_code || (bookingData.addons && bookingData.addons.length > 0) ? undefined : bookingData.items,
         client_total_amount: Number(bookingData.total_cost),
         notes: bookingData.notes || undefined,
       };
 
       const created = await createBackendBooking(backendPayload);
 
-      if (bookingData.dp_amount >= 1000000) {
+      if (Number(bookingData.dp_amount) > 0) {
+        const isFullPayment = Number(bookingData.dp_amount) >= Number(bookingData.total_cost);
         await submitBookingPayment(created.id, {
           amount: Number(bookingData.dp_amount),
-          payment_type: 'dp',
+          payment_type: isFullPayment ? 'full' : 'dp',
           proof_url: bookingData.proof_url,
         });
       }
@@ -545,6 +610,7 @@ export function CateringProvider({ children }) {
 
       setBookings((prev) => [mapped, ...prev.filter((b) => b.backend_id !== mapped.backend_id)]);
       setSelectedConfig(null);
+      setCatalogDraft(null);
       setPreferredDate('');
       refreshCatalogAndAvailability();
       return mapped;
@@ -565,6 +631,7 @@ export function CateringProvider({ children }) {
     const updated = [newBooking, ...bookings];
     setBookings(updated);
     setSelectedConfig(null);
+    setCatalogDraft(null);
     setPreferredDate('');
     return newBooking;
   };
@@ -739,10 +806,16 @@ export function CateringProvider({ children }) {
         services,
         jogloMenus,
         bundles,
+        packages2027,
+        snackBox2027,
+        aiClickedItems,
+        trackAiClick,
+        clearAiClicks,
         bookings,
         recommendationResult,
         selectedConfig,
         preferredDate,
+        catalogDraft,
         customerUser,
         adminUser,
         catalogLoading,
@@ -751,6 +824,7 @@ export function CateringProvider({ children }) {
         testimonials: INITIAL_TESTIMONIALS,
         setSelectedConfig,
         setPreferredDate,
+        setCatalogDraft,
         checkDateAvailability,
         runRecommendation,
         submitBooking,

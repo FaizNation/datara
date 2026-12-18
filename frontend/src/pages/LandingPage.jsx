@@ -135,7 +135,7 @@ export default function LandingPage() {
               </ul>
               <div className="pt-4">
                 <a
-                  href="https://wa.me/6281234567890?text=Halo%20Reza%20Catering,%20saya%20ingin%20jadwalkan%20Food%20Tasting"
+                  href="https://wa.me/628212580081?text=Halo%20Reza%20Catering,%20saya%20ingin%20jadwalkan%20Food%20Tasting"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-primary hover:bg-navy-dark text-white text-sm font-medium px-6 py-3 rounded transition-colors"
@@ -225,19 +225,19 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded bg-gold-soft flex items-center justify-center text-gold-dark">
                 <Star className="w-6 h-6 text-gold-dark" />
               </div>
-              <h3 className="font-serif text-xl font-bold text-primary">Paket Bundling Sahaja & Kencana</h3>
+              <h3 className="font-serif text-xl font-bold text-primary">Wedding Package All-In</h3>
               <p className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
-                Mulai Rp15.000.000 (Kapasitas 200 Undangan)
+                Intimate 18jt • Silver 25jt • Gold 42jt
               </p>
               <p className="text-sm text-slate-muted">
-                Bagi Anda yang menyukai paket komplit siap saji termasuk dekorasi meja buffet dan pramusaji seragam dengan harga tetap katalog.
+                Bagi Anda yang menyukai paket pernikahan komplit siap saji termasuk prasmanan, gubokan joglo, dekorasi area FnB, dan pramusaji seragam.
               </p>
               <div className="pt-2">
                 <Link
-                  to="/packages"
+                  to="/wedding-package"
                   className="text-primary font-semibold text-sm hover:text-gold-dark flex items-center gap-1"
                 >
-                  Lihat Detail Bundling <ArrowRight className="w-4 h-4" />
+                  Lihat Detail Wedding Package <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -425,7 +425,7 @@ export default function LandingPage() {
                 <span>Mulai Rekomendasi Sekarang</span>
               </Link>
               <a
-                href="https://wa.me/6281234567890?text=Halo%20Reza%20Catering,%20saya%20ingin%20tanya%20paket%20catering"
+                href="https://wa.me/628212580081?text=Halo%20Reza%20Catering,%20saya%20ingin%20tanya%20paket%20catering"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-base px-6 py-3.5 rounded transition-colors"

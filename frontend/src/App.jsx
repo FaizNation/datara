@@ -8,7 +8,12 @@ import ChatbotWidget from './components/common/ChatbotWidget';
 // Customer Pages
 import LandingPage from './pages/LandingPage';
 import MenuPage from './pages/MenuPage';
-import PackagesPage from './pages/PackagesPage';
+import WeddingPackagePage from './pages/WeddingPackagePage';
+import ComparePackagesPage from './pages/ComparePackagesPage';
+import PackageDetailPage from './pages/PackageDetailPage';
+import CustomizeMenuPage from './pages/CustomizeMenuPage';
+import AddonsPage from './pages/AddonsPage';
+import OrderSummaryPage from './pages/OrderSummaryPage';
 import RecommendationFormPage from './pages/RecommendationFormPage';
 import RecommendationResultsPage from './pages/RecommendationResultsPage';
 import CalendarPage from './pages/CalendarPage';
@@ -62,7 +67,13 @@ export default function App() {
           {/* Public Customer Routes (Full Guest Experience) */}
           <Route path="/" element={<CustomerLayout><LandingPage /></CustomerLayout>} />
           <Route path="/menu" element={<CustomerLayout><MenuPage /></CustomerLayout>} />
-          <Route path="/packages" element={<CustomerLayout><PackagesPage /></CustomerLayout>} />
+          <Route path="/menu/bandingkan" element={<CustomerLayout><ComparePackagesPage /></CustomerLayout>} />
+          <Route path="/menu/paket/:code" element={<CustomerLayout><PackageDetailPage /></CustomerLayout>} />
+          <Route path="/menu/susun/:code" element={<CustomerLayout><CustomizeMenuPage /></CustomerLayout>} />
+          <Route path="/menu/tambahan" element={<CustomerLayout><AddonsPage /></CustomerLayout>} />
+          <Route path="/menu/ringkasan" element={<CustomerLayout><OrderSummaryPage /></CustomerLayout>} />
+          <Route path="/wedding-package" element={<CustomerLayout><WeddingPackagePage /></CustomerLayout>} />
+          <Route path="/packages" element={<Navigate to="/wedding-package" replace />} />
           <Route path="/recommendation" element={<CustomerLayout><RecommendationFormPage /></CustomerLayout>} />
           <Route path="/recommendation/results" element={<CustomerLayout><RecommendationResultsPage /></CustomerLayout>} />
           <Route path="/calendar" element={<CustomerLayout><CalendarPage /></CustomerLayout>} />

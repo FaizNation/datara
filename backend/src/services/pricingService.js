@@ -1,4 +1,4 @@
-const { EventType, Menu, Service, BundlePackage } = require('../models');
+const { EventType, Menu, Service, BundlePackage, Package } = require('../models');
 const config = require('../config/env');
 const { BadRequestError, NotFoundError } = require('../utils/errors');
 
@@ -52,6 +52,165 @@ async function validateAndEstimateEvent(eventTypeCode, invitationQuantity) {
  * - mode: 'custom' | 'recommendation' with items: [{ menu_id, portions?, slot_index? }]
  * - mode: 'bundle' with bundle_id (rejects any customization attempt in MVP)
  */
+async function calculateCatalog2027Pricing({
+  event_type,
+  invitation_quantity,
+  package_code = null,
+  package_quantity = null,
+  addons = [],
+}) {
+  const eventType = await EventType.findOne({
+    where: { code: event_type, is_active: true },
+  });
+  if (!eventType) {
+    throw new BadRequestError(`Invalid or inactive event_type: ${event_type}`, null, 'INVALID_EVENT_TYPE');
+  }
+
+  const calculatedItems = [];
+  let totalAmount = 0;
+  let pkg = null;
+  let estimatedAttendees = Math.max(1, Number(invitation_quantity) || 1);
+
+  if (package_code) {
+    pkg = await Package.findOne({
+      where: { code: package_code, is_active: true },
+    });
+    if (!pkg) {
+      throw new NotFoundError(`Catalog package ${package_code} not found or inactive`);
+    }
+
+    const minOrder = Number(pkg.min_order || 1);
+    const qty = package_quantity !== null && package_quantity !== undefined ? Number(package_quantity) : minOrder;
+    if (!Number.isInteger(qty) || qty < minOrder) {
+      throw new BadRequestError(
+        `Minimum order for "${pkg.name}" is ${minOrder}`,
+        null,
+        'MIN_ORDER_NOT_MET'
+      );
+    }
+
+    const unitPrice = Number(pkg.price);
+    const subtotal = unitPrice * qty;
+    totalAmount += subtotal;
+
+    if (pkg.group_name === 'Paket Bundling') {
+      estimatedAttendees = pkg.code <= 'P15' ? 350 : pkg.code <= 'P17' ? 500 : 1000;
+    } else if (pkg.capacity) {
+      estimatedAttendees = Number(pkg.capacity) * qty;
+    } else {
+      estimatedAttendees = qty;
+    }
+
+    calculatedItems.push({
+      service_id: null,
+      menu_id: null,
+      bundle_id: null,
+      service_name_snapshot: pkg.group_name,
+      menu_name_snapshot: pkg.name,
+      unit_price_snapshot: unitPrice,
+      portions: qty,
+      subtotal,
+      configuration_type: pkg.group_name === 'Paket Bundling' ? 'bundle' : 'buffet',
+      slot_index: 1,
+    });
+  }
+
+  if (Array.isArray(addons) && addons.length > 0) {
+    for (let i = 0; i < addons.length; i += 1) {
+      const addon = addons[i];
+      const qty = Number(addon.qty || 0);
+      if (!Number.isInteger(qty) || qty <= 0) {
+        throw new BadRequestError('Addon quantity must be a positive integer');
+      }
+
+      let unitPrice = null;
+      let serviceId = null;
+      let menuId = null;
+      let serviceName = 'Tambahan';
+      let menuName = addon.name || 'Item Tambahan';
+
+      if (addon.package_code) {
+        const addonPkg = await Package.findOne({
+          where: { code: addon.package_code, is_active: true },
+        });
+        if (!addonPkg) {
+          throw new BadRequestError(`Addon package ${addon.package_code} not found or inactive`);
+        }
+        unitPrice = Number(addonPkg.price);
+        serviceName = addonPkg.group_name;
+        menuName = addonPkg.name;
+      } else if (addon.menu_id) {
+        const addonMenu = await Menu.findOne({
+          where: { id: addon.menu_id, is_active: true },
+          include: [{ model: Service, as: 'service', required: false }],
+        });
+        if (!addonMenu) {
+          throw new BadRequestError(`Addon menu ID ${addon.menu_id} not found or inactive`);
+        }
+        unitPrice = Number(addonMenu.price_per_portion);
+        serviceId = addonMenu.service?.id || null;
+        menuId = addonMenu.id;
+        serviceName = addonMenu.service?.name || 'Tambahan';
+        menuName = addonMenu.name;
+      } else if (addon.name) {
+        const addonMenu = await Menu.findOne({
+          where: { name: addon.name, is_active: true },
+          include: [{ model: Service, as: 'service', required: false }],
+        });
+        if (addonMenu) {
+          unitPrice = Number(addonMenu.price_per_portion);
+          serviceId = addonMenu.service?.id || null;
+          menuId = addonMenu.id;
+          serviceName = addonMenu.service?.name || 'Tambahan';
+          menuName = addonMenu.name;
+        } else {
+          const addonPkg = await Package.findOne({
+            where: { name: addon.name, is_active: true },
+          });
+          if (addonPkg) {
+            unitPrice = Number(addonPkg.price);
+            serviceName = addonPkg.group_name;
+            menuName = addonPkg.name;
+          }
+        }
+      }
+
+      if (unitPrice === null) {
+        throw new BadRequestError(`Addon "${menuName}" not found or inactive`, null, 'INVALID_OR_INACTIVE_MENU');
+      }
+
+      const subtotal = unitPrice * qty;
+      totalAmount += subtotal;
+
+      calculatedItems.push({
+        service_id: serviceId,
+        menu_id: menuId,
+        bundle_id: null,
+        service_name_snapshot: serviceName,
+        menu_name_snapshot: menuName,
+        unit_price_snapshot: unitPrice,
+        portions: qty,
+        subtotal,
+        configuration_type: 'joglo',
+        slot_index: calculatedItems.length + 1,
+      });
+    }
+  }
+
+  return {
+    event_summary: {
+      event_type: eventType.code,
+      event_type_name: eventType.name,
+      invitation_quantity: Math.max(1, Number(invitation_quantity) || 1),
+      estimated_attendees: estimatedAttendees,
+    },
+    configuration_type: pkg?.group_name === 'Paket Bundling' ? 'bundle' : 'custom',
+    bundle: null,
+    items: calculatedItems,
+    total_amount: totalAmount,
+  };
+}
+
 async function calculatePricing({
   event_type,
   invitation_quantity,
@@ -59,7 +218,20 @@ async function calculatePricing({
   items = [],
   bundle_id = null,
   custom_bundle_items = null,
+  package_code = null,
+  package_quantity = null,
+  addons = [],
 }) {
+  if (package_code || (Array.isArray(addons) && addons.length > 0)) {
+    return calculateCatalog2027Pricing({
+      event_type,
+      invitation_quantity,
+      package_code,
+      package_quantity,
+      addons,
+    });
+  }
+
   const { eventType, estimatedAttendees } = await validateAndEstimateEvent(
     event_type,
     invitation_quantity

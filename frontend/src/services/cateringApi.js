@@ -1,4 +1,9 @@
 import api, { setAuthTokens, clearAuthTokens, getRefreshToken } from './api';
+import {
+  CATALOG_2027_PACKAGES,
+  CATALOG_2027_JOGLO,
+  CATALOG_2027_SNACK_BOX,
+} from '../data/catalog2027Data';
 
 export const DEFAULT_MENU_FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80';
@@ -142,16 +147,52 @@ function mapBundle(bundle) {
 }
 
 /**
- * Fetch catalog menus and bundles from backend.
+ * Map a backend catalog package (GET /api/catalog/packages) to Katalog 2027 UI shape.
+ */
+function mapBackendPackage2027(pkg) {
+  return {
+    id: pkg.id,
+    code: pkg.code,
+    group_name: pkg.group_name,
+    name: pkg.name,
+    price: Number(pkg.price),
+    unit: pkg.unit || 'per pax',
+    min_order: Number(pkg.min_order || 1),
+    capacity: pkg.capacity ? Number(pkg.capacity) : null,
+    capacity_unit: pkg.capacity_unit || null,
+    description: pkg.description || '',
+    image: null,
+  };
+}
+
+function mapBackendSnackBox(menu) {
+  return {
+    id: `sb-${menu.id}`,
+    menu_id: menu.id,
+    code: menu.code || null,
+    name: menu.name,
+    price: Number(menu.price_per_portion),
+    min_order: Number(menu.min_order || 20),
+    unit: menu.unit || 'per pcs',
+    description: menu.description || '',
+    image_url: (menu.image_url || menu.image || '').trim() || null,
+    image: resolveMenuImage(menu),
+  };
+}
+
+/**
+ * Fetch catalog menus, bundles, and Katalog 2027 packages from backend.
  */
 export async function fetchCatalogData() {
-  const [menusRes, bundlesRes] = await Promise.all([
+  const [menusRes, bundlesRes, packagesRes] = await Promise.all([
     api.get('/catalog/menus', { params: { limit: 100 } }),
     api.get('/catalog/bundles', { params: { limit: 100 } }),
+    api.get('/catalog/packages', { params: { limit: 50 } }).catch(() => ({ data: { data: [] } })),
   ]);
 
   const rawMenus = menusRes.data?.data || [];
   const rawBundles = bundlesRes.data?.data || [];
+  const rawPackages = packagesRes.data?.data || [];
 
   const services = rawMenus
     .filter((m) => m.service?.code === 'prasmanan')
@@ -161,9 +202,31 @@ export async function fetchCatalogData() {
     .filter((m) => m.service?.code === 'joglo')
     .map(mapJogloMenu);
 
+  const snackBox2027 = rawMenus
+    .filter((m) => m.service?.code === 'snack_box')
+    .map(mapBackendSnackBox);
+
   const bundles = rawBundles.map(mapBundle);
 
-  return { services, jogloMenus, bundles };
+  const packages2027 = rawPackages.map(mapBackendPackage2027);
+  const pkgIdToCode = new Map(rawPackages.map((p) => [p.id, p.code]));
+  const components2027 = rawPackages.flatMap((pkg) =>
+    (pkg.components || []).map((comp) => ({
+      id: comp.id,
+      package_code: pkg.code,
+      sort_order: Number(comp.sort_order || 0),
+      component_type: comp.component_type,
+      label: comp.label,
+      selection_count: comp.selection_count ? Number(comp.selection_count) : null,
+      options: Array.isArray(comp.options_json) ? comp.options_json : undefined,
+      joglo_price_rp: comp.joglo_price_rp ? Number(comp.joglo_price_rp) : null,
+      qty_pax: comp.qty_pax ? Number(comp.qty_pax) : null,
+      ref_package_code: comp.ref_package_id ? pkgIdToCode.get(comp.ref_package_id) || null : null,
+      categories: (comp.categories || []).map((c) => c.name).filter(Boolean),
+    }))
+  );
+
+  return { services, jogloMenus, bundles, packages2027, components2027, snackBox2027 };
 }
 
 /**
@@ -177,6 +240,8 @@ export async function fetchAvailabilityMap() {
 
   const map = {};
   bookedDates.forEach((entry) => {
+    const dateKey = entry.event_date || entry.date;
+    if (!dateKey) return;
     const confirmedCount = Number(entry.confirmed_count || 0);
     const remainingSlots =
       entry.remaining_slots !== undefined
@@ -185,8 +250,8 @@ export async function fetchAvailabilityMap() {
     const isAvailable =
       entry.is_available !== undefined ? Boolean(entry.is_available) : remainingSlots > 0;
 
-    map[entry.date] = {
-      date: entry.date,
+    map[dateKey] = {
+      date: dateKey,
       confirmedCount,
       isAvailable,
       remainingSlots,
@@ -499,6 +564,118 @@ export async function fetchMyBackendBookings() {
 export async function fetchBackendBookingById(id) {
   const res = await api.get(`/bookings/${id}`);
   return mapBackendBooking(res.data?.data);
+}
+
+function buildFallbackAiRecommendations(clickedItems = [], topK = 4) {
+  const popularAll = [
+    ...CATALOG_2027_PACKAGES.slice(0, 4).map((p, idx) => ({
+      nama_item: p.name,
+      kategori: p.group_name,
+      kelompok: p.group_name,
+      harga_rp: p.price,
+      min_order: p.min_order,
+      skor: Number((0.95 - idx * 0.08).toFixed(4)),
+    })),
+    ...CATALOG_2027_JOGLO.slice(0, 4).map((j, idx) => ({
+      nama_item: j.name,
+      kategori: 'Menu Joglo',
+      kelompok: 'Menu Joglo',
+      harga_rp: j.price,
+      min_order: j.min_order || 100,
+      skor: Number((0.88 - idx * 0.06).toFixed(4)),
+    })),
+    ...CATALOG_2027_SNACK_BOX.slice(0, 2).map((s, idx) => ({
+      nama_item: s.name,
+      kategori: 'Snack Box',
+      kelompok: 'Snack Box',
+      harga_rp: s.price,
+      min_order: s.min_order || 20,
+      skor: Number((0.78 - idx * 0.05).toFixed(4)),
+    })),
+  ];
+
+  const clickedSet = new Set((clickedItems || []).map((c) => String(c).trim().toLowerCase()));
+  const lastClicked = clickedItems.length > 0 ? String(clickedItems[clickedItems.length - 1]) : '';
+  const lastLower = lastClicked.toLowerCase();
+
+  if (!lastClicked) {
+    return {
+      source: 'fallback',
+      mode: 'cold_start',
+      clicked_items: [],
+      session_recommendations: popularAll.slice(0, topK),
+      similar_items: [],
+      frequently_ordered_together: [],
+    };
+  }
+
+  const lastPkg = CATALOG_2027_PACKAGES.find((p) => p.name.toLowerCase() === lastLower);
+  const similarPackages = lastPkg
+    ? CATALOG_2027_PACKAGES.filter((p) => p.group_name === lastPkg.group_name && p.name !== lastPkg.name)
+    : CATALOG_2027_PACKAGES.filter((p) => !clickedSet.has(p.name.toLowerCase()));
+
+  const similarItems = similarPackages.slice(0, topK).map((p, idx) => ({
+    nama_item: p.name,
+    kategori: p.group_name,
+    kelompok: p.group_name,
+    harga_rp: p.price,
+    min_order: p.min_order,
+    skor: Number((0.91 - idx * 0.07).toFixed(4)),
+  }));
+
+  const companionItems = [
+    ...CATALOG_2027_JOGLO.slice(0, 3).map((j, idx) => ({
+      nama_item: j.name,
+      kategori: 'Menu Joglo',
+      kelompok: 'Menu Joglo',
+      harga_rp: j.price,
+      min_order: j.min_order || 100,
+      skor: Number((0.89 - idx * 0.05).toFixed(4)),
+    })),
+    ...CATALOG_2027_SNACK_BOX.slice(0, 1).map((s) => ({
+      nama_item: s.name,
+      kategori: 'Snack Box',
+      kelompok: 'Snack Box',
+      harga_rp: s.price,
+      min_order: s.min_order || 20,
+      skor: 0.74,
+    })),
+  ].filter((item) => !clickedSet.has(item.nama_item.toLowerCase()));
+
+  return {
+    source: 'fallback',
+    mode: 'session_hybrid',
+    clicked_items: clickedItems,
+    session_recommendations: popularAll
+      .filter((item) => !clickedSet.has(item.nama_item.toLowerCase()))
+      .slice(0, topK),
+    similar_items: similarItems,
+    frequently_ordered_together: companionItems.slice(0, 4),
+  };
+}
+
+/**
+ * Fetch 3-shelf AI click-item recommendations from /api/ai/recommendations,
+ * with graceful fallback if the Python Flask AI service is offline.
+ */
+export async function fetchAiClickRecommendations({ clickedItems = [], topK = 4 } = {}) {
+  try {
+    const res = await api.post('/ai/recommendations', {
+      clicked_items: clickedItems,
+      top_k: topK,
+    });
+    const data = res.data || {};
+    return {
+      source: 'ai',
+      mode: data.mode || (clickedItems.length > 0 ? 'session_hybrid' : 'cold_start'),
+      clicked_items: data.clicked_items || clickedItems,
+      session_recommendations: data.session_recommendations || [],
+      similar_items: data.similar_items || [],
+      frequently_ordered_together: data.frequently_ordered_together || [],
+    };
+  } catch {
+    return buildFallbackAiRecommendations(clickedItems, topK);
+  }
 }
 
 /**

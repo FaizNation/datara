@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Calendar, Sparkles, ShieldCheck, ChevronDown, ClipboardList, Lock } from 'lucide-react';
+import { Menu, X, Calendar, Sparkles, ShieldCheck, ChevronDown, ClipboardList, UserCheck } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 
 export default function Navbar() {
@@ -9,12 +9,13 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef(null);
   const location = useLocation();
-  const { adminUser } = useCatering();
+  const { customerUser } = useCatering();
+  const customerFirstName = customerUser?.name ? String(customerUser.name).trim().split(/\s+/)[0] : '';
 
   const primaryLinks = [
     { label: 'Beranda', to: '/' },
     { label: 'Menu', to: '/menu' },
-    { label: 'Bundling', to: '/packages' },
+    { label: 'Wedding Package', to: '/wedding-package' },
     { label: 'Kalender', to: '/calendar' },
   ];
 
@@ -82,12 +83,12 @@ export default function Navbar() {
         </span>
         <span className="hidden sm:inline text-gold-dark/70">•</span>
         <a
-          href="https://wa.me/6281234567890?text=Halo%20Reza%20Catering,%20saya%20ingin%20konsultasi%20acara"
+          href="https://wa.me/628212580081?text=Halo%20Reza%20Catering,%20saya%20ingin%20konsultasi%20acara"
           target="_blank"
           rel="noopener noreferrer"
           className="text-gold-light hover:text-white underline underline-offset-2 transition-colors"
         >
-          WhatsApp: 0812-3456-7890
+          WhatsApp: 0821-2580-081
         </a>
       </div>
 
@@ -173,14 +174,31 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-2 shrink-0">
             <Link
               to="/my-bookings"
+              title={
+                customerUser
+                  ? `Login aktif: ${customerUser.name} (${customerUser.email})`
+                  : 'Lacak pesanan tanpa login atau masuk akun pelanggan'
+              }
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                isActive('/my-bookings')
-                  ? 'bg-surface-container text-primary font-semibold'
-                  : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                customerUser
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100'
+                  : isActive('/my-bookings')
+                    ? 'bg-surface-container text-primary font-semibold'
+                    : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
               }`}
             >
-              <ClipboardList className="w-4 h-4 text-gold-dark shrink-0" />
-              <span>Pesanan Saya</span>
+              {customerUser ? (
+                <>
+                  <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{customerFirstName || 'Akun Saya'}</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-label="Sedang login" />
+                </>
+              ) : (
+                <>
+                  <ClipboardList className="w-4 h-4 text-gold-dark shrink-0" />
+                  <span>Pesanan Saya</span>
+                </>
+              )}
             </Link>
 
             <Link
@@ -189,18 +207,6 @@ export default function Navbar() {
             >
               <Sparkles className="w-4 h-4 text-gold-accent shrink-0" />
               <span>Simulasi & Rekomendasi</span>
-            </Link>
-
-            <Link
-              to={adminUser ? '/admin' : '/admin/login'}
-              className="p-2.5 text-slate-muted hover:text-primary rounded-lg hover:bg-surface-container transition-colors"
-              title={adminUser ? 'Dashboard Admin (Login Aktif)' : 'Login Khusus Admin'}
-            >
-              {adminUser ? (
-                <ShieldCheck className="w-5 h-5" />
-              ) : (
-                <Lock className="w-5 h-5" />
-              )}
             </Link>
           </div>
 
@@ -274,10 +280,24 @@ export default function Navbar() {
             <Link
               to="/my-bookings"
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-surface-container text-primary text-sm font-semibold"
+              className={`flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg text-sm font-semibold ${
+                customerUser
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                  : 'bg-surface-container text-primary'
+              }`}
             >
-              <ClipboardList className="w-4 h-4 text-gold-dark" />
-              <span>Pesanan Saya</span>
+              {customerUser ? (
+                <>
+                  <UserCheck className="w-4 h-4 text-emerald-600" />
+                  <span>{customerFirstName || 'Akun Saya'}</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                </>
+              ) : (
+                <>
+                  <ClipboardList className="w-4 h-4 text-gold-dark" />
+                  <span>Pesanan Saya</span>
+                </>
+              )}
             </Link>
             <Link
               to="/calendar"
@@ -286,14 +306,6 @@ export default function Navbar() {
             >
               <Calendar className="w-4 h-4" />
               <span>Cek Kuota Kalender Tanggal</span>
-            </Link>
-            <Link
-              to={adminUser ? '/admin' : '/admin/login'}
-              onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2 px-4 text-xs text-slate-muted hover:text-primary"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>{adminUser ? 'Panel Admin Reza Catering' : 'Login Khusus Admin'}</span>
             </Link>
           </div>
         </div>

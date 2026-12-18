@@ -25,3 +25,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local UI/UX design reference mockups
+stitch_reza_catering_design_system/

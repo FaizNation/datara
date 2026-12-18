@@ -134,6 +134,9 @@ async function createBooking(userId, payload) {
     budget,
     configuration_type = 'custom',
     bundle_id = null,
+    package_code = null,
+    package_quantity = null,
+    addons = [],
     recommendation_rule_id = null,
     items = [],
     custom_bundle_items = null,
@@ -162,6 +165,9 @@ async function createBooking(userId, payload) {
     mode: configuration_type === 'bundle' || bundle_id ? 'bundle' : configuration_type,
     items,
     bundle_id,
+    package_code,
+    package_quantity,
+    addons,
     custom_bundle_items,
   });
 

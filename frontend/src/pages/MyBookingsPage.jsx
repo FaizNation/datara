@@ -40,7 +40,7 @@ export default function MyBookingsPage() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
 
-  const isGuestOnBackend = backendConnected && !customerUser;
+  const showGuestPortal = !customerUser;
 
   const handleCustomerLogin = async (e) => {
     e.preventDefault();
@@ -235,8 +235,8 @@ export default function MyBookingsPage() {
           </Link>
         </div>
 
-        {/* CONDITION A: Connected to Backend & Not Logged In -> Single Compact Tabbed Card */}
-        {isGuestOnBackend ? (
+        {/* CONDITION A: Not Logged In (Backend or Local) -> Compact Tabbed Tracking & Login Card */}
+        {showGuestPortal ? (
           <div className="max-w-2xl mx-auto bg-white border border-slate-border rounded-xl shadow-sm overflow-hidden">
             {/* Tab Header */}
             <div className="grid grid-cols-2 border-b border-slate-border bg-surface-container-low">
@@ -274,12 +274,14 @@ export default function MyBookingsPage() {
                       Cek Status Kode Booking / Invoice
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-muted">
-                      Masukkan kode reservasi dan nomor WhatsApp pemesan untuk memeriksa status pesanan tanpa harus masuk akun.
+                      {backendConnected
+                        ? 'Masukkan kode reservasi dan nomor WhatsApp pemesan untuk memeriksa status pesanan tanpa harus masuk akun.'
+                        : 'Masukkan kode reservasi (contoh: RC-20261209-DEMO01) untuk memeriksa status pesanan Anda.'}
                     </p>
                   </div>
 
                   <form noValidate onSubmit={handleTrackBooking} className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className={`grid grid-cols-1 ${backendConnected ? 'sm:grid-cols-2' : ''} gap-3`}>
                       <div className="relative">
                         <Search className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
@@ -302,17 +304,19 @@ export default function MyBookingsPage() {
                         )}
                       </div>
 
-                      <div className="relative">
-                        <Phone className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="tel"
-                          required
-                          value={trackingPhone}
-                          onChange={(e) => setTrackingPhone(e.target.value)}
-                          placeholder="No. WhatsApp pemesan (08xx...)"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-border text-sm focus:border-primary outline-none font-sans tabular-nums"
-                        />
-                      </div>
+                      {backendConnected && (
+                        <div className="relative">
+                          <Phone className="w-4 h-4 text-slate-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="tel"
+                            required
+                            value={trackingPhone}
+                            onChange={(e) => setTrackingPhone(e.target.value)}
+                            placeholder="No. WhatsApp pemesan (08xx...)"
+                            className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-border text-sm focus:border-primary outline-none font-sans tabular-nums"
+                          />
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -392,6 +396,12 @@ export default function MyBookingsPage() {
                     </p>
                   </div>
 
+                  {!backendConnected && (
+                    <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                      Server backend sedang tidak aktif, sehingga login akun sementara tidak tersedia. Anda tetap dapat melacak kode pesanan lokal melalui tab <strong>Lacak Kode Booking</strong>.
+                    </div>
+                  )}
+
                   {loginError && (
                     <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
                       {loginError}
@@ -434,6 +444,23 @@ export default function MyBookingsPage() {
                     >
                       {loginLoading ? 'Memuat Pesanan...' : 'Masuk & Tampilkan Riwayat Pesanan'}
                     </button>
+                    <div className="text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          showFeedback({
+                            type: 'success',
+                            title: 'Lupa Kata Sandi Akun Pelanggan?',
+                            confirmLabel: 'Mengerti',
+                            message:
+                              'Anda tetap bisa memantau status pesanan tanpa login melalui tab "Lacak Kode Booking" (gunakan Kode Booking + No. WhatsApp terdaftar). Untuk reset kata sandi akun, silakan hubungi Admin via WhatsApp 0821-2580-081 dengan menyertakan email terdaftar.',
+                          })
+                        }
+                        className="text-xs font-semibold text-gold-dark hover:underline cursor-pointer"
+                      >
+                        Lupa Kata Sandi?
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}

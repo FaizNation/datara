@@ -342,7 +342,7 @@ export default function BookingDetailPage() {
             </div>
 
             <a
-              href={`https://wa.me/6281234567890?text=Halo%20Admin%20Reza%20Catering,%20saya%20sudah%20mengajukan%20booking%20dengan%20ID%20${booking.id}`}
+              href={`https://wa.me/628212580081?text=Halo%20Admin%20Reza%20Catering,%20saya%20sudah%20mengajukan%20booking%20dengan%20ID%20${booking.id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 inline-flex items-center gap-2 bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold px-4 py-2.5 rounded transition-colors print:hidden"

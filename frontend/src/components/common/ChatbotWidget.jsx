@@ -321,7 +321,7 @@ export default function ChatbotWidget() {
             <div className="flex items-center justify-between text-[10px] text-slate-muted px-0.5">
               <span>Asisten Konsultasi Menu &amp; Jadwal</span>
               <a
-                href="https://wa.me/6281234567890?text=Halo%20Admin%20Reza%20Catering,%20saya%20ingin%20berkonsultasi%20mengenai%20pemesanan%20katering"
+                href="https://wa.me/628212580081?text=Halo%20Admin%20Reza%20Catering,%20saya%20ingin%20berkonsultasi%20mengenai%20pemesanan%20katering"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"

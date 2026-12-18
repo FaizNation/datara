@@ -5,7 +5,6 @@ import {
   CalendarDays,
   UtensilsCrossed,
   Layers,
-  Sliders,
   DollarSign,
   LogOut,
   ShieldCheck,
@@ -28,10 +27,9 @@ export default function AdminLayout() {
     { label: 'Dashboard Ikhtisar', to: '/admin', icon: LayoutDashboard },
     { label: 'Manajemen Booking & DP', to: '/admin/bookings', icon: ClipboardList },
     { label: 'Kalender Operasional', to: '/admin/calendar', icon: CalendarDays },
-    { label: 'Layanan & Harga Prasmanan', to: '/admin/services', icon: DollarSign },
-    { label: 'Katalog Menu', to: '/admin/menus', icon: UtensilsCrossed },
-    { label: 'Paket Bundling', to: '/admin/bundles', icon: Layers },
-    { label: 'Aturan Rekomendasi', to: '/admin/rules', icon: Sliders },
+    { label: 'Paket Katalog 2027', to: '/admin/services', icon: DollarSign },
+    { label: 'Menu Joglo & Snack Box', to: '/admin/menus', icon: UtensilsCrossed },
+    { label: 'Wedding Package 2027', to: '/admin/bundles', icon: Layers },
   ];
 
   const handleLogout = async () => {

@@ -33,9 +33,15 @@ async function submitPayment(bookingId, userId, { amount, payment_type = 'dp', p
     throw new BadRequestError('Payment amount must be greater than 0', null, 'INVALID_PAYMENT_AMOUNT');
   }
 
-  if (payment_type === 'dp' && numericAmount < config.businessRules.minDpAmount) {
+  const totalAmount = Number(booking.total_amount);
+  const effectiveMinDp =
+    totalAmount > 0 && totalAmount < config.businessRules.minDpAmount
+      ? Math.min(totalAmount, Math.max(50000, Math.ceil(totalAmount * 0.5)))
+      : config.businessRules.minDpAmount;
+
+  if (payment_type === 'dp' && numericAmount < effectiveMinDp) {
     throw new BadRequestError(
-      `Minimum DP is Rp${config.businessRules.minDpAmount.toLocaleString('id-ID')}`,
+      `Minimum DP is Rp${effectiveMinDp.toLocaleString('id-ID')}`,
       null,
       'MIN_DP_NOT_MET'
     );

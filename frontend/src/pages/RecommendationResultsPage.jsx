@@ -12,12 +12,13 @@ import {
 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import BookingStepper from '../components/common/BookingStepper';
+import AiRecommendationShelves from '../components/common/AiRecommendationShelves';
 
 const ITEMS_PER_PAGE = 4; // 2x2 grid per page so user never has to scroll endlessly
 
 export default function RecommendationResultsPage() {
   const navigate = useNavigate();
-  const { recommendationResult, setSelectedConfig } = useCatering();
+  const { recommendationResult, setSelectedConfig, trackAiClick } = useCatering();
   const listTopRef = useRef(null);
 
   const withinBudgetList = useMemo(
@@ -148,6 +149,7 @@ export default function RecommendationResultsPage() {
   };
 
   const handleSelectConfiguration = (config) => {
+    trackAiClick(config.title);
     setSelectedConfig({
       ...config,
       event_summary,
@@ -226,6 +228,20 @@ export default function RecommendationResultsPage() {
             <p className="opacity-90 mt-0.5">{message}</p>
           </div>
         </div>
+
+        {/* AI 3-Shelf Recommendations aligned with Katalog 2027 */}
+        <AiRecommendationShelves
+          seedItems={paginatedItems.slice(0, 1).map((i) => i.title)}
+          actionLabel="Lihat di Katalog"
+          onSelectItem={(item) => {
+            const nameLower = String(item.nama_item || '').toLowerCase();
+            if (nameLower.includes('intimate') || nameLower.includes('silver') || nameLower.includes('gold')) {
+              navigate('/wedding-package');
+            } else {
+              navigate('/menu');
+            }
+          }}
+        />
 
         {/* ANCHOR FOR PAGINATION SCROLL */}
         <div ref={listTopRef} className="scroll-mt-24 space-y-5">

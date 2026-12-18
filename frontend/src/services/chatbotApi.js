@@ -1,4 +1,5 @@
 import axios from 'axios';
+import api from './api';
 import { calculateEstimatedAttendees } from './recommendationEngine';
 
 export const CHATBOT_PERSONA = {
@@ -212,38 +213,45 @@ function generateLocalReply(rawMessage, catalog = {}) {
  * falling back cleanly to local catalog-aware responder.
  */
 export async function sendChatbotMessage({ message, history = [], catalog = {} }) {
-  if (AI_ENDPOINT) {
-    try {
-      const res = await axios.post(
-        AI_ENDPOINT,
-        {
-          message,
-          session_id: getOrCreateSessionId(),
-          history: history.slice(-10).map((m) => ({
-            role: m.sender === 'user' ? 'user' : 'assistant',
-            content: m.text,
-          })),
-        },
-        {
+  let clickedItems = [];
+  try {
+    const saved = sessionStorage.getItem('rc_ai_clicked_items');
+    if (saved) clickedItems = JSON.parse(saved);
+  } catch {
+    clickedItems = [];
+  }
+
+  const payload = {
+    message,
+    session_id: getOrCreateSessionId(),
+    clicked_items: Array.isArray(clickedItems) ? clickedItems : [],
+    history: history.slice(-10).map((m) => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: m.text,
+    })),
+  };
+
+  try {
+    const res = AI_ENDPOINT
+      ? await axios.post(AI_ENDPOINT, payload, {
           headers: { 'Content-Type': 'application/json' },
           timeout: 20000,
-        }
-      );
+        })
+      : await api.post('/ai/chat', payload, { timeout: 25000 });
 
-      const replyText = extractAiReplyText(res.data);
-      if (replyText) {
-        const actions = Array.isArray(res.data?.actions || res.data?.data?.actions)
-          ? res.data.actions || res.data.data.actions
-          : [];
-        return {
-          reply: replyText,
-          actions,
-          source: 'ai-api',
-        };
-      }
-    } catch {
-      // Fall back gracefully to local catalog knowledge if AI server is offline
+    const replyText = extractAiReplyText(res.data);
+    if (replyText) {
+      const actions = Array.isArray(res.data?.actions || res.data?.data?.actions)
+        ? res.data.actions || res.data.data.actions
+        : [];
+      return {
+        reply: replyText,
+        actions,
+        source: 'ai-api',
+      };
     }
+  } catch {
+    // Fall back gracefully to local catalog knowledge if AI server is offline
   }
 
   // Slight natural typing delay (350ms) for local mode so interaction feels smooth and natural
@@ -255,5 +263,5 @@ export async function sendChatbotMessage({ message, history = [], catalog = {} }
 }
 
 export function isAiEndpointConfigured() {
-  return Boolean(AI_ENDPOINT);
+  return true;
 }

@@ -113,7 +113,7 @@ export default function CalendarPage() {
   return (
     <div className="py-10 sm:py-12 bg-surface-container-low min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {isFromFlow && <BookingStepper currentStep={3} />}
+        {isFromFlow && <BookingStepper currentStep={4} />}
 
         {/* Header */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
@@ -353,11 +353,11 @@ export default function CalendarPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleChoosePackageWithDate('/packages')}
+                        onClick={() => handleChoosePackageWithDate('/menu')}
                         className="w-full py-2.5 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high border border-slate-border text-primary font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                       >
                         <Package className="w-4 h-4 text-gold-dark" />
-                        <span>Atau Pilih Paket Bundling All-In</span>
+                        <span>Atau Pilih &amp; Susun Paket di Katalog</span>
                       </button>
                     </div>
                   )}

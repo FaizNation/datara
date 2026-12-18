@@ -16,11 +16,21 @@ const refreshTokenSchema = z.object({
   refresh_token: z.string().min(10, 'refresh_token is required'),
 });
 
+const addonItemSchema = z.object({
+  menu_id: z.number().int().positive().nullable().optional(),
+  package_code: z.string().trim().max(20).nullable().optional(),
+  name: z.string().trim().max(150).optional(),
+  qty: z.number().int().positive(),
+});
+
 const pricingCalculateSchema = z.object({
   event_type: z.string().trim().min(1),
   invitation_quantity: z.number().int(),
   mode: z.enum(['custom', 'recommendation', 'bundle']).optional().default('custom'),
   bundle_id: z.number().int().positive().nullable().optional(),
+  package_code: z.string().trim().max(20).nullable().optional(),
+  package_quantity: z.number().int().positive().nullable().optional(),
+  addons: z.array(addonItemSchema).optional().default([]),
   custom_bundle_items: z.array(z.any()).nullable().optional(),
   items: z
     .array(
@@ -51,6 +61,9 @@ const createBookingSchema = z.object({
   budget: z.number().positive(),
   configuration_type: z.enum(['recommendation', 'custom', 'bundle']).optional().default('custom'),
   bundle_id: z.number().int().positive().nullable().optional(),
+  package_code: z.string().trim().max(20).nullable().optional(),
+  package_quantity: z.number().int().positive().nullable().optional(),
+  addons: z.array(addonItemSchema).optional().default([]),
   recommendation_rule_id: z.number().int().positive().nullable().optional(),
   custom_bundle_items: z.array(z.any()).nullable().optional(),
   client_total_amount: z.number().nonnegative().nullable().optional(),
