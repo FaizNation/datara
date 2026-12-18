@@ -1,3 +1,13 @@
+---
+title: Reza Catering Backend
+emoji: 🍽️
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Reza Catering — Backend API Documentation & Contract
 
 Backend REST API menggunakan **Express.js**, **Sequelize ORM**, dan **MySQL** untuk sistem pemesanan dan rekomendasi **Reza Catering**.
