@@ -1,6 +1,13 @@
 # AI Service — Rekomendasi Click-Item & Chatbot RAG Reza Catering
 
-REST API Flask untuk rekomendasi item berdasarkan klik pengguna (session-based hybrid, content-based, dan co-occurrence) serta chatbot Q&A berbasis RAG (FAISS + sentence-transformers lokal + Gemini API untuk generation). Artefak model `recommender_click_item.joblib` dan indeks RAG dimuat satu kali saat startup.
+REST API Flask untuk rekomendasi item berdasarkan klik pengguna (session-based hybrid, content-based, dan co-occurrence) serta chatbot Q&A berbasis RAG (FAISS + sentence-transformers lokal + Gemini via Vertex AI untuk generation). Artefak model `recommender_click_item.joblib` dan indeks RAG dimuat satu kali saat startup.
+
+## Live Deployment (Google Cloud Run)
+
+- **Base URL:** `https://reza-catering-ai-50141537493.asia-southeast2.run.app`
+- **Health Check:** `https://reza-catering-ai-50141537493.asia-southeast2.run.app/api/health`
+- **Swagger UI (Interaktif):** `https://reza-catering-ai-50141537493.asia-southeast2.run.app/apidocs/`
+- **OpenAPI Spec JSON:** `https://reza-catering-ai-50141537493.asia-southeast2.run.app/apispec_1.json`
 
 ## Latar Belakang & Permasalahan
 
@@ -23,7 +30,7 @@ REST API Flask untuk rekomendasi item berdasarkan klik pengguna (session-based h
 | Fitur | Endpoint | Pendekatan |
 |---|---|---|
 | Rekomendasi click-item 3 rak | `POST`/`GET /api/recommendations` | Hybrid content-based + co-occurrence + popularitas, dengan session reranking |
-| Chatbot Q&A katalog & FAQ | `POST /api/chat` | RAG: sentence-transformers + FAISS + Gemini 2.5 Flash |
+| Chatbot Q&A katalog & FAQ | `POST /api/chat` | RAG: sentence-transformers + FAISS + Gemini 3.5 Flash Lite (Vertex AI) |
 
 ## Dataset & Sumber Data
 
@@ -42,7 +49,7 @@ Catatan sumber dan keterbatasan:
 - Notebook terbaru (`sistem_rekomendasi_click_item_reza_catering.ipynb`) membaca `booking_items_final.csv` dari branch `data-science` dan menggabungkan 5 tabel katalog 2027; artefak `recommender_click_item.joblib` mencatat `metadata.interaction_file = "booking_items_final.csv"` dan `metadata.catalog_period = "2027"`.
 - Kamus data seluruh tabel tersedia untuk tim lain di `data-science/data_dictionary/DATA_DICTIONARY.md` dan `data-science/data_dictionary/data_dictionary.csv`.
 - 7 dokumen FAQ (jam operasional, cara pemesanan, minimal order, kebijakan H-7/kuota, area layanan, pembayaran DP, perubahan/pembatalan) disusun tim AI dari informasi layanan Reza Catering dan ditulis di `scripts/build_rag_index.py`.
-- Library dan model: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face), `faiss-cpu`, `google-genai` + `gemini-2.5-flash` (Vertex AI), Flask, pandas/numpy/scikit-learn/scipy/joblib — daftar lengkap di `requirements.txt`.
+- Library dan model: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face), `faiss-cpu`, `google-genai` + `gemini-3.5-flash-lite` (Vertex AI, `GOOGLE_CLOUD_LOCATION=global`), Flask, pandas/numpy/scikit-learn/scipy/joblib - daftar lengkap di `requirements.txt`.
 - Harga dan ketersediaan menu mengikuti *snapshot* katalog, bukan data real-time.
 
 ## Data Understanding & Visualisasi
@@ -56,11 +63,11 @@ Ringkasan eksplorasi notebook (`sistem_rekomendasi_click_item_reza_catering.ipyn
 
 Grafik eksplorasi (dihasilkan notebook dari dataset yang sama):
 
-![Distribusi kelompok dan sub-kategori katalog](img/Visualisasi%20Katalog%20Menu.png)
+![Distribusi kelompok dan sub-kategori katalog](./img/Visualisasi%20Katalog%20Menu.png)
 
-![Distribusi status booking dan jumlah item per booking](img/Visualisasi%20Perilaku%20Transaksi.png)
+![Distribusi status booking dan jumlah item per booking](./img/Visualisasi%20Perilaku%20Transaksi.png)
 
-![Sebaran harga katalog dan 15 item paling sering dipesan](img/Visualisasi%20Sebaran%20Harga%20Katalog%20%26%2015%20Item%20Paling%20Sering%20Dipesan.png)
+![Sebaran harga katalog dan 15 item paling sering dipesan](./img/Visualisasi%20Sebaran%20Harga%20Katalog%20%26%2015%20Item%20Paling%20Sering%20Dipesan.png)
 
 ## Model & Preprocessing
 
@@ -90,7 +97,7 @@ Protokol: *leave-one-out* per `booking_id` pada test set (20% transaksi terbaru;
 | Item-to-Item Co-occ Only | **0.1750** | **0.2750** | **0.2333** | **0.1925** |
 | Hybrid Tuned (0.15/0.75/0.10) | 0.0750 | 0.1750 | 0.1458 | 0.1123 |
 
-![Perbandingan kinerja model rekomendasi](img/grafik_perbandingan_model.png)
+![Perbandingan kinerja model rekomendasi](./img/grafik_perbandingan_model.png)
 
 **Alasan pemilihan model:** artefak produksi memakai **Hybrid Tuned (α=0.15, β=0.75, γ=0.10)** karena beberapa pertimbangan:
 
@@ -117,7 +124,7 @@ Grid tuning bobot co-occurrence (`β`) dengan `α = 0,90 − β` dan `γ = 0,10`
 | 0.15 | 0.75 | 0.0750 | 0.1750 | 0.1458 | 0.1123 |
 | 0.00 | 0.90 | 0.2000 | 0.2750 | 0.2333 | 0.2162 |
 
-![Pengaruh tuning bobot co-occurrence vs content-based](img/grafik_tuning_bobot.png)
+![Pengaruh tuning bobot co-occurrence vs content-based](./img/grafik_tuning_bobot.png)
 
 **Pengaruh tuning:** menaikkan β dari 0,30 ke 0,75 menaikkan Hit@5 dari 0 ke 0,175 dan MRR@10 dari 0 ke 0,1123; pada β = 0,90 semua metrik tertinggi (MRR@10 0,2162) tetapi α = 0 menghilangkan sinyal content-based sama sekali. Karena itu β = 0,75 dipilih sebagai kompromi: mengorbankan sebagian skor offline (MRR@10 0,2162 → 0,1123 pada sampel kecil 40 booking) untuk mempertahankan 15% sinyal konten pada rekomendasi hybrid, sehingga item baru tetap dapat muncul.
 
@@ -231,7 +238,7 @@ GOOGLE_CLOUD_PROJECT=id-project-google-cloud-anda
 GOOGLE_CLOUD_LOCATION=global
 GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 ```
-Letakkan file Service Account di `ai/reza-catering-f9c50d44cc8d.json`, atau set `GCP_KEY_FILE` ke path file Anda. Compose akan me-mount file tersebut **read-only** ke `/secrets/gcp-key.json` dan mengisi `GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-key.json`. File kredensial tidak pernah disalin ke image.
+Letakkan file Service Account di `ai/service-account-key.json`, atau set `GCP_KEY_FILE` ke path file Anda. Compose akan me-mount file tersebut **read-only** ke `/secrets/gcp-key.json` dan mengisi `GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-key.json`. File kredensial tidak pernah disalin ke image.
 
 **Alternatif tanpa kredensial GCP — Gemini API key**:
 ```env
@@ -260,8 +267,10 @@ Hentikan dengan `docker compose down`. Healthcheck container memanggil `http://l
 
 ```bash
 curl http://localhost:5000/api/health
-# Swagger UI: http://localhost:5000/apidocs/
-# Spec JSON : http://localhost:5000/apispec_1.json
+# Swagger UI lokal    : http://localhost:5000/apidocs/
+# OpenAPI JSON lokal  : http://localhost:5000/apispec_1.json
+# Swagger UI produksi : https://reza-catering-ai-50141537493.asia-southeast2.run.app/apidocs/
+# OpenAPI JSON produksi: https://reza-catering-ai-50141537493.asia-southeast2.run.app/apispec_1.json
 
 curl -X POST http://localhost:5000/api/recommendations \
   -H "Content-Type: application/json" \
@@ -285,6 +294,10 @@ gcloud builds submit --tag gcr.io/PROJECT_ID/reza-catering-ai .
 gcloud run deploy reza-catering-ai \
   --image gcr.io/PROJECT_ID/reza-catering-ai \
   --region asia-southeast2 \
+  --memory 2Gi \
+  --cpu 2 \
+  --min-instances 0 \
+  --max-instances 2 \
   --service-account NAMA-SA@PROJECT_ID.iam.gserviceaccount.com \
   --set-env-vars "GOOGLE_CLOUD_PROJECT=PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,GEMINI_CHAT_MODEL=gemini-3.5-flash-lite,USE_VERTEX_AI=true,GOOGLE_GENAI_USE_VERTEXAI=True" \
   --allow-unauthenticated
@@ -293,7 +306,7 @@ gcloud run deploy reza-catering-ai \
 Catatan Cloud Run:
 - **Jangan** set `GOOGLE_APPLICATION_CREDENTIALS` dan jangan menyertakan file JSON di image. Cukup tempelkan Service Account ke service Cloud Run; Application Default Credentials akan dipakai otomatis.
 - `PORT` diisi otomatis oleh Cloud Run dan sudah dihormati oleh `CMD`.
-- Sesuaikan memori (disarankan minimal 2 GiB) dan timeout request bila perlu; model embedding dan RAG dimuat sekali saat startup.
+- Konfigurasi deploy aktif: `--region asia-southeast2`, `--memory 2Gi`, `--cpu 2`, `--min-instances 0`, dan `--max-instances 2`.
 - Build dilakukan dari folder `ai/`, sehingga `data-science/` tidak ikut dalam build context. Pastikan ketiga artefak di `ai/artifacts/` sudah ada sebelum build.
 
 ## Konfigurasi
@@ -316,12 +329,13 @@ Salin `ai/.env.example` menjadi `ai/.env`, lalu isi sesuai mode autentikasi.
 
 ```env
 USE_VERTEX_AI=true
+GOOGLE_GENAI_USE_VERTEXAI=True
 GOOGLE_CLOUD_PROJECT=id-project-google-cloud-anda
-GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_CLOUD_LOCATION=global
 # Opsional: path file Service Account JSON.
 # Kosongkan jika sudah login lewat `gcloud auth application-default login`.
 GOOGLE_APPLICATION_CREDENTIALS=
-GEMINI_CHAT_MODEL=gemini-2.5-flash
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 ```
 
 Jika memakai Service Account, unduh file JSON-nya lalu isi path absolutnya di `GOOGLE_APPLICATION_CREDENTIALS`. Pola `*service-account*.json`, `*service_account*.json`, `*credentials*.json`, `*-sa-key.json`, dan `*reza-catering*.json` sudah masuk `.gitignore` — jangan pernah commit file kunci tersebut.
@@ -331,7 +345,7 @@ Jika memakai Service Account, unduh file JSON-nya lalu isi path absolutnya di `G
 ```env
 USE_VERTEX_AI=false
 GEMINI_API_KEY=isi_api_key_gemini_anda
-GEMINI_CHAT_MODEL=gemini-2.5-flash
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 ```
 
 **Umum (kedua mode)**:
@@ -350,6 +364,13 @@ Embedding selalu memakai model lokal `sentence-transformers`; Vertex AI / Gemini
 File `ai/.env` sudah masuk `.gitignore` dan tidak boleh di-commit.
 
 ## Kontrak API
+
+### Dokumentasi API (Swagger UI)
+
+| Lingkungan | Swagger UI | OpenAPI Spec JSON |
+|---|---|---|
+| Lokal | http://localhost:5000/apidocs/ | http://localhost:5000/apispec_1.json |
+| Produksi (Google Cloud Run) | https://reza-catering-ai-50141537493.asia-southeast2.run.app/apidocs/ | https://reza-catering-ai-50141537493.asia-southeast2.run.app/apispec_1.json |
 
 Kontrak disepakati bersama tim Full-stack; frontend memanggil API lewat `frontend/src/api.js` (`VITE_API_URL`, default `http://localhost:5000`) dan layanan Gen AI hanya diakses backend.
 
@@ -544,7 +565,7 @@ pytest ai/tests/test_rag_guardrails.py -s
 
 Skrip mengirim 10 pertanyaan di luar konteks (coding, politik, diet, cuaca, sains, saham, kesehatan, puisi, hiburan, machine learning) dan menandai `PASS` bila jawaban menolak dengan sopan sekaligus mengarahkan kembali ke layanan katering. Jika kredensial Gemini/Vertex AI atau indeks RAG belum siap, status dicetak `SKIP`.
 
-**Hasil pengujian (17 Desember 2026, Gemini 2.5 Flash via Vertex AI): 10/10 PASS.**
+**Hasil pengujian (17 Desember 2026, `gemini-3.5-flash-lite` via Vertex AI, `GOOGLE_CLOUD_LOCATION=global`): 10/10 PASS.**
 
 | No | Pertanyaan di luar konteks | Status | Jawaban (ringkas) |
 |---|---|---|---|
