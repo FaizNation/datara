@@ -35,6 +35,7 @@ export default function MenuPage() {
     preferredDate,
     setSelectedConfig,
     services,
+    jogloMenus,
     packages2027,
     snackBox2027,
     trackAiClick,
@@ -248,6 +249,15 @@ export default function MenuPage() {
             if (matchedSnack) {
               setAddonSubTab('snack');
               setSearchParams({ tab: 'Tambahan' });
+              return;
+            }
+            const isJogloItem =
+              jogloMenus.some((j) => j.name.toLowerCase() === nameLower) ||
+              String(item.kategori || '').toLowerCase().includes('joglo');
+            if (isJogloItem) {
+              navigate(
+                `/recommendation?menuName=${encodeURIComponent(item.nama_item)}&serviceType=joglo`
+              );
               return;
             }
             setSearchParams({ tab: 'Tambahan' });

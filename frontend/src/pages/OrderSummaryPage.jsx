@@ -13,7 +13,7 @@ import {
 
 export default function OrderSummaryPage() {
   const navigate = useNavigate();
-  const { catalogDraft, preferredDate, setSelectedConfig, services } = useCatering();
+  const { catalogDraft, preferredDate, setPreferredDate, setSelectedConfig, services } = useCatering();
 
   const packageCode = catalogDraft?.packageCode;
   const resolved = packageCode ? getResolvedPackageStructure(packageCode) : null;
@@ -153,15 +153,34 @@ export default function OrderSummaryPage() {
         </h1>
 
         {/* Preferred Date & Pax Strip */}
-        <div className="bg-surface-container border border-slate-border rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div className="bg-surface-container border border-slate-border rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <span className="inline-flex items-center gap-2 font-semibold text-primary font-sans tabular-nums">
-            <Calendar className="w-4 h-4 text-gold-dark" />
+            <Calendar className="w-4 h-4 text-gold-dark shrink-0" />
             <span>
               {preferredDate
-                ? `${preferredDate} — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`
-                : `Tanggal acara dipilih di langkah berikutnya — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`}
+                ? `Tanggal Pilihan Sebelumnya: ${preferredDate} — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`
+                : `Tanggal Acara: Belum dipilih (akan dipilih di langkah berikutnya) — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`}
             </span>
           </span>
+
+          {preferredDate && (
+            <div className="flex items-center gap-3 text-xs font-semibold shrink-0">
+              <Link
+                to="/calendar"
+                state={{ fromFlow: true }}
+                className="text-primary hover:text-gold-dark underline underline-offset-2"
+              >
+                Ubah Tanggal
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPreferredDate('')}
+                className="text-rose-700 hover:text-rose-800 underline underline-offset-2 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Paket Section */}

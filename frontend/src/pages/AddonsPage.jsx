@@ -22,7 +22,7 @@ export default function AddonsPage() {
   const [jogloPriceFilter, setJogloPriceFilter] = useState('all');
   const [hasWarnedOverLimit, setHasWarnedOverLimit] = useState(false);
 
-  const pkg = getPackageByCode(catalogDraft?.packageCode || 'P01');
+  const pkg = catalogDraft?.packageCode ? getPackageByCode(catalogDraft.packageCode) : null;
   const resolved = pkg ? getResolvedPackageStructure(pkg.code) : null;
   const hasSelectableMenus = (resolved?.selectableComponents?.length || 0) > 0;
   const addons = catalogDraft?.addons || {};
@@ -131,6 +131,35 @@ export default function AddonsPage() {
     }
     navigate('/menu/ringkasan');
   };
+
+  if (!pkg) {
+    return (
+      <div className="py-16 bg-surface-container-low min-h-screen flex items-center justify-center px-4">
+        <div className="bg-white border border-slate-border rounded-xl p-8 max-w-md w-full text-center space-y-4">
+          <h2 className="font-serif text-2xl font-bold text-primary">
+            Pilih Paket Utama Terlebih Dahulu
+          </h2>
+          <p className="text-sm text-slate-muted">
+            Menu Pondok Joglo hanya dapat dipesan bersama paket utama. Silakan pilih paket di katalog atau melalui form kebutuhan acara.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+            <Link
+              to="/recommendation"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold"
+            >
+              Isi Kebutuhan Acara
+            </Link>
+            <Link
+              to="/menu"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-border text-primary text-sm font-semibold hover:bg-surface-container"
+            >
+              Lihat Katalog Menu
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface-container-low min-h-screen flex flex-col justify-between">

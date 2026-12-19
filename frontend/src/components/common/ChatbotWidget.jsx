@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   MessageCircle,
   Send,
@@ -44,6 +44,11 @@ function createInitialMessages() {
 }
 
 export default function ChatbotWidget() {
+  const { pathname } = useLocation();
+  const hasStickyBottomBar =
+    pathname.startsWith('/menu/susun') ||
+    pathname === '/menu/tambahan' ||
+    pathname === '/menu/ringkasan';
   const { services, jogloMenus, bundles, faqs } = useCatering();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -165,7 +170,11 @@ export default function ChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] print:hidden">
+    <div
+      className={`fixed right-4 sm:right-5 z-[70] print:hidden transition-all ${
+        hasStickyBottomBar ? 'bottom-24' : 'bottom-5'
+      }`}
+    >
       {/* EXPANDED CHAT WINDOW */}
       {isOpen && (
         <div

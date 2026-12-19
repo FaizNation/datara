@@ -172,8 +172,9 @@ export default function CustomizeMenuPage() {
   const unpickedCategories = selectableComponents.filter(
     (c) => (selections[c.id]?.length || 0) === 0
   );
+  const packageSubtotal = (Number(quantity) || 0) * Number(pkg?.price || 0);
 
-  const handleNextToAddons = () => {
+  const validateAndNavigate = (targetPath) => {
     const qtyNum = Number(quantity) || 0;
     if (qtyNum < pkg.min_order) {
       showFeedback({
@@ -193,12 +194,14 @@ export default function CustomizeMenuPage() {
       return;
     }
 
-    navigate('/menu/tambahan');
+    navigate(targetPath);
   };
 
+  const handleNextToAddons = () => validateAndNavigate('/menu/tambahan');
+
   return (
-    <div className="py-8 sm:py-10 bg-surface-container-low min-h-screen">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="bg-surface-container-low min-h-screen flex flex-col justify-between">
+      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         {/* Unified 5-Step Progress */}
         <BookingStepper currentStep={2} packageCode={pkg.code} />
 
@@ -207,18 +210,20 @@ export default function CustomizeMenuPage() {
           <span className="pb-3 font-semibold text-primary border-b-2 border-primary -mb-px">
             Menu
           </span>
-          <Link
-            to="/menu/tambahan"
-            className="pb-3 text-slate-muted hover:text-primary transition-colors"
+          <button
+            type="button"
+            onClick={() => validateAndNavigate('/menu/tambahan')}
+            className="pb-3 text-slate-muted hover:text-primary transition-colors cursor-pointer"
           >
             Tambahan
-          </Link>
-          <Link
-            to="/menu/ringkasan"
-            className="pb-3 text-slate-muted hover:text-primary transition-colors"
+          </button>
+          <button
+            type="button"
+            onClick={() => validateAndNavigate('/menu/ringkasan')}
+            className="pb-3 text-slate-muted hover:text-primary transition-colors cursor-pointer"
           >
             Ringkasan
-          </Link>
+          </button>
         </div>
 
         {/* Page Title & Quick Auto-Fill */}
@@ -465,6 +470,30 @@ export default function CustomizeMenuPage() {
               </button>
             </div>
           </aside>
+        </div>
+      </div>
+
+      {/* Sticky Bottom Action Bar on Mobile/Tablet (matches Tambahan & Ringkasan) */}
+      <div className="sticky bottom-0 z-30 w-full bg-white border-t border-slate-border shadow-md lg:hidden">
+        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] text-slate-muted block">
+              {unpickedCategories.length > 0
+                ? `${unpickedCategories.length} kategori belum dipilih`
+                : 'Semua kategori lengkap'}
+            </span>
+            <span className="font-sans tabular-nums text-lg font-extrabold text-primary truncate block">
+              Rp{packageSubtotal.toLocaleString('id-ID')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleNextToAddons}
+            className="h-11 px-5 rounded-lg bg-primary hover:bg-navy-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+          >
+            <span>Lanjut ke Tambahan</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>
