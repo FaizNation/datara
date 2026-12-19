@@ -154,17 +154,17 @@ export default function WeddingPackagePage() {
             Bandingkan tiga tingkatan paket pernikahan resmi Reza Catering (<strong className="text-primary">Intimate, Silver, dan Gold</strong>). Paket bersifat <strong className="text-primary">All-In Tetap</strong> (tidak berlaku kombinasi/susun menu), sehingga setelah memilih Paket A atau B Anda langsung diarahkan ke pilih tanggal atau formulir pengajuan DP.
           </p>
 
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm">
             <Link
               to="/menu/bandingkan?group=Paket+Bundling"
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-navy-dark via-primary to-navy-dark hover:brightness-110 border border-gold-dark/70 text-gold-light font-semibold shadow-md hover:shadow-lg transition-all"
             >
-              <Scale className="w-4 h-4 text-gold-dark" />
+              <Scale className="w-4 h-4 text-gold-light" />
               <span>Bandingkan Tabel Wedding Package</span>
             </Link>
             <Link
               to="/recommendation"
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-surface-container border border-primary/40 text-primary font-semibold shadow-sm hover:shadow transition-all"
             >
               <Sparkles className="w-4 h-4 text-gold-dark" />
               <span>Cari Paket Sesuai Anggaran</span>
