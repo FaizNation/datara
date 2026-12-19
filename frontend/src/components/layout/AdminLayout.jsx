@@ -11,6 +11,8 @@ import {
   ChevronRight,
   ClipboardList,
   Store,
+  Users,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 
@@ -30,6 +32,8 @@ export default function AdminLayout() {
     { label: 'Paket Katalog 2027', to: '/admin/services', icon: DollarSign },
     { label: 'Menu Joglo & Snack Box', to: '/admin/menus', icon: UtensilsCrossed },
     { label: 'Wedding Package 2027', to: '/admin/bundles', icon: Layers },
+    { label: 'Aturan Rekomendasi', to: '/admin/rules', icon: SlidersHorizontal },
+    { label: 'Manajemen User', to: '/admin/users', icon: Users },
   ];
 
   const handleLogout = async () => {

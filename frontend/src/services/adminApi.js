@@ -178,3 +178,55 @@ export async function deleteAdminPackage(id) {
   const res = await api.delete(`/admin/packages/${id}`);
   return res.data?.data;
 }
+
+// 9. Package Menu Options CRUD (/api/admin/package-menu-options)
+export async function fetchAdminPackageMenuOptions(params = {}) {
+  const res = await api.get('/admin/package-menu-options', {
+    params: { limit: 200, ...params },
+  });
+  return {
+    options: res.data?.data || [],
+    meta: res.data?.meta,
+  };
+}
+
+export async function createAdminPackageMenuOption(payload) {
+  const res = await api.post('/admin/package-menu-options', payload);
+  return res.data?.data;
+}
+
+export async function updateAdminPackageMenuOption(id, payload) {
+  const res = await api.patch(`/admin/package-menu-options/${id}`, payload);
+  return res.data?.data;
+}
+
+export async function deleteAdminPackageMenuOption(id) {
+  const res = await api.delete(`/admin/package-menu-options/${id}`);
+  return res.data?.data;
+}
+
+// 10. Users CRUD (/api/admin/users)
+export async function fetchAdminUsers(params = {}) {
+  const res = await api.get('/admin/users', {
+    params: { limit: 50, ...params },
+  });
+  return {
+    users: res.data?.data || [],
+    meta: res.data?.meta,
+  };
+}
+
+export async function createAdminUser(payload) {
+  const res = await api.post('/admin/users', payload);
+  return res.data?.data;
+}
+
+export async function updateAdminUser(id, payload) {
+  const res = await api.patch(`/admin/users/${id}`, payload);
+  return res.data?.data;
+}
+
+export async function deleteAdminUser(id) {
+  const res = await api.delete(`/admin/users/${id}`);
+  return res.data?.data;
+}

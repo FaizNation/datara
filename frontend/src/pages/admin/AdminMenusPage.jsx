@@ -5,6 +5,9 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
+  Search,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import { getApiErrorMessage } from '../../services/api';
@@ -22,6 +25,12 @@ export default function AdminMenusPage() {
   } = useCatering();
 
   const [filterService, setFilterService] = useState('all'); // 'all' | 'joglo' | 'snack_box'
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all'); // 'all' | 'active' | 'inactive'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -140,10 +149,26 @@ export default function AdminMenusPage() {
   };
 
   const catalog2027Menus = adminMenus.filter((m) => m.service?.code !== 'prasmanan');
-  const displayedMenus = catalog2027Menus.filter((m) => {
-    if (filterService === 'all') return true;
-    return m.service?.code === filterService;
-  });
+  const displayedMenus = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return catalog2027Menus.filter((m) => {
+      if (filterService !== 'all' && m.service?.code !== filterService) return false;
+      if (filterCategory !== 'all' && String(m.category_id || m.category?.id || '') !== filterCategory) {
+        return false;
+      }
+      if (filterStatus === 'active' && m.is_active === false) return false;
+      if (filterStatus === 'inactive' && m.is_active !== false) return false;
+      if (q) {
+        const hay = `${m.name || ''} ${m.description || ''} ${m.category?.name || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [catalog2027Menus, filterService, filterCategory, filterStatus, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(displayedMenus.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedMenus = displayedMenus.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -187,32 +212,84 @@ export default function AdminMenusPage() {
         </div>
       )}
 
-      {/* Service Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {[
-          { key: 'all', label: `Semua Menu 2027 (${catalog2027Menus.length})` },
-          {
-            key: 'joglo',
-            label: `Gubokan Joglo (${catalog2027Menus.filter((m) => m.service?.code === 'joglo').length})`,
-          },
-          {
-            key: 'snack_box',
-            label: `Kue & Snack Box (${catalog2027Menus.filter((m) => m.service?.code === 'snack_box').length})`,
-          },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setFilterService(tab.key)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              filterService === tab.key
-                ? 'bg-primary text-white'
-                : 'bg-white border border-slate-border text-slate-muted hover:text-primary'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Service Filter Tabs + Search & Additional Filters */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: 'all', label: `Semua Menu 2027 (${catalog2027Menus.length})` },
+            {
+              key: 'joglo',
+              label: `Gubokan Joglo (${catalog2027Menus.filter((m) => m.service?.code === 'joglo').length})`,
+            },
+            {
+              key: 'snack_box',
+              label: `Kue & Snack Box (${catalog2027Menus.filter((m) => m.service?.code === 'snack_box').length})`,
+            },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setFilterService(tab.key);
+                setCurrentPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                filterService === tab.key
+                  ? 'bg-primary text-white'
+                  : 'bg-white border border-slate-border text-slate-muted hover:text-primary'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-white border border-slate-border rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Cari nama menu, kategori, atau deskripsi..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-border text-xs outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={filterCategory}
+              onChange={(e) => {
+                setFilterCategory(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-3 py-2 rounded-lg border border-slate-border bg-white text-xs font-semibold text-primary outline-none focus:border-primary"
+            >
+              <option value="all">Semua Kategori</option>
+              {categories.map((c) => (
+                <option key={c.id} value={String(c.id)}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={filterStatus}
+              onChange={(e) => {
+                setFilterStatus(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-3 py-2 rounded-lg border border-slate-border bg-white text-xs font-semibold text-primary outline-none focus:border-primary"
+            >
+              <option value="all">Semua Status</option>
+              <option value="active">Aktif</option>
+              <option value="inactive">Nonaktif</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       {/* ADD / EDIT FORM */}
@@ -350,54 +427,90 @@ export default function AdminMenusPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {displayedMenus.map((item) => {
-                return (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="py-3 px-4 font-bold text-primary">{item.name}</td>
-                    <td className="py-3 px-4">{item.service?.name || '-'}</td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]">
-                        {item.category?.name || '-'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 font-sans tabular-nums font-bold text-primary">
-                      Rp{Number(item.price_per_portion || 0).toLocaleString('id-ID')}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          item.is_active !== false
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        {item.is_active !== false ? 'Aktif' : 'Nonaktif'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-slate-muted max-w-xs truncate">{item.description}</td>
-                    <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleEditClick(item)}
-                        className="p-1 hover:text-primary rounded text-slate-500 cursor-pointer"
-                        title="Edit Menu & Foto"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item)}
-                        className="p-1 hover:text-rose-600 rounded text-slate-400 cursor-pointer"
-                        title="Hapus Menu"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+              {paginatedMenus.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-muted">
+                    Tidak ada menu yang sesuai filter atau pencarian.
+                  </td>
+                </tr>
+              ) : (
+                paginatedMenus.map((item) => {
+                  return (
+                    <tr key={item.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-bold text-primary">{item.name}</td>
+                      <td className="py-3 px-4">{item.service?.name || '-'}</td>
+                      <td className="py-3 px-4">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]">
+                          {item.category?.name || '-'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-sans tabular-nums font-bold text-primary">
+                        Rp{Number(item.price_per_portion || 0).toLocaleString('id-ID')}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            item.is_active !== false
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {item.is_active !== false ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-muted max-w-xs truncate">{item.description}</td>
+                      <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(item)}
+                          className="p-1 hover:text-primary rounded text-slate-500 cursor-pointer"
+                          title="Edit Menu & Foto"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item)}
+                          className="p-1 hover:text-rose-600 rounded text-slate-400 cursor-pointer"
+                          title="Hapus Menu"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="px-4 py-3 bg-surface-container-low border-t border-slate-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-muted">
+          <span>
+            Menampilkan <strong>{paginatedMenus.length}</strong> dari{' '}
+            <strong>{displayedMenus.length}</strong> menu (Halaman {safePage} dari {totalPages})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-border bg-white text-primary font-semibold disabled:opacity-40 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-border bg-white text-primary font-semibold disabled:opacity-40 cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

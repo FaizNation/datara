@@ -195,7 +195,7 @@ export default function RecommendationResultsPage() {
             className="inline-flex items-center gap-2 text-sm text-slate-muted hover:text-primary transition-colors font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Ubah Data Simulasi Acara</span>
+            <span>Ubah Data Kebutuhan Acara</span>
           </Link>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">

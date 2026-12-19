@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Sparkles, Scale, Plus, Minus } from 'lucide-react';
+import { ArrowRight, Scale, Plus, Minus } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { DEFAULT_MENU_FALLBACK_IMAGE } from '../services/cateringApi';
 import AiRecommendationShelves from '../components/common/AiRecommendationShelves';
@@ -47,6 +47,13 @@ export default function MenuPage() {
 
   const handleChoosePackage = (pkg) => {
     trackAiClick(pkg.name);
+    if (pkg.group_name === 'Paket Prasmanan') {
+      navigate(
+        `/recommendation?menuId=${encodeURIComponent(pkg.code)}&menuName=${encodeURIComponent(pkg.name)}&serviceType=buffet`
+      );
+      return;
+    }
+
     const resolved = getResolvedPackageStructure(pkg.code);
     const defaultQty = pkg.min_order || 1;
     const initialSelections = {};
@@ -180,12 +187,12 @@ export default function MenuPage() {
           </p>
         </section>
 
-        {/* Category Tabs + Helper Links */}
-        <section className="space-y-4">
+        {/* Category Tabs + High-Contrast Compare Button */}
+        <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-border pb-2 md:pb-0">
           <div
             role="tablist"
             aria-label="Kategori Paket"
-            className="flex flex-wrap items-center gap-4 sm:gap-7 border-b border-slate-border"
+            className="flex flex-wrap items-center gap-4 sm:gap-7"
           >
             {PACKAGE_GROUP_TABS.map((tab) => {
               const isSelected = activeTab === tab.key;
@@ -208,24 +215,15 @@ export default function MenuPage() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {activeTab === 'Paket Prasmanan' && (
-              <Link
-                to="/menu/bandingkan?group=Paket+Prasmanan"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
-              >
-                <Scale className="w-4 h-4 text-gold-dark" />
-                <span>Bandingkan Paket Prasmanan</span>
-              </Link>
-            )}
+          {activeTab === 'Paket Prasmanan' && (
             <Link
-              to="/recommendation"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
+              to="/menu/bandingkan?group=Paket+Prasmanan"
+              className="self-start md:self-auto md:mb-1.5 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-navy-dark via-primary to-navy-dark hover:brightness-110 border border-gold-dark/70 text-gold-light font-semibold text-sm shadow-md hover:shadow-lg transition-all"
             >
-              <Sparkles className="w-4 h-4 text-gold-dark" />
-              <span>Cari paket sesuai anggaran</span>
+              <Scale className="w-4 h-4 text-gold-light" />
+              <span>Bandingkan Paket Prasmanan</span>
             </Link>
-          </div>
+          )}
         </section>
 
         {/* 1-Shelf AI Recommendation (Pilihan Populer -> Untuk Anda) */}

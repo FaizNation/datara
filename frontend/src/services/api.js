@@ -86,7 +86,7 @@ export function getApiErrorMessage(error, fallback = 'Terjadi kesalahan saat men
     return rawMessage;
   }
   if (error?.code === 'ERR_NETWORK') {
-    return 'Tidak dapat terhubung ke server backend. Pastikan server backend aktif di port 5000.';
+    return 'Tidak dapat terhubung ke server backend. Periksa koneksi internet, status server API, atau izin CORS.';
   }
   return error?.message || fallback;
 }

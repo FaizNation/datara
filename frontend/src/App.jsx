@@ -35,6 +35,7 @@ import AdminServicesPage from './pages/admin/AdminServicesPage';
 import AdminMenusPage from './pages/admin/AdminMenusPage';
 import AdminBundlesPage from './pages/admin/AdminBundlesPage';
 import AdminRulesPage from './pages/admin/AdminRulesPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 
 // Scroll to top on route change so every page loads cleanly from the top
 function ScrollToTop() {
@@ -98,6 +99,7 @@ export default function App() {
             <Route path="menus" element={<AdminMenusPage />} />
             <Route path="bundles" element={<AdminBundlesPage />} />
             <Route path="rules" element={<AdminRulesPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
           </Route>
 
           {/* Fallback route */}

@@ -4,7 +4,7 @@ import { Sparkles, Calendar, Utensils, ArrowRight, CheckCircle2, Star } from 'lu
 import { useCatering } from '../context/CateringContext';
 import StatusBadge from '../components/common/StatusBadge';
 import RevealOnScroll from '../components/common/RevealOnScroll';
-import { getResolvedPackageStructure, formatPackageUnit } from '../services/catalog2027Helper';
+import { PackageComparisonTable } from '../components/common/ComparePackagesModal';
 
 function computeUpcomingSaturday() {
   const d = new Date();
@@ -25,8 +25,7 @@ function computeUpcomingSaturday() {
 }
 
 export default function LandingPage() {
-  const { packages2027, checkDateAvailability } = useCatering();
-  const prasmanan2027 = packages2027.filter((p) => p.group_name === 'Paket Prasmanan');
+  const { checkDateAvailability } = useCatering();
   const [heroVisible, setHeroVisible] = useState(false);
   const [sampleWeekend] = useState(computeUpcomingSaturday);
 
@@ -67,7 +66,7 @@ export default function LandingPage() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-dark text-navy-dark font-sans font-semibold text-base px-7 py-3.5 rounded-lg shadow-lg hover:shadow-xl transition-all"
             >
               <Sparkles className="w-5 h-5 text-navy-dark" />
-              <span>Simulasi & Rekomendasi Pintar</span>
+              <span>Pesan Sekarang</span>
             </Link>
 
             <Link
@@ -341,7 +340,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-3xl font-bold text-primary">
-                Pilihan Paket Prasmanan Utama
+                Perbandingan Paket Prasmanan
               </h2>
             </div>
             <Link
@@ -353,61 +352,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {prasmanan2027.map((pkg) => {
-              const resolved = getResolvedPackageStructure(pkg.code);
-              const summaryLines = resolved?.summaryLines || [];
-              const fixedInclusions = resolved?.fixedInclusions || [];
-
-              return (
-                <div
-                  key={pkg.code}
-                  className="bg-white border border-slate-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                >
-                  <div className="p-5 space-y-3">
-                    <div className="flex items-center justify-between text-xs text-slate-muted">
-                      <span className="font-medium">Prasmanan 2027</span>
-                      <span className="font-sans tabular-nums">Min {pkg.min_order} Pax</span>
-                    </div>
-                    <h3 className="font-serif text-lg font-bold text-primary leading-snug">
-                      {pkg.name}
-                    </h3>
-                    <div className="text-2xl font-extrabold text-primary font-sans tabular-nums">
-                      Rp{Number(pkg.price).toLocaleString('id-ID')}
-                      <span className="text-xs font-normal text-slate-muted"> {formatPackageUnit(pkg.unit)}</span>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100">
-                      <p className="text-[11px] font-semibold text-primary mb-1.5">Pilihan &amp; Isi Paket:</p>
-                      <ul className="text-xs text-slate-muted space-y-1">
-                        {summaryLines.slice(0, 4).map((line, i) => (
-                          <li key={i} className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark shrink-0"></span>
-                            <span>{line.label}</span>
-                          </li>
-                        ))}
-                        {fixedInclusions.length > 0 && (
-                          <li className="text-[11px] text-primary/80 font-medium pt-0.5">
-                            + {fixedInclusions.join(', ')}
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-surface-container-low border-t border-slate-border">
-                    <Link
-                      to={`/menu/paket/${pkg.code}`}
-                      className="w-full inline-flex items-center justify-center gap-1 bg-primary hover:bg-navy-dark text-white text-xs font-medium py-2.5 rounded transition-colors"
-                    >
-                      <span>Lihat &amp; Susun Menu</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <PackageComparisonTable groupKey="Paket Prasmanan" />
         </section>
       </RevealOnScroll>
 

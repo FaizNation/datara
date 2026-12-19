@@ -35,6 +35,13 @@ export function PackageComparisonTable({ groupKey }) {
   });
 
   const handleChoosePackage = (pkg) => {
+    if (pkg.group_name === 'Paket Prasmanan') {
+      navigate(
+        `/recommendation?menuId=${encodeURIComponent(pkg.code)}&menuName=${encodeURIComponent(pkg.name)}&serviceType=buffet`
+      );
+      return;
+    }
+
     setCatalogDraft({
       packageCode: pkg.code,
       quantity: pkg.min_order || 1,

@@ -207,7 +207,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-2 bg-primary hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm hover:shadow transition-all border border-gold-dark/40 whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4 text-gold-accent shrink-0" />
-              <span>Simulasi & Rekomendasi</span>
+              <span>Pesan Sekarang</span>
             </Link>
           </div>
 

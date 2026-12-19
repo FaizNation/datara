@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Sparkles, Users, Calendar, AlertCircle, ArrowRight, Heart, Utensils, Soup, Package, X, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Users, Calendar, AlertCircle, ArrowRight, Gem, Building2, Utensils, Soup, Package, X, CheckCircle2 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { calculateEstimatedAttendees } from '../services/recommendationEngine';
 import BookingStepper from '../components/common/BookingStepper';
@@ -63,7 +63,7 @@ export default function RecommendationFormPage() {
       return;
     }
     if (!budget || budget < 1000000) {
-      const msg = 'Silakan masukkan anggaran minimal Rp1.000.000 untuk kalkulasi simulasi katering.';
+      const msg = 'Silakan masukkan anggaran minimal Rp1.000.000 untuk kalkulasi kebutuhan katering.';
       setError(msg);
       showFeedback({
         type: 'error',
@@ -130,7 +130,7 @@ export default function RecommendationFormPage() {
         {/* Header */}
         <div className="text-center space-y-3">
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-primary">
-            Form Kebutuhan Acara & Simulasi
+            Form Kebutuhan Acara
           </h1>
           <p className="font-sans text-sm sm:text-base text-slate-muted max-w-xl mx-auto">
             Masukkan data undangan dan anggaran Anda. Sistem inferensi kami akan menghitung kebutuhan porsi riil dan menyusun rekomendasi konfigurasi terbaik.
@@ -195,16 +195,24 @@ export default function RecommendationFormPage() {
                 <button
                   type="button"
                   onClick={() => setEventType('wedding')}
-                  className={`p-4 rounded-lg border-2 text-left flex items-start gap-3 transition-all ${
+                  className={`p-4 rounded-xl border-2 text-left flex items-start gap-3.5 transition-all cursor-pointer ${
                     eventType === 'wedding'
                       ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
-                      : 'border-slate-border hover:border-slate-400 text-slate-muted'
+                      : 'border-slate-border hover:border-slate-400 text-slate-muted bg-white'
                   }`}
                 >
-                  <Heart className="w-6 h-6 text-gold-dark mt-0.5 shrink-0" />
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      eventType === 'wedding'
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-rose-50 text-rose-600 border border-rose-200'
+                    }`}
+                  >
+                    <Gem className="w-5 h-5" />
+                  </div>
                   <div>
-                    <p className="text-base text-primary">Resepsi Pernikahan (Wedding)</p>
-                    <p className="text-xs text-slate-muted mt-1">
+                    <p className="text-base text-primary font-semibold">Resepsi Pernikahan (Wedding)</p>
+                    <p className="text-xs text-slate-muted font-normal mt-1">
                       Formula kehadiran: Undangan × 2 × 0.8 (mengakomodir pasangan & tingkat kehadiran 80%)
                     </p>
                   </div>
@@ -213,16 +221,24 @@ export default function RecommendationFormPage() {
                 <button
                   type="button"
                   onClick={() => setEventType('non_wedding')}
-                  className={`p-4 rounded-lg border-2 text-left flex items-start gap-3 transition-all cursor-pointer ${
+                  className={`p-4 rounded-xl border-2 text-left flex items-start gap-3.5 transition-all cursor-pointer ${
                     eventType === 'non_wedding'
                       ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
-                      : 'border-slate-border hover:border-slate-400 text-slate-muted'
+                      : 'border-slate-border hover:border-slate-400 text-slate-muted bg-white'
                   }`}
                 >
-                  <Calendar className="w-6 h-6 text-gold-dark mt-0.5 shrink-0" />
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      eventType === 'non_wedding'
+                        ? 'bg-primary text-gold-light shadow-sm'
+                        : 'bg-slate-100 text-primary border border-slate-border'
+                    }`}
+                  >
+                    <Building2 className="w-5 h-5" />
+                  </div>
                   <div>
-                    <p className="text-base text-primary">Non-Pernikahan (Syukuran / Corporate)</p>
-                    <p className="text-xs text-slate-muted mt-1">
+                    <p className="text-base text-primary font-semibold">Non-Pernikahan (Syukuran / Corporate)</p>
+                    <p className="text-xs text-slate-muted font-normal mt-1">
                       Formula kehadiran: Undangan × 2 (kehadiran penuh berpasangan)
                     </p>
                   </div>
