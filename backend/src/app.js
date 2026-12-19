@@ -9,9 +9,19 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 
+// Samakan format origin: buang spasi/quote/trailing slash dan case, supaya
+// CORS_ORIGIN=https://fe.vercel.app/ tetap cocok dengan origin browser.
+function normalizeOrigin(origin) {
+  return origin
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
 const corsOrigins = config.corsOrigin
   .split(',')
-  .map((origin) => origin.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
 app.use(helmet());
@@ -19,7 +29,8 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow same-origin/non-browser requests and explicitly whitelisted origins.
-      if (!origin || corsOrigins.includes('*') || corsOrigins.includes(origin)) {
+      const requestOrigin = origin ? normalizeOrigin(origin) : '';
+      if (!origin || corsOrigins.includes('*') || corsOrigins.includes(requestOrigin)) {
         return callback(null, true);
       }
       return callback(null, false);

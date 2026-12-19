@@ -682,4 +682,63 @@ describe('Integration Tests — Reza Catering Backend (AC-01 to AC-20)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(deleteRes.statusCode).toBe(200);
   });
+
+  test('Admin CRUD Users (list, create, update, deactivate, proteksi)', async () => {
+    const email = `user${String(Date.now()).slice(-7)}@example.com`;
+    let tempUser;
+
+    try {
+      const forbidden = await api
+        .get('/api/admin/users')
+        .set('Authorization', `Bearer ${customerToken}`);
+      expect(forbidden.statusCode).toBe(403);
+
+      const createRes = await api
+        .post('/api/admin/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'User Uji', email, password: 'UserUji123!', role: 'customer' });
+      expect(createRes.statusCode).toBe(201);
+      expect(createRes.body.data.password_hash).toBeUndefined();
+      tempUser = await User.findByPk(createRes.body.data.id);
+
+      const listRes = await api
+        .get('/api/admin/users?page=1&limit=5&role=customer')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.body.meta.pagination).toBeDefined();
+      expect(listRes.body.data.some((u) => u.email === email)).toBe(true);
+      expect(listRes.body.data[0].password_hash).toBeUndefined();
+
+      const updateRes = await api
+        .patch(`/api/admin/users/${tempUser.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'User Uji Edit', role: 'admin' });
+      expect(updateRes.statusCode).toBe(200);
+      expect(updateRes.body.data.name).toBe('User Uji Edit');
+      expect(updateRes.body.data.role).toBe('admin');
+
+      const loginBefore = await api
+        .post('/api/auth/login')
+        .send({ email, password: 'UserUji123!' });
+      expect(loginBefore.statusCode).toBe(200);
+
+      const deleteRes = await api
+        .delete(`/api/admin/users/${tempUser.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(deleteRes.statusCode).toBe(200);
+      expect(deleteRes.body.data.deactivated).toBe(true);
+      tempUser = await User.findByPk(tempUser.id);
+      expect(tempUser.is_active).toBe(false);
+
+      const loginAfter = await api
+        .post('/api/auth/login')
+        .send({ email, password: 'UserUji123!' });
+      expect(loginAfter.statusCode).toBe(401);
+    } finally {
+      if (tempUser) {
+        await RefreshToken.destroy({ where: { user_id: tempUser.id }, force: true });
+        await User.destroy({ where: { id: tempUser.id }, force: true });
+      }
+    }
+  });
 });
