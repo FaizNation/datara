@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ClipboardList,
@@ -7,6 +7,9 @@ import {
   DollarSign,
   ArrowRight,
   RefreshCw,
+  Search,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useCatering } from '../../context/CateringContext';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -18,6 +21,23 @@ export default function AdminDashboard() {
     adminLoading,
     refreshAdminData,
   } = useCatering();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  const filteredBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return adminBookings;
+    return adminBookings.filter((b) => {
+      const hay = `${b.id || ''} ${b.customer_name || ''} ${b.event_date || ''} ${b.selected_service_name || ''} ${b.booking_status || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [adminBookings, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedBookings = filteredBookings.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const statusCounts = adminDashboardStats?.bookings_by_status || {};
   const paymentCounts = adminDashboardStats?.payments_by_status || {};
@@ -120,20 +140,35 @@ export default function AdminDashboard() {
 
       {/* RECENT BOOKINGS TABLE */}
       <div className="bg-white border border-slate-border rounded-xl shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-border flex items-center justify-between">
+        <div className="p-5 border-b border-slate-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-lg font-bold text-primary">
               Pengajuan Reservasi Terbaru
             </h3>
             <p className="text-xs text-slate-muted">Daftar booking terbaru dari database backend</p>
           </div>
-          <Link
-            to="/admin/bookings"
-            className="text-xs text-primary font-semibold hover:text-gold-dark flex items-center gap-1"
-          >
-            <span>Lihat Semua</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Cari kode, nama, tanggal, paket..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-border text-xs outline-none focus:border-primary"
+              />
+            </div>
+            <Link
+              to="/admin/bookings"
+              className="text-xs text-primary font-semibold hover:text-gold-dark flex items-center gap-1 shrink-0"
+            >
+              <span>Lihat Semua</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -151,16 +186,18 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {adminBookings.length === 0 ? (
+              {paginatedBookings.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="py-10 text-center text-slate-muted">
                     {adminLoading
                       ? 'Memuat data reservasi dari server...'
+                      : searchQuery
+                      ? 'Tidak ada reservasi yang cocok dengan pencarian.'
                       : 'Belum ada pengajuan booking di database.'}
                   </td>
                 </tr>
               ) : (
-                adminBookings.slice(0, 6).map((b) => (
+                paginatedBookings.map((b) => (
                   <tr key={b.backend_id || b.id} className="hover:bg-surface-container-low transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-primary">{b.id}</td>
                     <td className="py-3 px-4 font-semibold text-primary">{b.customer_name}</td>
@@ -188,6 +225,34 @@ export default function AdminDashboard() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="px-4 py-3 bg-surface-container-low border-t border-slate-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-muted">
+          <span>
+            Menampilkan <strong>{paginatedBookings.length}</strong> dari{' '}
+            <strong>{filteredBookings.length}</strong> reservasi (Halaman {safePage} dari {totalPages})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-border bg-white text-primary font-semibold disabled:opacity-40 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-border bg-white text-primary font-semibold disabled:opacity-40 cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
