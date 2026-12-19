@@ -61,6 +61,26 @@ const recommendationSchema = z.object({
   menu_preferences: z.array(z.number().int().positive()).optional(),
 });
 
+const createAdminUserSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(150),
+  password: z.string().min(6).max(100),
+  phone: z.string().trim().max(30).optional().nullable(),
+  role: z.enum(['customer', 'admin']).optional().default('customer'),
+  is_active: z.boolean().optional().default(true),
+});
+
+const updateAdminUserSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    email: z.string().trim().email().max(150).optional(),
+    password: z.string().min(6).max(100).optional(),
+    phone: z.string().trim().max(30).optional().nullable(),
+    role: z.enum(['customer', 'admin']).optional(),
+    is_active: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, 'At least one field is required');
+
 const createBookingSchema = z.object({
   event_type: z.string().trim().min(1),
   event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'event_date must be YYYY-MM-DD'),
@@ -112,6 +132,8 @@ module.exports = {
   resetPasswordSchema,
   pricingCalculateSchema,
   recommendationSchema,
+  createAdminUserSchema,
+  updateAdminUserSchema,
   createBookingSchema,
   updateBookingStatusSchema,
   submitPaymentSchema,

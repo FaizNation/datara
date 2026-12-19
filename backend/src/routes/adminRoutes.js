@@ -2,7 +2,7 @@ const express = require('express');
 const adminController = require('../controllers/adminController');
 const { authenticate, authorize } = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
-const { updateBookingStatusSchema, verifyPaymentSchema } = require('../validators/schemas');
+const { updateBookingStatusSchema, verifyPaymentSchema, createAdminUserSchema, updateAdminUserSchema } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -59,6 +59,13 @@ router.post('/recommendation-rules', adminController.rules.create);
 router.put('/recommendation-rules/:id', adminController.rules.update);
 router.patch('/recommendation-rules/:id', adminController.rules.update);
 router.delete('/recommendation-rules/:id', adminController.rules.remove);
+
+// Users CRUD (DELETE = nonaktifkan / soft delete)
+router.get('/users', adminController.users.list);
+router.post('/users', validate(createAdminUserSchema), adminController.users.create);
+router.put('/users/:id', validate(updateAdminUserSchema), adminController.users.update);
+router.patch('/users/:id', validate(updateAdminUserSchema), adminController.users.update);
+router.delete('/users/:id', adminController.users.remove);
 
 // Payments management
 router.get('/payments', adminController.listPayments);

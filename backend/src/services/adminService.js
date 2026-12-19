@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const { fn, col } = require('sequelize');
 const {
   sequelize,
@@ -16,6 +17,7 @@ const {
   BookingPayment,
   EventType,
   User,
+  RefreshToken,
 } = require('../models');
 const { BadRequestError, NotFoundError } = require('../utils/errors');
 const { paginateModel } = require('../utils/pagination');
@@ -317,6 +319,81 @@ async function deleteRule(id) {
   return { deleted: true, id: Number(id) };
 }
 
+// --- Users CRUD ---
+const USER_PUBLIC_ATTRIBUTES = { exclude: ['password_hash'] };
+
+async function listUsers(query = {}) {
+  const where = {};
+  if (query.role) where.role = query.role;
+  if (query.is_active !== undefined && query.is_active !== '') {
+    where.is_active = ['true', '1', true].includes(query.is_active);
+  }
+
+  return paginateModel(
+    User,
+    {
+      where,
+      attributes: USER_PUBLIC_ATTRIBUTES,
+      order: [['id', 'ASC']],
+    },
+    query
+  );
+}
+
+async function createUser(data) {
+  const { password, ...userData } = data;
+  const user = await User.create({
+    ...userData,
+    email: userData.email.toLowerCase(),
+    password_hash: await bcrypt.hash(password, 10),
+  });
+  return User.findByPk(user.id, { attributes: USER_PUBLIC_ATTRIBUTES });
+}
+
+async function updateUser(id, data, requestingUser) {
+  const user = await User.findByPk(id);
+  if (!user) throw new NotFoundError('User not found');
+
+  if (requestingUser && requestingUser.id === user.id) {
+    if (data.role !== undefined && data.role !== user.role) {
+      throw new BadRequestError('Cannot change your own role');
+    }
+    if (data.is_active === false) {
+      throw new BadRequestError('Cannot deactivate your own account');
+    }
+  }
+
+  const { password, ...userData } = data;
+  const changes = { ...userData };
+  if (changes.email) changes.email = changes.email.toLowerCase();
+  if (password) changes.password_hash = await bcrypt.hash(password, 10);
+
+  await user.update(changes);
+  if (password || changes.is_active === false) {
+    await RefreshToken.update(
+      { revoked_at: new Date() },
+      { where: { user_id: user.id, revoked_at: null } }
+    );
+  }
+  return User.findByPk(user.id, { attributes: USER_PUBLIC_ATTRIBUTES });
+}
+
+async function deleteUser(id, requestingUser) {
+  if (requestingUser && requestingUser.id === Number(id)) {
+    throw new BadRequestError('Cannot delete your own account');
+  }
+  const user = await User.findByPk(id);
+  if (!user) throw new NotFoundError('User not found');
+
+  // Soft delete: keep booking/payment history intact.
+  await user.update({ is_active: false });
+  await RefreshToken.update(
+    { revoked_at: new Date() },
+    { where: { user_id: user.id, revoked_at: null } }
+  );
+  return { deleted: true, deactivated: true, id: Number(id) };
+}
+
 // --- Payments List ---
 async function listPayments(query = {}) {
   const where = {};
@@ -364,5 +441,9 @@ module.exports = {
   createRule,
   updateRule,
   deleteRule,
+  listUsers,
+  createUser,
+  updateUser,
+  deleteUser,
   listPayments,
 };

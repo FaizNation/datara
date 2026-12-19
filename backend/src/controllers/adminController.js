@@ -46,7 +46,7 @@ function makeCrudControllers(listFn, createFn, updateFn, deleteFn, resourceName)
     },
     create: async (req, res, next) => {
       try {
-        const data = await createFn(req.body);
+        const data = await createFn(req.body, req);
         return successResponse(res, data, `${resourceName} created`, 201);
       } catch (err) {
         return next(err);
@@ -54,7 +54,7 @@ function makeCrudControllers(listFn, createFn, updateFn, deleteFn, resourceName)
     },
     update: async (req, res, next) => {
       try {
-        const data = await updateFn(Number(req.params.id), req.body);
+        const data = await updateFn(Number(req.params.id), req.body, req);
         return successResponse(res, data, `${resourceName} updated`);
       } catch (err) {
         return next(err);
@@ -62,7 +62,7 @@ function makeCrudControllers(listFn, createFn, updateFn, deleteFn, resourceName)
     },
     remove: async (req, res, next) => {
       try {
-        const data = await deleteFn(Number(req.params.id));
+        const data = await deleteFn(Number(req.params.id), req);
         return successResponse(res, data, `${resourceName} deleted`);
       } catch (err) {
         return next(err);
@@ -119,6 +119,14 @@ const rules = makeCrudControllers(
   'Recommendation rule'
 );
 
+const users = makeCrudControllers(
+  adminService.listUsers,
+  adminService.createUser,
+  adminService.updateUser,
+  adminService.deleteUser,
+  'User'
+);
+
 async function listPayments(req, res, next) {
   try {
     const { rows, meta } = await adminService.listPayments(req.query);
@@ -151,6 +159,7 @@ module.exports = {
   packageMenuOptions,
   bundles,
   rules,
+  users,
   listPayments,
   verifyPayment,
 };

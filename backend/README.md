@@ -456,6 +456,10 @@ selain admin mendapat `403 FORBIDDEN`).
 | `POST` | `/api/admin/recommendation-rules` | Tambah aturan (`code`, `name`, `components_json`, `priority?`) |
 | `PUT` / `PATCH` | `/api/admin/recommendation-rules/:id` | Update aturan rekomendasi |
 | `DELETE` | `/api/admin/recommendation-rules/:id` | Hapus aturan rekomendasi |
+| `GET` | `/api/admin/users` | Daftar user (`?role=customer\|admin&is_active=true\|false&page=1&limit=10`), tanpa `password_hash` |
+| `POST` | `/api/admin/users` | Tambah user (`name`, `email`, `password`, `phone?`, `role?`, `is_active?`) |
+| `PUT` / `PATCH` | `/api/admin/users/:id` | Update user (`name?`, `email?`, `password?`, `phone?`, `role?`, `is_active?`). Admin tidak bisa ubah role/nonaktifkan akun sendiri |
+| `DELETE` | `/api/admin/users/:id` | Nonaktifkan user (soft delete; riwayat booking/payment tetap). Admin tidak bisa menghapus akun sendiri |
 | `GET` | `/api/admin/payments` | Daftar pembayaran (`?verification_status=pending\|verified\|rejected&booking_id=...&page=1&limit=10`) |
 | `PATCH` | `/api/admin/payments/:id/verify` | Verifikasi/tolak pembayaran (`{ "verification_status": "verified" \| "rejected", "rejection_reason"?: "..." }`) |
 

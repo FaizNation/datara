@@ -1784,6 +1784,129 @@
           ]
         },
         {
+          "name": "Admin Users CRUD",
+          "item": [
+            {
+              "name": "POST Admin User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "const json = pm.response.json();",
+                      "pm.collectionVariables.set('created_user_id', json.data.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"User Uji Postman\",\n  \"email\": \"user{{$timestamp}}@example.com\",\n  \"password\": \"UserUji123!\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "users"]
+                }
+              }
+            },
+            {
+              "name": "GET Admin Users",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Pagination metadata present', () => pm.expect(json.meta.pagination).to.be.an('object'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+                "url": {
+                  "raw": "{{base_url}}/admin/users?page=1&limit=10",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "users"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "10" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "PATCH Admin User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('Role updated', () => pm.expect(json.data.role).to.eql('admin'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"User Uji Postman Edit\",\n  \"role\": \"admin\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users/{{created_user_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "users", "{{created_user_id}}"]
+                }
+              }
+            },
+            {
+              "name": "DELETE Admin User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "const json = pm.response.json();",
+                      "pm.test('User deactivated', () => pm.expect(json.data.deactivated).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+                "url": {
+                  "raw": "{{base_url}}/admin/users/{{created_user_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["admin", "users", "{{created_user_id}}"]
+                }
+              }
+            }
+          ]
+        },
+        {
           "name": "Admin Bundles CRUD",
           "item": [
             {
