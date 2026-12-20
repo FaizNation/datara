@@ -73,25 +73,7 @@ export default function CustomizeMenuPage() {
     );
   }
 
-  if (pkg.group_name === 'Paket Bundling') {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-primary">
-          Wedding Package Bersifat Paket Tetap
-        </h2>
-        <p className="text-sm text-slate-muted">
-          Sesuai ketentuan resmi Reza Catering, tidak berlaku kombinasi atau susun menu pada paket bundling ({pkg.name}). Silakan pilih paket langsung melalui halaman Wedding Package.
-        </p>
-        <Link
-          to="/wedding-package"
-          className="inline-flex items-center gap-2 bg-primary text-white text-sm px-6 py-2.5 rounded-lg font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Ke Halaman Wedding Package</span>
-        </Link>
-      </div>
-    );
-  }
+  const isBundlePackage = pkg.group_name === 'Paket Bundling';
 
   const updateDraft = (updater) => {
     setCatalogDraft((prev) => {
@@ -197,7 +179,8 @@ export default function CustomizeMenuPage() {
     navigate(targetPath);
   };
 
-  const handleNextToAddons = () => validateAndNavigate('/menu/tambahan');
+  const handleNextStep = () =>
+    validateAndNavigate(isBundlePackage ? '/menu/ringkasan' : '/menu/tambahan');
 
   return (
     <div className="bg-surface-container-low min-h-screen flex flex-col justify-between">
@@ -210,13 +193,15 @@ export default function CustomizeMenuPage() {
           <span className="pb-3 font-semibold text-primary border-b-2 border-primary -mb-px">
             Menu
           </span>
-          <button
-            type="button"
-            onClick={() => validateAndNavigate('/menu/tambahan')}
-            className="pb-3 text-slate-muted hover:text-primary transition-colors cursor-pointer"
-          >
-            Tambahan
-          </button>
+          {!isBundlePackage && (
+            <button
+              type="button"
+              onClick={() => validateAndNavigate('/menu/tambahan')}
+              className="pb-3 text-slate-muted hover:text-primary transition-colors cursor-pointer"
+            >
+              Tambahan
+            </button>
+          )}
           <button
             type="button"
             onClick={() => validateAndNavigate('/menu/ringkasan')}
@@ -233,7 +218,9 @@ export default function CustomizeMenuPage() {
               Susun Menu
             </h1>
             <p className="text-sm text-slate-muted">
-              Pilih menu favorit di tiap kategori untuk paket Anda.
+              {isBundlePackage
+                ? 'Pilih varian menu prasmanan dan slot Menu Joglo sesuai jatah paket A/B Anda. Fruit Platter / Ice Cone sudah termasuk otomatis.'
+                : 'Pilih menu favorit di tiap kategori untuk paket Anda.'}
             </p>
           </div>
 
@@ -249,11 +236,15 @@ export default function CustomizeMenuPage() {
           )}
         </div>
 
-        {/* Fixed Inclusions Strip */}
+        {/* Fixed Inclusions Strip — High-Contrast Navy & Gold */}
         {fixedInclusions.length > 0 && (
-          <div className="w-full bg-white border border-slate-border rounded-xl px-4 py-3 text-xs sm:text-sm text-primary">
-            <span className="font-bold">Sudah termasuk dalam paket:</span>{' '}
-            <span className="text-slate-muted">{fixedInclusions.join(', ')}.</span>
+          <div className="w-full bg-gradient-to-r from-navy-dark via-primary to-navy-dark border border-gold-dark/70 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white shadow-sm flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-accent/20 border border-gold-accent/50 text-gold-light font-bold text-[11px] uppercase tracking-wider shrink-0">
+              Sudah Termasuk Otomatis
+            </span>
+            <span className="text-slate-100 font-semibold leading-relaxed">
+              {fixedInclusions.join(' • ')}
+            </span>
           </div>
         )}
 
@@ -420,17 +411,30 @@ export default function CustomizeMenuPage() {
             <div className="bg-white border border-slate-border rounded-xl p-5 shadow-sm space-y-4">
               <h2 className="font-serif text-lg font-bold text-primary">Menu Anda</h2>
 
-              {/* Quantity Adjuster */}
+              {/* Quantity Adjuster (Locked for fixed Wedding Package bundles) */}
               <div className="p-3 rounded-lg bg-surface-container-low border border-slate-border space-y-1.5">
-                <label className="text-xs font-bold text-primary uppercase block">
-                  Jumlah ({pkg.unit.replace(/^per\s+/i, '')}) • Min. {pkg.min_order}
-                </label>
-                <NumericInput
-                  maxLength={5}
-                  value={quantity}
-                  onChange={handleQuantityChange}
-                  className="w-full px-3 py-2 rounded border border-slate-border bg-white font-sans tabular-nums font-bold text-sm text-primary outline-none focus:border-primary"
-                />
+                {isBundlePackage ? (
+                  <>
+                    <span className="text-xs font-bold text-primary uppercase block">
+                      Paket Bundling Tetap
+                    </span>
+                    <div className="px-3 py-2 rounded border border-slate-border bg-white font-sans tabular-nums font-bold text-sm text-primary">
+                      1 Paket (Rp{Number(pkg.price || 0).toLocaleString('id-ID')})
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <label className="text-xs font-bold text-primary uppercase block">
+                      Jumlah ({pkg.unit.replace(/^per\s+/i, '')}) • Min. {pkg.min_order}
+                    </label>
+                    <NumericInput
+                      maxLength={5}
+                      value={quantity}
+                      onChange={handleQuantityChange}
+                      className="w-full px-3 py-2 rounded border border-slate-border bg-white font-sans tabular-nums font-bold text-sm text-primary outline-none focus:border-primary"
+                    />
+                  </>
+                )}
               </div>
 
               <div className="space-y-3 border-t border-b border-slate-border py-4 max-h-72 overflow-y-auto">
@@ -462,10 +466,10 @@ export default function CustomizeMenuPage() {
 
               <button
                 type="button"
-                onClick={handleNextToAddons}
+                onClick={handleNextStep}
                 className="w-full h-12 bg-primary hover:bg-navy-dark text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <span>Lanjut ke Tambahan</span>
+                <span>{isBundlePackage ? 'Lanjut ke Ringkasan' : 'Lanjut ke Tambahan'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -488,10 +492,10 @@ export default function CustomizeMenuPage() {
           </div>
           <button
             type="button"
-            onClick={handleNextToAddons}
+            onClick={handleNextStep}
             className="h-11 px-5 rounded-lg bg-primary hover:bg-navy-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
           >
-            <span>Lanjut ke Tambahan</span>
+            <span>{isBundlePackage ? 'Lanjut ke Ringkasan' : 'Lanjut ke Tambahan'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

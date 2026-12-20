@@ -161,6 +161,35 @@ export default function AddonsPage() {
     );
   }
 
+  if (pkg.group_name === 'Paket Bundling') {
+    return (
+      <div className="py-16 bg-surface-container-low min-h-screen flex items-center justify-center px-4">
+        <div className="bg-white border border-slate-border rounded-xl p-8 max-w-md w-full text-center space-y-4">
+          <h2 className="font-serif text-2xl font-bold text-primary">
+            Tambahan Tidak Tersedia untuk Wedding Package
+          </h2>
+          <p className="text-sm text-slate-muted">
+            Pilihan Menu Joglo dan fasilitas pelengkap untuk <strong>{pkg.name}</strong> sudah termasuk dan diatur langsung di halaman Susun Menu.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+            <Link
+              to={`/menu/susun/${pkg.code}`}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold"
+            >
+              Kembali ke Susun Menu
+            </Link>
+            <Link
+              to="/menu/ringkasan"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-border text-primary text-sm font-semibold hover:bg-surface-container"
+            >
+              Lihat Ringkasan
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-surface-container-low min-h-screen flex flex-col justify-between">
       <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
