@@ -36,6 +36,10 @@ module.exports = {
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
     });
+
+    await queryInterface.addIndex('booking_payments', ['verification_status', 'created_at'], {
+      name: 'idx_booking_payments_status_created_at',
+    });
   },
 
   async down(queryInterface) {

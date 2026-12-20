@@ -7,6 +7,7 @@ module.exports = {
       code: { type: Sequelize.STRING(50), allowNull: false, unique: true },
       name: { type: Sequelize.STRING(120), allowNull: false },
       description: { type: Sequelize.TEXT, allowNull: true },
+      image_url: { type: Sequelize.TEXT('long'), allowNull: true },
       price: { type: Sequelize.DECIMAL(12, 2), allowNull: false },
       capacity_invitations: { type: Sequelize.INTEGER, allowNull: false },
       is_customizable: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },

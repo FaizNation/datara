@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
       portions: { type: DataTypes.INTEGER, allowNull: false },
       subtotal: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
       configuration_type: {
-        type: DataTypes.ENUM('buffet', 'joglo', 'bundle'),
+        type: DataTypes.ENUM('buffet', 'joglo', 'bundle', 'snack_box'),
         allowNull: false,
       },
       slot_index: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },

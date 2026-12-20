@@ -62,6 +62,12 @@ module.exports = {
     await queryInterface.addIndex('bookings', ['event_date', 'status'], {
       name: 'idx_bookings_event_date_status',
     });
+    await queryInterface.addIndex('bookings', ['status', 'created_at'], {
+      name: 'idx_bookings_status_created_at',
+    });
+    await queryInterface.addIndex('bookings', ['user_id', 'created_at'], {
+      name: 'idx_bookings_user_created_at',
+    });
   },
 
   async down(queryInterface) {

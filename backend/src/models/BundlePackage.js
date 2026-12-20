@@ -6,6 +6,7 @@ module.exports = (sequelize, DataTypes) => {
       code: { type: DataTypes.STRING(50), allowNull: false, unique: true },
       name: { type: DataTypes.STRING(120), allowNull: false },
       description: { type: DataTypes.TEXT, allowNull: true },
+      image_url: { type: DataTypes.TEXT('long'), allowNull: true },
       price: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
       capacity_invitations: { type: DataTypes.INTEGER, allowNull: false },
       is_customizable: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
