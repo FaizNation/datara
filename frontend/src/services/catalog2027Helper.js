@@ -176,6 +176,14 @@ export function getResolvedPackageStructure(packageCode) {
   const fixedInclusions = [];
   let includedSubPackage = null;
 
+  const jogloCounts = {};
+  rawComponents.forEach((c) => {
+    if (c.component_type === 'PILIH_JOGLO') {
+      jogloCounts[c.joglo_price_rp] = (jogloCounts[c.joglo_price_rp] || 0) + 1;
+    }
+  });
+  const jogloSeen = {};
+
   rawComponents.forEach((comp) => {
     if (comp.component_type === 'TETAP') {
       fixedInclusions.push(comp.qty_pax ? `${comp.label} (${comp.qty_pax} pax)` : comp.label);
@@ -208,8 +216,17 @@ export function getResolvedPackageStructure(packageCode) {
     }
 
     const options = getOptionsForComponent(comp);
+    let displayLabel = comp.label;
+    if (comp.component_type === 'PILIH_JOGLO') {
+      const priceKey = comp.joglo_price_rp;
+      jogloSeen[priceKey] = (jogloSeen[priceKey] || 0) + 1;
+      const suffix = jogloCounts[priceKey] > 1 ? ` #${jogloSeen[priceKey]}` : '';
+      const paxPart = comp.qty_pax ? ` (${comp.qty_pax} pax)` : '';
+      displayLabel = `${comp.label}${suffix}${paxPart}`;
+    }
     selectableComponents.push({
       ...comp,
+      label: displayLabel,
       optionsList: options,
     });
   });

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Sparkles, Users, Calendar, AlertCircle, ArrowRight, Gem, Building2, Utensils, Soup, Package, X, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Users, Calendar, AlertCircle, ArrowRight, Gem, Building2, ChefHat, Store, Crown, X, CheckCircle2 } from 'lucide-react';
 import { useCatering } from '../context/CateringContext';
 import { calculateEstimatedAttendees } from '../services/recommendationEngine';
 import BookingStepper from '../components/common/BookingStepper';
@@ -342,60 +342,84 @@ export default function RecommendationFormPage() {
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label
-                  className={`p-3.5 rounded border cursor-pointer flex items-center justify-between transition-colors ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer flex items-center justify-between gap-2.5 transition-all ${
                     preferences.includes('buffet')
-                      ? 'border-primary bg-surface-container text-primary font-semibold'
-                      : 'border-slate-border text-slate-muted'
+                      ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
+                      : 'border-slate-border bg-white hover:border-slate-400 text-slate-muted'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={preferences.includes('buffet')}
                       onChange={() => togglePreference('buffet')}
-                      className="rounded text-primary focus:ring-primary"
+                      className="rounded text-primary focus:ring-primary accent-primary"
                     />
                     <span className="text-sm">Prasmanan Utama</span>
                   </div>
-                  <Utensils className="w-5 h-5 text-gold-dark shrink-0" />
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      preferences.includes('buffet')
+                        ? 'bg-primary text-gold-light shadow-sm'
+                        : 'bg-slate-100 text-primary border border-slate-border'
+                    }`}
+                  >
+                    <ChefHat className="w-4 h-4" />
+                  </div>
                 </label>
 
                 <label
-                  className={`p-3.5 rounded border cursor-pointer flex items-center justify-between transition-colors ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer flex items-center justify-between gap-2.5 transition-all ${
                     preferences.includes('joglo')
-                      ? 'border-primary bg-surface-container text-primary font-semibold'
-                      : 'border-slate-border text-slate-muted'
+                      ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
+                      : 'border-slate-border bg-white hover:border-slate-400 text-slate-muted'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={preferences.includes('joglo')}
                       onChange={() => togglePreference('joglo')}
-                      className="rounded text-primary focus:ring-primary"
+                      className="rounded text-primary focus:ring-primary accent-primary"
                     />
                     <span className="text-sm">Pondok Joglo</span>
                   </div>
-                  <Soup className="w-5 h-5 text-gold-dark shrink-0" />
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      preferences.includes('joglo')
+                        ? 'bg-amber-600 text-white shadow-sm'
+                        : 'bg-amber-50 text-gold-dark border border-gold-dark/30'
+                    }`}
+                  >
+                    <Store className="w-4 h-4" />
+                  </div>
                 </label>
 
                 <label
-                  className={`p-3.5 rounded border cursor-pointer flex items-center justify-between transition-colors ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer flex items-center justify-between gap-2.5 transition-all ${
                     preferences.includes('bundle')
-                      ? 'border-primary bg-surface-container text-primary font-semibold'
-                      : 'border-slate-border text-slate-muted'
+                      ? 'border-primary bg-surface-container text-primary font-semibold shadow-sm'
+                      : 'border-slate-border bg-white hover:border-slate-400 text-slate-muted'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={preferences.includes('bundle')}
                       onChange={() => togglePreference('bundle')}
-                      className="rounded text-primary focus:ring-primary"
+                      className="rounded text-primary focus:ring-primary accent-primary"
                     />
                     <span className="text-sm">Wedding Package All-In</span>
                   </div>
-                  <Package className="w-5 h-5 text-gold-dark shrink-0" />
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      preferences.includes('bundle')
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-rose-50 text-rose-600 border border-rose-200'
+                    }`}
+                  >
+                    <Crown className="w-4 h-4" />
+                  </div>
                 </label>
               </div>
             </div>
@@ -405,11 +429,13 @@ export default function RecommendationFormPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md transition-all bg-primary hover:bg-navy-dark text-white cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md transition-all bg-primary hover:bg-navy-dark text-white cursor-pointer disabled:opacity-60"
               >
-                <Sparkles className="w-5 h-5 text-gold-accent" />
-                <span>{isSubmitting ? 'Menghitung Rekomendasi...' : 'Kalkulasi & Tampilkan Rekomendasi Pintar'}</span>
-                <ArrowRight className="w-5 h-5" />
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-gold-accent shrink-0" />
+                <span className="leading-snug text-center">
+                  {isSubmitting ? 'Menghitung Rekomendasi...' : 'Kalkulasi & Tampilkan Rekomendasi'}
+                </span>
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               </button>
             </div>
           </form>

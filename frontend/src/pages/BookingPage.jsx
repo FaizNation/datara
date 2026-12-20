@@ -357,6 +357,16 @@ export default function BookingPage() {
       const resolvedPhone = backendConnected ? customerUser?.phone || '' : guestPhone.trim();
       const resolvedEmail = backendConnected ? customerUser?.email || '' : guestEmail.trim();
 
+      const menuChoiceLines = (config.components || [])
+        .filter((c) => c.type === 'Menu Pilihan')
+        .map((c) => `- ${c.name}`);
+      const menuSummaryNote =
+        menuChoiceLines.length > 0
+          ? `[Pilihan Menu Pelanggan]\n${menuChoiceLines.join('\n')}`
+          : '';
+      const finalNotes =
+        [menuSummaryNote, notes.trim()].filter(Boolean).join('\n\n') || undefined;
+
       const newBooking = await submitBooking({
         customer_name: resolvedName,
         customer_phone: resolvedPhone,
@@ -379,7 +389,7 @@ export default function BookingPage() {
         total_cost: totalCost,
         dp_amount: dpNumber,
         proof_url: paymentProofDataUrl,
-        notes,
+        notes: finalNotes,
       });
 
       navigate(`/booking/${newBooking.id}`);

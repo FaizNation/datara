@@ -13,7 +13,7 @@ import {
 
 export default function OrderSummaryPage() {
   const navigate = useNavigate();
-  const { catalogDraft, preferredDate, setSelectedConfig, services } = useCatering();
+  const { catalogDraft, preferredDate, setPreferredDate, setSelectedConfig, services } = useCatering();
 
   const packageCode = catalogDraft?.packageCode;
   const resolved = packageCode ? getResolvedPackageStructure(packageCode) : null;
@@ -36,10 +36,13 @@ export default function OrderSummaryPage() {
     );
   }
 
-  const { pkg, selectableComponents, fixedInclusions } = resolved;
+  const { pkg, selectableComponents, fixedInclusions, includedSubPackage } = resolved;
   const quantity = Number(catalogDraft.quantity || pkg.min_order || 1);
   const selections = catalogDraft.selections || {};
-  const addonsList = Object.values(catalogDraft.addons || {}).filter((a) => Number(a.qty) > 0);
+  const isBundlePackage = pkg.group_name === 'Paket Bundling';
+  const addonsList = isBundlePackage
+    ? []
+    : Object.values(catalogDraft.addons || {}).filter((a) => Number(a.qty) > 0);
 
   const packageSubtotal = Number(pkg.price) * quantity;
   const addonsSubtotal = addonsList.reduce(
@@ -47,15 +50,22 @@ export default function OrderSummaryPage() {
     0
   );
   const grandTotal = packageSubtotal + addonsSubtotal;
-  const isBundlePackage = pkg.group_name === 'Paket Bundling';
   const brochureBonus = getBrochureBonus(grandTotal, isBundlePackage);
 
-  const estimatedPortions =
-    pkg.group_name === 'Paket Bundling'
-      ? Math.max(300, quantity * 300)
-      : pkg.capacity
-        ? pkg.capacity * quantity
-        : quantity;
+  const BUNDLE_PORTIONS_MAP = {
+    P14: 350,
+    P15: 350,
+    P16: 500,
+    P17: 500,
+    P18: 1000,
+    P19: 1000,
+  };
+
+  const estimatedPortions = isBundlePackage
+    ? (includedSubPackage?.qty_pax || BUNDLE_PORTIONS_MAP[pkg.code] || pkg.capacity || 350) * quantity
+    : pkg.capacity
+      ? pkg.capacity * quantity
+      : quantity;
 
   const handleProceedToBooking = () => {
     const componentsForConfig = [
@@ -106,8 +116,10 @@ export default function OrderSummaryPage() {
       items: [{ menu_id: fallbackMenuId, slot_index: 1 }],
       components: componentsForConfig,
       event_summary: {
-        event_type: pkg.group_name === 'Paket Bundling' ? 'wedding' : 'non_wedding',
-        invitation_quantity: Math.max(100, pkg.min_order >= 100 ? quantity : 100),
+        event_type: isBundlePackage ? 'wedding' : 'non_wedding',
+        invitation_quantity: isBundlePackage
+          ? Math.max(100, Math.round(estimatedPortions / 1.6))
+          : Math.max(100, pkg.min_order >= 100 ? quantity : 100),
         estimated_attendees: estimatedPortions,
         budget: grandTotal,
       },
@@ -136,12 +148,14 @@ export default function OrderSummaryPage() {
                 Menu
               </Link>
             )}
-            <Link
-              to="/menu/tambahan"
-              className="pb-3 text-slate-muted hover:text-primary transition-colors"
-            >
-              Tambahan
-            </Link>
+            {!isBundlePackage && (
+              <Link
+                to="/menu/tambahan"
+                className="pb-3 text-slate-muted hover:text-primary transition-colors"
+              >
+                Tambahan
+              </Link>
+            )}
             <span className="pb-3 font-semibold text-primary border-b-2 border-primary -mb-px">
               Ringkasan
             </span>
@@ -153,15 +167,34 @@ export default function OrderSummaryPage() {
         </h1>
 
         {/* Preferred Date & Pax Strip */}
-        <div className="bg-surface-container border border-slate-border rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div className="bg-surface-container border border-slate-border rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <span className="inline-flex items-center gap-2 font-semibold text-primary font-sans tabular-nums">
-            <Calendar className="w-4 h-4 text-gold-dark" />
+            <Calendar className="w-4 h-4 text-gold-dark shrink-0" />
             <span>
               {preferredDate
-                ? `${preferredDate} — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`
-                : `Tanggal acara dipilih di langkah berikutnya — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`}
+                ? `Tanggal Pilihan Sebelumnya: ${preferredDate} — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`
+                : `Tanggal Acara: Belum dipilih (akan dipilih di langkah berikutnya) — ${quantity} ${pkg.unit.replace(/^per\s+/i, '')}`}
             </span>
           </span>
+
+          {preferredDate && (
+            <div className="flex items-center gap-3 text-xs font-semibold shrink-0">
+              <Link
+                to="/calendar"
+                state={{ fromFlow: true }}
+                className="text-primary hover:text-gold-dark underline underline-offset-2"
+              >
+                Ubah Tanggal
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPreferredDate('')}
+                className="text-rose-700 hover:text-rose-800 underline underline-offset-2 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Paket Section */}
@@ -179,7 +212,7 @@ export default function OrderSummaryPage() {
                 Rp{packageSubtotal.toLocaleString('id-ID')}
               </p>
               <Link
-                to="/menu"
+                to={isBundlePackage ? '/wedding-package' : '/menu'}
                 className="text-xs sm:text-sm font-semibold text-primary hover:text-gold-dark underline"
               >
                 Ubah
@@ -209,22 +242,22 @@ export default function OrderSummaryPage() {
             })}
 
             {fixedInclusions.length > 0 && (
-              <div
-                className={
-                  selectableComponents.length > 0
-                    ? 'pt-3 border-t border-slate-border text-xs sm:text-sm text-slate-muted'
-                    : 'text-xs sm:text-sm text-primary font-medium'
-                }
-              >
-                {selectableComponents.length > 0 && <strong>Sudah termasuk: </strong>}
-                {fixedInclusions.join(', ')}
+              <div className="pt-3 border-t border-slate-border">
+                <div className="bg-gradient-to-r from-navy-dark via-primary to-navy-dark border border-gold-dark/70 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white shadow-sm flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-gold-accent/20 border border-gold-accent/50 text-gold-light font-bold text-[11px] uppercase tracking-wider shrink-0">
+                    Sudah Termasuk Otomatis
+                  </span>
+                  <span className="text-slate-100 font-semibold leading-relaxed">
+                    {fixedInclusions.join(' • ')}
+                  </span>
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* Tambahan Section */}
-        {addonsList.length > 0 && (
+        {/* Tambahan Section (hidden for fixed Wedding Package bundles) */}
+        {!isBundlePackage && addonsList.length > 0 && (
           <section className="space-y-3">
             <h2 className="font-serif text-lg font-bold text-primary">Tambahan</h2>
             <div className="bg-white border border-slate-border rounded-xl divide-y divide-slate-border">

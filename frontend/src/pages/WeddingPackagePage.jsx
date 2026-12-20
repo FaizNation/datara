@@ -80,7 +80,7 @@ function getRawBundleItems(packageCode) {
 
 export default function WeddingPackagePage() {
   const navigate = useNavigate();
-  const { setSelectedConfig, setCatalogDraft, preferredDate, services } = useCatering();
+  const { setCatalogDraft } = useCatering();
 
   // Track active variant ('A' | 'B') independently per tier
   const [variants, setVariants] = useState({
@@ -93,50 +93,15 @@ export default function WeddingPackagePage() {
     const pkg = getPackageByCode(pkgCode);
     if (!pkg) return;
 
-    const rawItems = getRawBundleItems(pkg.code);
-    const estimatedPortions =
-      pkg.code === 'P14' || pkg.code === 'P15'
-        ? 350
-        : pkg.code === 'P16' || pkg.code === 'P17'
-          ? 500
-          : 1000;
-    const fallbackMenuId = services?.[0]?.menu_id || services?.[0]?.id || 2;
-
-    // Sesuai brosur: *Tidak berlaku kombinasi pada paket bundling -> langsung ke penjadwalan/checkout
-    setCatalogDraft(null);
-    setSelectedConfig({
-      id: `catalog2027-${pkg.code}`,
-      configuration_type: 'bundle',
-      config_type: 'catalog_2027',
-      package_code: pkg.code,
-      package_quantity: 1,
-      addons: [],
-      title: pkg.name,
-      subtitle: 'Wedding Package All-In (Paket Tetap)',
-      total_cost: Number(pkg.price),
-      portions: estimatedPortions,
-      is_bundle: true,
-      items: [{ menu_id: fallbackMenuId, slot_index: 1 }],
-      components: rawItems.map((item) => ({
-        name: item.qtyText ? `${item.label} (${item.qtyText})` : item.label,
-        type: item.isBuffet ? 'Prasmanan Utama' : 'Gubokan / Pelengkap',
-        portions: estimatedPortions,
-        price_per_portion: 0,
-        subtotal: 0,
-      })),
-      event_summary: {
-        event_type: 'wedding',
-        invitation_quantity: Math.max(100, Math.round(estimatedPortions / 1.6)),
-        estimated_attendees: estimatedPortions,
-        budget: Number(pkg.price),
-      },
+    // Pilih varian menu di dalam jatah paket A/B (prasmanan + slot joglo sesuai harga & pax),
+    // sedangkan Fruit Platter / Ice Cone sudah termasuk otomatis.
+    setCatalogDraft({
+      packageCode: pkg.code,
+      quantity: 1,
+      selections: {},
+      addons: {},
     });
-
-    if (preferredDate) {
-      navigate(`/booking?date=${preferredDate}`);
-    } else {
-      navigate('/calendar', { state: { fromFlow: true } });
-    }
+    navigate(`/menu/susun/${pkg.code}`);
   };
 
   return (
@@ -151,20 +116,20 @@ export default function WeddingPackagePage() {
             <div className="h-[2px] w-full bg-gold-accent mt-2"></div>
           </div>
           <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
-            Bandingkan tiga tingkatan paket pernikahan resmi Reza Catering (<strong className="text-primary">Intimate, Silver, dan Gold</strong>). Paket bersifat <strong className="text-primary">All-In Tetap</strong> (tidak berlaku kombinasi/susun menu), sehingga setelah memilih Paket A atau B Anda langsung diarahkan ke pilih tanggal atau formulir pengajuan DP.
+            Bandingkan tiga tingkatan paket pernikahan resmi Reza Catering (<strong className="text-primary">Intimate, Silver, dan Gold</strong>). Setelah memilih Paket A atau B, Anda akan menyusun pilihan menu prasmanan dan slot <strong className="text-primary">Menu Joglo</strong> sesuai jatah harga &amp; porsi paket (Fruit Platter / Ice Cone sudah termasuk otomatis).
           </p>
 
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm">
             <Link
               to="/menu/bandingkan?group=Paket+Bundling"
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-navy-dark via-primary to-navy-dark hover:brightness-110 border border-gold-dark/70 text-gold-light font-semibold shadow-md hover:shadow-lg transition-all"
             >
-              <Scale className="w-4 h-4 text-gold-dark" />
+              <Scale className="w-4 h-4 text-gold-light" />
               <span>Bandingkan Tabel Wedding Package</span>
             </Link>
             <Link
               to="/recommendation"
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:text-gold-dark underline-offset-4 hover:underline"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-surface-container border border-primary/40 text-primary font-semibold shadow-sm hover:shadow transition-all"
             >
               <Sparkles className="w-4 h-4 text-gold-dark" />
               <span>Cari Paket Sesuai Anggaran</span>
@@ -283,11 +248,7 @@ export default function WeddingPackagePage() {
                     onClick={() => handleChooseTier(activeCode)}
                     className={`w-full py-3.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer ${tier.ctaClass}`}
                   >
-                    <span>
-                      {preferredDate
-                        ? `Pilih Paket ${activeVar} & Lanjut Formulir DP`
-                        : `Pilih Paket ${activeVar} & Pilih Tanggal`}
-                    </span>
+                    <span>Pilih Paket {activeVar} &amp; Susun Menu</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <Link

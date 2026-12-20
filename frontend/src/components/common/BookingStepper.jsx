@@ -6,10 +6,9 @@ import { useCatering } from '../../context/CateringContext';
 export default function BookingStepper({ currentStep = 1, packageCode = '' }) {
   const { selectedConfig } = useCatering();
 
-  // Paket tetap (Wedding Package All-In & Tambahan Mandiri) tidak melalui tahap Susun Menu / Ringkasan
+  // Hanya Tambahan Mandiri (Nasi Tumpeng / Snack Box tanpa paket) yang melewati tahap Susun Menu
   const isDirectFixedFlow =
-    currentStep >= 4 &&
-    (Boolean(selectedConfig?.is_bundle) || selectedConfig?.config_type === 'standalone_addon');
+    currentStep >= 4 && selectedConfig?.config_type === 'standalone_addon';
 
   const steps = isDirectFixedFlow
     ? [

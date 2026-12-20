@@ -191,7 +191,7 @@ export default function CalendarPage() {
             <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
               {/* Empty offset days */}
               {Array.from({ length: firstDayIndex }).map((_, idx) => (
-                <div key={`empty-${idx}`} className="h-20 sm:h-24 rounded bg-surface-container-low/40 opacity-40"></div>
+                <div key={`empty-${idx}`} className="aspect-square sm:aspect-auto sm:h-24 rounded-lg bg-surface-container-low/40 opacity-40"></div>
               ))}
 
               {/* Month Days */}
@@ -207,7 +207,7 @@ export default function CalendarPage() {
                     key={dateStr}
                     type="button"
                     onClick={() => handleSelectDate(dateStr, availability)}
-                    className={`h-20 sm:h-24 p-1.5 rounded-lg border text-left flex flex-col justify-between transition-all relative cursor-pointer ${
+                    className={`aspect-square sm:aspect-auto sm:h-24 p-1 sm:p-1.5 rounded-lg border text-center sm:text-left flex flex-col items-center justify-center sm:items-stretch sm:justify-between gap-1 sm:gap-0 transition-all relative cursor-pointer ${
                       isPastOrOut
                         ? 'bg-slate-100/80 border-slate-200 text-slate-400 opacity-70'
                         : !availability.isAvailable
@@ -217,7 +217,7 @@ export default function CalendarPage() {
                             : 'bg-white hover:bg-surface-container border-slate-border text-on-surface'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1 sm:gap-0 w-full">
                       <span className={`text-xs sm:text-sm font-bold tabular-nums ${
                         isPastOrOut
                           ? 'text-slate-400 line-through'
@@ -242,8 +242,8 @@ export default function CalendarPage() {
                       )}
                     </div>
 
-                    {/* Slot Caption */}
-                    <div className="text-[10px] leading-tight">
+                    {/* Slot Caption (desktop/tablet) */}
+                    <div className="hidden sm:block text-[10px] leading-tight">
                       {availability.isPast ? (
                         <span className="text-slate-400 font-medium block">Terlewat</span>
                       ) : availability.isOutOfRange ? (

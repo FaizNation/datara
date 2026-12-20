@@ -431,7 +431,7 @@ export default function AdminBookingsPage() {
               {selectedBooking.notes && (
                 <div className="p-2.5 border border-slate-border rounded bg-slate-50">
                   <p className="font-semibold text-primary">Catatan Klien:</p>
-                  <p>{selectedBooking.notes}</p>
+                  <p className="whitespace-pre-line">{selectedBooking.notes}</p>
                 </div>
               )}
             </div>

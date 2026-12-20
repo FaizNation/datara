@@ -198,7 +198,7 @@ export default function RecommendationResultsPage() {
             <span>Ubah Data Kebutuhan Acara</span>
           </Link>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div className="space-y-1">
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-primary">
                 Pilih Konfigurasi Layanan
@@ -208,25 +208,25 @@ export default function RecommendationResultsPage() {
               </p>
             </div>
 
-            {/* Compact Event Summary Bar */}
-            <div className="bg-white border border-slate-border px-4 py-3 rounded-xl shadow-sm flex flex-wrap items-center gap-4 text-xs font-sans tabular-nums">
-              <div>
-                <span className="text-slate-muted block">Jenis Acara</span>
-                <span className="font-bold text-primary uppercase">
+            {/* Compact Event Summary Bar — 4 columns in 1 row on sm+ with Navy + Gold contrast */}
+            <div className="bg-gradient-to-r from-navy-dark via-primary to-navy-dark border border-gold-dark/60 px-4 py-3 rounded-xl shadow-md grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs font-sans tabular-nums shrink-0">
+              <div className="sm:pr-3">
+                <span className="text-slate-300 text-[11px] block">Jenis Acara</span>
+                <span className="font-bold text-white uppercase">
                   {event_summary.event_type === 'wedding' ? 'Pernikahan' : 'Non-Pernikahan'}
                 </span>
               </div>
-              <div className="border-l border-slate-border pl-4">
-                <span className="text-slate-muted block">Undangan</span>
-                <span className="font-bold text-primary">{event_summary.invitation_quantity} Undangan</span>
+              <div className="sm:border-l sm:border-white/15 sm:pl-4">
+                <span className="text-slate-300 text-[11px] block">Undangan</span>
+                <span className="font-bold text-white">{event_summary.invitation_quantity} Undangan</span>
               </div>
-              <div className="border-l border-slate-border pl-4">
-                <span className="text-slate-muted block">Estimasi Porsi</span>
-                <span className="font-bold text-emerald-800">{event_summary.estimated_attendees} Porsi</span>
+              <div className="sm:border-l sm:border-white/15 sm:pl-4">
+                <span className="text-slate-300 text-[11px] block">Estimasi Porsi</span>
+                <span className="font-bold text-emerald-300">{event_summary.estimated_attendees} Porsi</span>
               </div>
-              <div className="border-l border-slate-border pl-4">
-                <span className="text-slate-muted block">Anggaran Anda</span>
-                <span className="font-bold text-primary">Rp{userBudget.toLocaleString('id-ID')}</span>
+              <div className="sm:border-l sm:border-white/15 sm:pl-4">
+                <span className="text-slate-300 text-[11px] block">Anggaran Anda</span>
+                <span className="font-bold text-gold-light">Rp{userBudget.toLocaleString('id-ID')}</span>
               </div>
             </div>
           </div>
@@ -265,19 +265,27 @@ export default function RecommendationResultsPage() {
                 type="button"
                 disabled={withinBudgetList.length === 0}
                 onClick={() => handleGroupChange('within')}
-                className={`py-3.5 px-5 text-left sm:text-center transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                className={`py-3.5 px-5 text-left sm:text-center transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                   effectiveGroup === 'within'
-                    ? 'bg-white text-primary border-b-2 border-emerald-600'
-                    : 'text-slate-muted hover:text-primary'
+                    ? 'bg-gradient-to-r from-emerald-700 to-emerald-800 text-white shadow-inner'
+                    : 'bg-surface-container-low hover:bg-white text-slate-muted hover:text-primary'
                 }`}
               >
                 <div className="flex items-center sm:justify-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                      effectiveGroup === 'within' ? 'bg-emerald-300' : 'bg-emerald-600'
+                    }`}
+                  ></span>
                   <span className="font-serif text-sm sm:text-base font-bold">
                     Sesuai Anggaran ({withinBudgetList.length})
                   </span>
                 </div>
-                <span className="block text-[11px] text-slate-muted mt-0.5 font-sans tabular-nums">
+                <span
+                  className={`block text-[11px] mt-0.5 font-sans tabular-nums ${
+                    effectiveGroup === 'within' ? 'text-emerald-100' : 'text-slate-muted'
+                  }`}
+                >
                   Total biaya ≤ Rp{userBudget.toLocaleString('id-ID')}
                 </span>
               </button>
@@ -286,19 +294,27 @@ export default function RecommendationResultsPage() {
                 type="button"
                 disabled={aboveBudgetList.length === 0}
                 onClick={() => handleGroupChange('above')}
-                className={`py-3.5 px-5 text-left sm:text-center transition-colors cursor-pointer border-t sm:border-t-0 sm:border-l border-slate-border disabled:opacity-45 disabled:cursor-not-allowed ${
+                className={`py-3.5 px-5 text-left sm:text-center transition-all cursor-pointer border-t sm:border-t-0 sm:border-l border-slate-border disabled:opacity-45 disabled:cursor-not-allowed ${
                   effectiveGroup === 'above'
-                    ? 'bg-white text-primary border-b-2 border-amber-500'
-                    : 'text-slate-muted hover:text-primary'
+                    ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-inner'
+                    : 'bg-surface-container-low hover:bg-white text-slate-muted hover:text-primary'
                 }`}
               >
                 <div className="flex items-center sm:justify-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                      effectiveGroup === 'above' ? 'bg-amber-200' : 'bg-amber-500'
+                    }`}
+                  ></span>
                   <span className="font-serif text-sm sm:text-base font-bold">
                     Alternatif di Atas Anggaran ({aboveBudgetList.length})
                   </span>
                 </div>
-                <span className="block text-[11px] text-slate-muted mt-0.5">
+                <span
+                  className={`block text-[11px] mt-0.5 ${
+                    effectiveGroup === 'above' ? 'text-amber-100' : 'text-slate-muted'
+                  }`}
+                >
                   Opsi terdekat jika bersedia menambah anggaran
                 </span>
               </button>
@@ -502,15 +518,21 @@ function RecommendationCard({ rankNumber, recommendation, userBudget, preferredM
 
   return (
     <div
-      className={`bg-white rounded-xl border transition-all p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-md ${
+      className={`bg-white rounded-xl border border-t-4 overflow-hidden transition-all flex flex-col justify-between shadow-sm hover:shadow-md ${
         isWithinBudget
-          ? 'border-emerald-300/90'
-          : 'border-slate-border hover:border-slate-400'
+          ? 'border-emerald-200 border-t-emerald-600'
+          : 'border-amber-200 border-t-amber-500'
       }`}
     >
-      <div className="space-y-4">
-        {/* Header: Option Rank + Subtitle & Budget Delta */}
-        <div className="flex items-start justify-between gap-3">
+      <div>
+        {/* Header: Option Rank + Subtitle & Budget Delta with soft tinted background */}
+        <div
+          className={`px-5 sm:px-6 pt-5 pb-4 border-b flex items-start justify-between gap-3 ${
+            isWithinBudget
+              ? 'bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/40 border-emerald-100'
+              : 'bg-gradient-to-r from-amber-50/90 via-white to-amber-50/40 border-amber-100'
+          }`}
+        >
           <div className="min-w-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-muted block">
               Opsi #{rankNumber} • {subtitle}
@@ -533,8 +555,8 @@ function RecommendationCard({ rankNumber, recommendation, userBudget, preferredM
           <span
             className={`shrink-0 text-xs font-bold font-sans tabular-nums px-2.5 py-1 rounded-md border ${
               isWithinBudget
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-amber-50 border-amber-200 text-amber-900'
+                ? 'bg-emerald-100/80 border-emerald-300 text-emerald-900'
+                : 'bg-amber-100/80 border-amber-300 text-amber-900'
             }`}
           >
             {isWithinBudget
@@ -545,18 +567,19 @@ function RecommendationCard({ rankNumber, recommendation, userBudget, preferredM
           </span>
         </div>
 
-        {/* Total Price Bar */}
-        <div className="p-3.5 rounded-lg bg-surface-container flex items-baseline justify-between gap-2">
-          <div>
-            <span className="text-[11px] text-slate-muted block">Total Estimasi Biaya</span>
-            <span className="text-2xl font-extrabold text-primary font-sans tabular-nums">
-              Rp{Number(total_cost || 0).toLocaleString('id-ID')}
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* Total Price Bar */}
+          <div className="p-3.5 rounded-lg bg-primary/5 border border-primary/15 flex items-baseline justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-medium text-slate-muted block">Total Estimasi Biaya</span>
+              <span className="text-2xl font-extrabold text-primary font-sans tabular-nums">
+                Rp{Number(total_cost || 0).toLocaleString('id-ID')}
+              </span>
+            </div>
+            <span className="text-xs font-semibold text-primary/80">
+              {is_bundle ? 'Paket Tetap All-In' : `${components.length} Menu Terpilih`}
             </span>
           </div>
-          <span className="text-xs font-semibold text-slate-muted">
-            {is_bundle ? 'Paket Tetap All-In' : `${components.length} Menu Terpilih`}
-          </span>
-        </div>
 
         {/* Compact Menu Composition List */}
         <div className="space-y-1.5">
@@ -603,9 +626,10 @@ function RecommendationCard({ rankNumber, recommendation, userBudget, preferredM
           </div>
         )}
       </div>
+      </div>
 
       {/* Select Button */}
-      <div className="pt-4 border-t border-slate-border mt-4">
+      <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-4 border-t border-slate-border bg-surface-container-low/50">
         <button
           type="button"
           onClick={() => onSelect(recommendation)}
