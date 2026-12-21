@@ -66,8 +66,8 @@ function generateLocalReply(rawMessage, catalog = {}) {
     const count = invMatch ? Number(invMatch[1]) : 200;
     if (count < 100) {
       return {
-        reply: `Mohon maaf, minimal pemesanan di Reza Catering adalah 100 undangan. Untuk simulasi mulai 100 undangan, acara pernikahan diestimasi ${calculateEstimatedAttendees('wedding', 100)} porsi dan non-pernikahan ${calculateEstimatedAttendees('non_wedding', 100)} porsi.`,
-        actions: [{ label: 'Buka Simulasi Rekomendasi', to: '/recommendation' }],
+        reply: `Mohon maaf, minimal pemesanan di Reza Catering adalah 100 undangan. Untuk perhitungan mulai 100 undangan, acara pernikahan diestimasi ${calculateEstimatedAttendees('wedding', 100)} porsi dan non-pernikahan ${calculateEstimatedAttendees('non_wedding', 100)} porsi.`,
+        actions: [{ label: 'Isi Kebutuhan Acara', to: '/recommendation' }],
       };
     }
     const weddingPortions = calculateEstimatedAttendees('wedding', count);
@@ -92,7 +92,7 @@ function generateLocalReply(rawMessage, catalog = {}) {
         reply: `Berikut daftar Paket Prasmanan Utama Reza Catering saat ini:\n${list}\n\nSeluruh paket sudah termasuk peralatan prasmanan lengkap dan pramusaji.`,
         actions: [
           { label: 'Lihat Katalog Menu', to: '/menu' },
-          { label: 'Simulasi Sesuai Budget', to: '/recommendation' },
+          { label: 'Hitung Sesuai Budget', to: '/recommendation' },
         ],
       };
     }
@@ -174,7 +174,7 @@ function generateLocalReply(rawMessage, catalog = {}) {
     return {
       reply:
         'Halo! Saya Reza, asisten virtual Reza Catering. Saya siap membantu Anda mengecek harga prasmanan & gubokan, menghitung kebutuhan porsi tamu, mengecek syarat kunci tanggal, atau melacak kode booking. Ada yang ingin ditanyakan?',
-      actions: [{ label: 'Mulai Simulasi Acara', to: '/recommendation' }],
+      actions: [{ label: 'Isi Kebutuhan Acara', to: '/recommendation' }],
     };
   }
 
@@ -202,7 +202,7 @@ function generateLocalReply(rawMessage, catalog = {}) {
       '• Pelacakan status kode booking\n\n' +
       'Silakan ketik topik di atas atau pilih menu di bawah untuk langsung memulai.',
     actions: [
-      { label: 'Simulasi Rekomendasi', to: '/recommendation' },
+      { label: 'Rekomendasi Paket', to: '/recommendation' },
       { label: 'Katalog Menu', to: '/menu' },
     ],
   };

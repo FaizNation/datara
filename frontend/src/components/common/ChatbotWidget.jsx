@@ -37,7 +37,7 @@ function createInitialMessages() {
       text:
         `Halo! Saya ${CHATBOT_PERSONA.name}, asisten virtual Reza Catering.\n\n` +
         'Saya siap membantu Anda mengecek daftar harga prasmanan & gubokan, menghitung porsi tamu dari jumlah undangan, ketentuan DP & kuota tanggal, atau cara melacak pesanan.',
-      actions: [{ label: 'Mulai Simulasi Acara', to: '/recommendation' }],
+      actions: [{ label: 'Isi Kebutuhan Acara', to: '/recommendation' }],
       time: formatCurrentTime(),
     },
   ];
@@ -47,6 +47,7 @@ export default function ChatbotWidget() {
   const { pathname } = useLocation();
   const hasStickyBottomBar =
     pathname.startsWith('/menu/susun') ||
+    pathname.startsWith('/menu/paket') ||
     pathname === '/menu/tambahan' ||
     pathname === '/menu/ringkasan';
   const { services, jogloMenus, bundles, faqs } = useCatering();

@@ -96,20 +96,20 @@ export default function AiRecommendationShelves({
     if (itemsToShow.length === 0) return null;
 
     return (
-      <section className="bg-gradient-to-br from-primary/5 via-white to-gold-accent/10 border border-gold-dark/35 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section className="bg-gradient-to-br from-primary via-navy-light to-primary text-white border-2 border-gold-accent/70 rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-gold-dark shrink-0" />
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="w-5 h-5 text-gold-accent shrink-0" />
             <div>
-              <h3 className="font-serif text-lg sm:text-xl font-bold text-primary">
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
                 Sering Dipesan Bersama (Rekomendasi AI)
               </h3>
-              <p className="text-xs text-slate-muted">
+              <p className="text-xs text-slate-200">
                 Pelengkap favorit yang paling sering dipadukan dengan pilihan paket Anda.
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-border text-primary">
+          <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-gold-accent/20 border border-gold-accent/50 text-gold-light">
             {source === 'ai' ? 'AI Hybrid Aktif' : 'Rekomendasi Katalog'}
           </span>
         </div>

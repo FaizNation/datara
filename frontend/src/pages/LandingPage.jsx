@@ -194,7 +194,7 @@ export default function LandingPage() {
                   to="/recommendation"
                   className="text-primary font-semibold text-sm hover:text-gold-dark flex items-center gap-1"
                 >
-                  Simulasikan Pilihan Ini <ArrowRight className="w-4 h-4" />
+                  Pesan Pilihan Ini <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function LandingPage() {
                   to="/recommendation"
                   className="text-primary font-semibold text-sm hover:text-gold-dark flex items-center gap-1"
                 >
-                  Simulasikan Pilihan Ini <ArrowRight className="w-4 h-4" />
+                  Pesan Pilihan Ini <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -286,7 +286,7 @@ export default function LandingPage() {
               <div className="lg:col-span-5 bg-white text-on-surface p-6 rounded-lg shadow-xl border border-slate-border">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-border">
                   <div>
-                    <h4 className="font-serif font-bold text-primary">Simulasi Status Tanggal</h4>
+                    <h4 className="font-serif font-bold text-primary">Contoh Status Tanggal</h4>
                     <p className="text-xs text-slate-muted">Contoh akhir pekan: {sampleWeekend.label}</p>
                   </div>
                   <StatusBadge

@@ -17,7 +17,7 @@ import {
 export default function PackageDetailPage() {
   const { code } = useParams();
   const navigate = useNavigate();
-  const { setCatalogDraft, setSelectedConfig, preferredDate, services, packages2027, trackAiClick } = useCatering();
+  const { setCatalogDraft, packages2027, jogloMenus, snackBox2027, trackAiClick } = useCatering();
   const [accordionOpen, setAccordionOpen] = useState(false);
 
   const resolved = getResolvedPackageStructure(code);
@@ -42,58 +42,22 @@ export default function PackageDetailPage() {
   const facilities = getServiceFacilitiesForPackage(pkg);
 
   const handleSelectPackage = () => {
-    if (pkg.group_name === 'Paket Bundling') {
-      const estimatedPortions =
-        pkg.code === 'P14' || pkg.code === 'P15'
-          ? 350
-          : pkg.code === 'P16' || pkg.code === 'P17'
-            ? 500
-            : 1000;
-      const fallbackMenuId = services?.[0]?.menu_id || services?.[0]?.id || 2;
-      setCatalogDraft(null);
-      setSelectedConfig({
-        id: `catalog2027-${pkg.code}`,
-        configuration_type: 'bundle',
-        config_type: 'catalog_2027',
-        package_code: pkg.code,
-        package_quantity: 1,
-        addons: [],
-        title: pkg.name,
-        subtitle: 'Wedding Package All-In (Paket Tetap)',
-        total_cost: Number(pkg.price),
-        portions: estimatedPortions,
-        is_bundle: true,
-        items: [{ menu_id: fallbackMenuId, slot_index: 1 }],
-        components: summaryLines.map((line) => ({
-          name: line.countText ? `${line.label} (${line.countText})` : line.label,
-          type: 'Wedding Package All-In',
-          portions: estimatedPortions,
-          price_per_portion: 0,
-          subtotal: 0,
-        })),
-        event_summary: {
-          event_type: 'wedding',
-          invitation_quantity: Math.max(100, Math.round(estimatedPortions / 1.6)),
-          estimated_attendees: estimatedPortions,
-          budget: Number(pkg.price),
-        },
-      });
-      if (preferredDate) {
-        navigate(`/booking?date=${preferredDate}`);
-      } else {
-        navigate('/calendar', { state: { fromFlow: true } });
-      }
+    if (pkg.group_name === 'Paket Prasmanan') {
+      navigate(
+        `/recommendation?menuId=${encodeURIComponent(pkg.code)}&menuName=${encodeURIComponent(pkg.name)}&serviceType=buffet`
+      );
       return;
     }
 
+    const isBundle = pkg.group_name === 'Paket Bundling';
     setCatalogDraft({
       packageCode: pkg.code,
-      quantity: pkg.min_order || 1,
+      quantity: isBundle ? 1 : pkg.min_order || 1,
       selections: {},
       addons: {},
     });
     if (selectableComponents.length === 0) {
-      navigate('/menu/tambahan');
+      navigate(isBundle ? '/menu/ringkasan' : '/menu/tambahan');
       return;
     }
     navigate(`/menu/susun/${pkg.code}`);
@@ -242,9 +206,23 @@ export default function PackageDetailPage() {
               } else {
                 navigate(`/menu/paket/${matchPkg.code}`);
               }
-            } else {
-              navigate('/menu?tab=Tambahan');
+              return;
             }
+            const isSnack = snackBox2027.some((s) => s.name.toLowerCase() === needle);
+            if (isSnack) {
+              navigate('/menu?tab=Tambahan');
+              return;
+            }
+            const isJoglo =
+              jogloMenus.some((j) => j.name.toLowerCase() === needle) ||
+              String(item.kategori || '').toLowerCase().includes('joglo');
+            if (isJoglo) {
+              navigate(
+                `/recommendation?menuName=${encodeURIComponent(item.nama_item)}&serviceType=joglo`
+              );
+              return;
+            }
+            navigate('/menu?tab=Tambahan');
           }}
         />
       </div>

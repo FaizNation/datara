@@ -125,11 +125,7 @@ export default function OrderSummaryPage() {
       },
     });
 
-    if (preferredDate) {
-      navigate(`/booking?date=${preferredDate}`);
-    } else {
-      navigate('/calendar', { state: { fromFlow: true } });
-    }
+    navigate('/calendar', { state: { fromFlow: true } });
   };
 
   return (
@@ -347,7 +343,7 @@ export default function OrderSummaryPage() {
             onClick={handleProceedToBooking}
             className="h-12 px-6 bg-primary hover:bg-navy-dark text-white rounded-lg text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <span>{preferredDate ? 'Lanjut ke Formulir' : 'Pilih Tanggal & Lanjut'}</span>
+            <span>{preferredDate ? 'Konfirmasi Tanggal & Lanjut' : 'Pilih Tanggal & Lanjut'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

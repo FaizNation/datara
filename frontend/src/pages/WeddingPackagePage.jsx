@@ -289,7 +289,7 @@ export default function WeddingPackagePage() {
               <Info className="w-4 h-4 text-gold-accent shrink-0" />
               <span>Ketentuan Resmi Wedding Package</span>
             </div>
-            <p>• Tidak berlaku kombinasi pada paket bundling.</p>
+            <p>• Tidak berlaku tukar atau kombinasi antar tier paket; varian menu dipilih di dalam slot paket A/B.</p>
             <p>• Program bonus transaksi Rp30 Juta / Rp50 Juta tidak termasuk ke dalam paket bundling.</p>
             {BROCHURE_NOTES.map((note, i) => (
               <p key={i}>• {note}</p>

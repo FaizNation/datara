@@ -30,9 +30,7 @@ export default function MenuPage() {
   const [standaloneItems, setStandaloneItems] = useState({});
 
   const {
-    catalogDraft,
     setCatalogDraft,
-    preferredDate,
     setSelectedConfig,
     services,
     jogloMenus,
@@ -63,7 +61,7 @@ export default function MenuPage() {
       packageCode: pkg.code,
       quantity: defaultQty,
       selections: initialSelections,
-      addons: catalogDraft?.addons || {},
+      addons: {},
     });
 
     if (!resolved || resolved.selectableComponents.length === 0) {
@@ -165,11 +163,7 @@ export default function MenuPage() {
       },
     });
 
-    if (preferredDate) {
-      navigate(`/booking?date=${preferredDate}`);
-    } else {
-      navigate('/calendar', { state: { fromFlow: true } });
-    }
+    navigate('/calendar', { state: { fromFlow: true } });
   };
 
   return (

@@ -79,7 +79,6 @@ export default function CalendarPage() {
       return;
     }
     setSelectedDate(dateStr);
-    setPreferredDate(dateStr);
   };
 
   const handleProceedToBooking = () => {
@@ -348,7 +347,7 @@ export default function CalendarPage() {
                         className="w-full py-3.5 px-4 rounded-lg bg-primary hover:bg-navy-dark text-white font-semibold text-sm flex items-center justify-center gap-2 shadow transition-all cursor-pointer"
                       >
                         <Sparkles className="w-4 h-4 text-gold-accent" />
-                        <span>Pilih Paket via Simulasi Budget</span>
+                        <span>Pilih Paket Sesuai Kebutuhan</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                       <button
