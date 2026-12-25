@@ -236,8 +236,8 @@ Semua endpoint catalog bersifat publik (tanpa autentikasi) dan mendukung paginat
 | `GET` | `/api/catalog/event-types` | `page`, `limit` | Daftar jenis acara aktif (`wedding`, `non_wedding`) |
 | `GET` | `/api/catalog/services` | `page`, `limit` | Daftar layanan (`prasmanan`, `joglo`) beserta `prices` |
 | `GET` | `/api/catalog/menus` | `page`, `limit`, `service_code`, `category_slug` | Daftar menu aktif beserta kategori & harga per porsi |
-| `GET` | `/api/catalog/bundles` | `page`, `limit` | Daftar paket bundling tetap beserta `image_url` |
-| `GET` | `/api/catalog/packages` | `page`, `limit` | Daftar paket Katalog 2027 aktif beserta `components` dan kategorinya |
+| `GET` | `/api/catalog/bundles` | `page`, `limit` | Daftar paket bundling tetap |
+| `GET` | `/api/catalog/packages` | `page`, `limit` | Daftar paket Katalog 2027 aktif beserta `image_url`, `components`, dan kategorinya |
 
 ---
 
@@ -441,7 +441,7 @@ selain admin mendapat `403 FORBIDDEN`).
 | `PUT` / `PATCH` | `/api/admin/menus/:id` | Update menu |
 | `DELETE` | `/api/admin/menus/:id` | Hapus menu |
 | `GET` | `/api/admin/packages` | Daftar paket Katalog 2027 beserta `components` dan `categories` (`?page=1&limit=10`) |
-| `POST` | `/api/admin/packages` | Tambah paket (`code`, `group_name`, `name`, `price`, `unit`, `min_order`, `capacity?`, `capacity_unit?`, `description?`, `is_active?`, `components?: [{ sort_order, component_type, label, selection_count?, options_json?, joglo_price_rp?, qty_pax?, ref_package_id?, ref_menu_id?, category_ids?: [id] }]`) |
+| `POST` | `/api/admin/packages` | Tambah paket (`code`, `group_name`, `name`, `price`, `unit`, `min_order`, `capacity?`, `capacity_unit?`, `description?`, `image_url?`, `is_active?`, `components?: [{ sort_order, component_type, label, selection_count?, options_json?, joglo_price_rp?, qty_pax?, ref_package_id?, ref_menu_id?, category_ids?: [id] }]`) |
 | `PUT` / `PATCH` | `/api/admin/packages/:id` | Update paket. Jika `components` dikirim, seluruh komponen paket diganti dengan array baru |
 | `DELETE` | `/api/admin/packages/:id` | Hapus paket (komponen ikut terhapus) |
 | `GET` | `/api/admin/package-menu-options` | Daftar opsi menu pilihan paket (`?page=1&limit=10`) |
@@ -449,7 +449,7 @@ selain admin mendapat `403 FORBIDDEN`).
 | `PUT` / `PATCH` | `/api/admin/package-menu-options/:id` | Update opsi menu paket |
 | `DELETE` | `/api/admin/package-menu-options/:id` | Hapus opsi menu paket |
 | `GET` | `/api/admin/bundles` | Daftar bundling (`?page=1&limit=10`) |
-| `POST` | `/api/admin/bundles` | Tambah bundling (`code`, `name`, `price`, `capacity_invitations`, `description?`, `image_url?`) |
+| `POST` | `/api/admin/bundles` | Tambah bundling (`code`, `name`, `price`, `capacity_invitations`, `description?`) |
 | `PUT` / `PATCH` | `/api/admin/bundles/:id` | Update bundling (`is_customizable` tetap dikunci `false` pada MVP) |
 | `DELETE` | `/api/admin/bundles/:id` | Hapus bundling |
 | `GET` | `/api/admin/recommendation-rules` | Daftar aturan rekomendasi (`?page=1&limit=10`) |

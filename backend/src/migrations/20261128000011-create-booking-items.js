@@ -38,7 +38,7 @@ module.exports = {
       portions: { type: Sequelize.INTEGER, allowNull: false },
       subtotal: { type: Sequelize.DECIMAL(12, 2), allowNull: false },
       configuration_type: {
-        type: Sequelize.ENUM('buffet', 'joglo', 'bundle', 'snack_box'),
+        type: Sequelize.ENUM('buffet', 'joglo', 'bundle'),
         allowNull: false,
       },
       slot_index: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 1 },

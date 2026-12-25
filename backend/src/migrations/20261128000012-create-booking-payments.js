@@ -17,7 +17,7 @@ module.exports = {
         allowNull: false,
         defaultValue: 'dp',
       },
-      proof_url: { type: Sequelize.TEXT('long'), allowNull: false },
+      proof_url: { type: Sequelize.STRING(500), allowNull: false },
       payment_date: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       verification_status: {
         type: Sequelize.ENUM('pending', 'verified', 'rejected'),
@@ -35,10 +35,6 @@ module.exports = {
       rejection_reason: { type: Sequelize.TEXT, allowNull: true },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP') },
-    });
-
-    await queryInterface.addIndex('booking_payments', ['verification_status', 'created_at'], {
-      name: 'idx_booking_payments_status_created_at',
     });
   },
 

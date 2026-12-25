@@ -12,6 +12,7 @@ module.exports = (sequelize, DataTypes) => {
       capacity: { type: DataTypes.INTEGER, allowNull: true },
       capacity_unit: { type: DataTypes.STRING(50), allowNull: true },
       description: { type: DataTypes.TEXT, allowNull: true },
+      image_url: { type: DataTypes.TEXT('long'), allowNull: true },
       is_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
     { tableName: 'packages' }
