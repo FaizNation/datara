@@ -150,7 +150,7 @@ export default function RecommendationResultsPage() {
 
   const handleSelectConfiguration = (config) => {
     trackAiClick(config.title);
-    if (config.is_bundle || !config.package_code) {
+    if (!config.package_code) {
       setCatalogDraft(null);
       setSelectedConfig({
         ...config,
@@ -160,8 +160,24 @@ export default function RecommendationResultsPage() {
       return;
     }
 
-    const jogloSlotLimit = Array.isArray(config.addons) ? config.addons.length : 0;
     const resolved = getResolvedPackageStructure(config.package_code);
+
+    if (config.is_bundle) {
+      setCatalogDraft({
+        packageCode: config.package_code,
+        quantity: 1,
+        selections: {},
+        addons: {},
+      });
+      if (resolved && resolved.selectableComponents.length > 0) {
+        navigate(`/menu/susun/${config.package_code}`);
+      } else {
+        navigate('/menu/ringkasan');
+      }
+      return;
+    }
+
+    const jogloSlotLimit = Array.isArray(config.addons) ? config.addons.length : 0;
 
     setCatalogDraft({
       packageCode: config.package_code,
@@ -640,7 +656,7 @@ function RecommendationCard({ rankNumber, recommendation, userBudget, preferredM
           }`}
         >
           <Calendar className="w-4 h-4" />
-          <span>Pilih Konfigurasi &amp; Kunci Tanggal</span>
+          <span>Pilih Konfigurasi &amp; Susun Menu</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

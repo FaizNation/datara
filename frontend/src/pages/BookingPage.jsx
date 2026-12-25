@@ -149,7 +149,7 @@ export default function BookingPage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-navy-dark text-white text-sm font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-gold-accent" />
-                <span>Simulasi &amp; Rekomendasi Budget</span>
+                <span>Pilih Paket &amp; Kebutuhan Acara</span>
               </button>
               <button
                 type="button"

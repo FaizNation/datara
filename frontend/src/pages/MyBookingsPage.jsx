@@ -522,14 +522,14 @@ export default function MyBookingsPage() {
                     Belum Ada Pesanan Ditemukan
                   </h2>
                   <p className="text-sm text-slate-muted max-w-md mx-auto">
-                    Anda belum memiliki pengajuan booking yang sesuai filter, atau silakan mulai simulasi rekomendasi untuk memesan.
+                    Anda belum memiliki pengajuan booking yang sesuai filter, atau silakan isi form kebutuhan acara untuk memesan.
                   </p>
                 </div>
                 <Link
                   to="/recommendation"
                   className="inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold px-6 py-2.5 rounded-lg"
                 >
-                  <span>Mulai Simulasi Sekarang</span>
+                  <span>Pesan Sekarang</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
