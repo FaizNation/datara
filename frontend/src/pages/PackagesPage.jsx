@@ -64,7 +64,7 @@ export default function PackagesPage() {
             Katalog Paket Bundling All-In
           </h1>
           <p className="text-sm sm:text-base text-slate-muted">
-            Solusi praktis all-in-one dengan harga katalog tetap. Termasuk prasmanan utama, pondokan gubokan, dekorasi meja buffet bunga segar, dan staf pramusaji profesional.
+            Solusi praktis all-in-one dengan harga katalog tetap. Termasuk prasmanan utama, stall joglo, dekorasi meja buffet bunga segar, dan staf pramusaji profesional.
           </p>
         </div>
 
@@ -195,9 +195,9 @@ export default function PackagesPage() {
         <div className="p-6 rounded-xl bg-white border border-slate-border text-xs text-slate-muted flex items-start gap-4">
           <Info className="w-5 h-5 text-gold-dark shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold text-primary">Ingin Memilih Komposisi Menu dan Gubokan Secara Fleksibel?</p>
+            <p className="font-bold text-primary">Ingin Memilih Komposisi Menu dan Stall Joglo Secara Fleksibel?</p>
             <p>
-              Paket bundling di atas memiliki komponen menu yang sudah dipaketkan. Jika Anda ingin memilih varian menu prasmanan dan gubokan secara bebas sesuai budget, silakan gunakan fitur{' '}
+              Paket bundling di atas memiliki komponen menu yang sudah dipaketkan. Jika Anda ingin memilih varian menu prasmanan dan stall joglo secara bebas sesuai budget, silakan gunakan fitur{' '}
               <Link to="/recommendation" className="text-primary font-bold underline hover:text-gold-dark">
                 Sistem Rekomendasi Pintar kami di sini
               </Link>.

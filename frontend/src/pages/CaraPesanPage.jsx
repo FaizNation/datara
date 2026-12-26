@@ -28,7 +28,7 @@ export default function CaraPesanPage() {
     {
       number: '04',
       title: 'Verifikasi Admin & Sesi Food Tasting',
-      desc: 'Admin memverifikasi bukti transfer dan mengunci tanggal resmi Anda. Anda dipersilakan menjadwalkan sesi Food Tasting gratis di Rumah Produksi Jl. Banyu Urip Lor IIIC No. 4 Surabaya.',
+      desc: 'Admin memverifikasi bukti transfer dan mengunci tanggal resmi Anda. Anda dapat menjadwalkan pengiriman test food atau visit event sesuai SOP Reza Catering Surabaya.',
       Icon: ShieldCheck,
       action: { label: 'Jadwalkan Tasting via WA', to: 'https://wa.me/628212580081?text=Halo%20Reza%20Catering,%20saya%20ingin%20jadwalkan%20test%20food', isExternal: true }
     }

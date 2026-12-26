@@ -102,7 +102,7 @@ export default function AiRecommendationShelves({
             <ShoppingBag className="w-5 h-5 text-gold-accent shrink-0" />
             <div>
               <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
-                Sering Dipesan Bersama (Rekomendasi AI)
+                Sering Dipesan Bersama (Rekomendasi)
               </h3>
               <p className="text-xs text-slate-200">
                 Pelengkap favorit yang paling sering dipadukan dengan pilihan paket Anda.
@@ -110,7 +110,7 @@ export default function AiRecommendationShelves({
             </div>
           </div>
           <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-gold-accent/20 border border-gold-accent/50 text-gold-light">
-            {source === 'ai' ? 'AI Hybrid Aktif' : 'Rekomendasi Katalog'}
+            Rekomendasi Katalog
           </span>
         </div>
 
@@ -169,7 +169,7 @@ export default function AiRecommendationShelves({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-light">
             <Sparkles className="w-4 h-4 text-gold-accent" />
-            <span>AI Rekomendasi Menu ({source === 'ai' ? 'Model AI Hybrid' : 'Katalog Populer'})</span>
+            <span>Rekomendasi Menu ({source === 'ai' ? 'Pilihan Cerdas' : 'Katalog Populer'})</span>
           </div>
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-white">
             Inspirasi Menu Pilihan Untuk Acara Anda

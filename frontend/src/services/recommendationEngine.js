@@ -86,7 +86,7 @@ export function generateRecommendations({
         id: `rec-standar-${buffet.id}`,
         config_type: 'standar',
         title: `Konfigurasi Standar — ${buffet.name}`,
-        subtitle: '1 Prasmanan Utama + 2 Gubokan Joglo Pilihan',
+        subtitle: '1 Prasmanan Utama + 2 Stall Joglo Pilihan',
         portions: G,
         components: [
           {
@@ -116,7 +116,7 @@ export function generateRecommendations({
           }
         ],
         total_cost: total,
-        explanation: `Konfigurasi Standar menyajikan 1 hidangan prasmanan ${buffet.name} didampingi 2 gubokan favorit (${popularJoglo1.name} & ${popularJoglo2.name}) untuk ${G} porsi tamu.`
+        explanation: `Konfigurasi Standar menyajikan 1 hidangan prasmanan ${buffet.name} didampingi 2 stall joglo favorit (${popularJoglo1.name} & ${popularJoglo2.name}) untuk ${G} porsi tamu.`
       });
     });
   }
@@ -134,7 +134,7 @@ export function generateRecommendations({
         id: `rec-hemat-${buffet.id}`,
         config_type: 'hemat',
         title: `Konfigurasi Hemat — ${buffet.name}`,
-        subtitle: '1 Prasmanan Utama + 1 Gubokan Joglo',
+        subtitle: '1 Prasmanan Utama + 1 Stall Joglo',
         portions: G,
         components: [
           {
@@ -156,7 +156,7 @@ export function generateRecommendations({
           }
         ],
         total_cost: total,
-        explanation: `Pilihan hemat bernilai tinggi memadukan menu prasmanan ${buffet.name} dengan 1 pondok gubokan ${popularJoglo2.name} untuk efisiensi biaya resepsi.`
+        explanation: `Pilihan hemat bernilai tinggi memadukan menu prasmanan ${buffet.name} dengan 1 stall joglo ${popularJoglo2.name} untuk efisiensi biaya resepsi.`
       });
     });
   }
@@ -201,7 +201,7 @@ export function generateRecommendations({
         }
       ],
       total_cost: total,
-      explanation: `Konfigurasi tematik santai menyajikan 3 gubokan terfavorit (${j1.name}, ${j2.name}, dan ${j3.name}) tanpa buffet utama, ideal untuk resepsi semi-standing.`
+      explanation: `Konfigurasi tematik santai menyajikan 3 stall joglo terfavorit (${j1.name}, ${j2.name}, dan ${j3.name}) tanpa buffet utama, ideal untuk resepsi semi-standing.`
     });
   }
 

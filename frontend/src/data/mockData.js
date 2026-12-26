@@ -179,7 +179,7 @@ export const INITIAL_FAQS = [
   },
   {
     question: 'Apakah calon pengantin bisa melakukan food tasting sebelum memesan?',
-    answer: 'Tentu saja! Kami menyediakan sesi Food Tasting gratis di Rumah Produksi kami di Jl. Banyu Urip Lor IIIC No. 4 Surabaya setiap Sabtu & Minggu dengan janji temu terlebih dahulu.'
+    answer: 'Tentu saja! Sesuai SOP Reza Catering Surabaya, kami melayani sesi Gratis Test Food melalui pengiriman sampel menu atau kunjungan langsung ke lokasi acara (visit event), dengan fokus menu nasi goreng, capcay, olahan sup, olahan ayam, dan ikan kakap asam manis.'
   },
   {
     question: 'Apakah isi paket bundling bisa diubah atau dikurangi?',
@@ -215,7 +215,7 @@ export const INITIAL_TESTIMONIALS = [
     date: '10 November 2025',
     guests: '750 Tamu Undangan',
     rating: 5,
-    quote: 'Dari sesi food tasting di Banyu Urip sampai hari resepsi rasanya konsisten 100%. Tim pramusajinya ramah, sigap refill piring, sangat profesional!',
+    quote: 'Dari sesi test food sampai hari resepsi rasanya konsisten 100%. Tim pramusajinya ramah, sigap refill piring, sangat profesional!',
     avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80'
   }
 ];

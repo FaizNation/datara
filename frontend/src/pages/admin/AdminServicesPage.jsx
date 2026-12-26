@@ -62,6 +62,7 @@ export default function AdminServicesPage() {
   const [editPrice, setEditPrice] = useState(0);
   const [editMinOrder, setEditMinOrder] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [uploadingCode, setUploadingCode] = useState(null);
 
   // Create Package state
   const [isAddingPkg, setIsAddingPkg] = useState(false);
@@ -370,6 +371,7 @@ export default function AdminServicesPage() {
 
   const handleUploadPackageCover = async (pkg, e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       showFeedback({
@@ -379,32 +381,66 @@ export default function AdminServicesPage() {
       });
       return;
     }
+    if (!pkg.id) {
+      showFeedback({
+        type: 'error',
+        title: 'Backend Belum Terhubung',
+        message: 'ID paket database tidak ditemukan. Pastikan server backend berjalan agar foto dapat disimpan ke database.',
+      });
+      return;
+    }
+    setUploadingCode(pkg.code);
     try {
       const compressed = await compressImageFile(file, 720, 0.78);
-      setPackageCoverImage(pkg.code, compressed);
+      await adminEditPackage(pkg.id, { image_url: compressed });
+      setPackageCoverImage(pkg.code, null);
       setCoverImages(getPackageCoverImagesMap());
       showFeedback({
         type: 'success',
-        title: 'Foto Sampul Paket Diperbarui',
-        message: `Foto kartu ${pkg.name} berhasil disimpan dan langsung tampil di halaman katalog pelanggan.`,
+        title: 'Foto Sampul Paket Disimpan',
+        message: `Foto kartu ${pkg.name} berhasil disimpan ke database dan langsung tampil untuk semua pelanggan.`,
       });
     } catch (err) {
       showFeedback({
         type: 'error',
-        title: 'Gagal Memproses Gambar',
-        message: err.message || 'Gagal memproses file gambar.',
+        title: 'Gagal Menyimpan Foto Paket',
+        message: getApiErrorMessage(err, 'Gagal menyimpan foto sampul paket ke database.'),
       });
+    } finally {
+      setUploadingCode(null);
     }
   };
 
-  const handleRemovePackageCover = (pkg) => {
-    setPackageCoverImage(pkg.code, null);
-    setCoverImages(getPackageCoverImagesMap());
-    showFeedback({
-      type: 'success',
-      title: 'Foto Sampul Dihapus',
-      message: `Foto kartu ${pkg.name} dikembalikan ke gambar bawaan.`,
-    });
+  const handleRemovePackageCover = async (pkg) => {
+    if (!pkg.id) {
+      setPackageCoverImage(pkg.code, null);
+      setCoverImages(getPackageCoverImagesMap());
+      showFeedback({
+        type: 'success',
+        title: 'Foto Sampul Dihapus',
+        message: `Foto kartu ${pkg.name} dikembalikan ke gambar bawaan.`,
+      });
+      return;
+    }
+    setUploadingCode(pkg.code);
+    try {
+      await adminEditPackage(pkg.id, { image_url: null });
+      setPackageCoverImage(pkg.code, null);
+      setCoverImages(getPackageCoverImagesMap());
+      showFeedback({
+        type: 'success',
+        title: 'Foto Sampul Dihapus',
+        message: `Foto kartu ${pkg.name} berhasil dihapus dari database dan dikembalikan ke gambar bawaan.`,
+      });
+    } catch (err) {
+      showFeedback({
+        type: 'error',
+        title: 'Gagal Menghapus Foto Paket',
+        message: getApiErrorMessage(err, 'Gagal menghapus foto sampul paket di database.'),
+      });
+    } finally {
+      setUploadingCode(null);
+    }
   };
 
   return (
@@ -598,8 +634,10 @@ export default function AdminServicesPage() {
           const resolved = getResolvedPackageStructure(pkg.code);
           const summaryLines = resolved?.summaryLines || [];
           const fixedInclusions = resolved?.fixedInclusions || [];
-          const customCover = coverImages[pkg.code] || null;
-          const previewSrc = customCover || pkg.image || DEFAULT_MENU_FALLBACK_IMAGE;
+          const dbCover = pkg.image_url || pkg.image || null;
+          const customCover = dbCover || coverImages[pkg.code] || null;
+          const previewSrc = customCover || DEFAULT_MENU_FALLBACK_IMAGE;
+          const isUploading = uploadingCode === pkg.code;
           const isEditing = editingCode === pkg.code;
 
           return (
@@ -669,12 +707,19 @@ export default function AdminServicesPage() {
                         <span>Foto Kartu Halaman Menu</span>
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-primary text-primary hover:bg-surface-container text-[11px] font-semibold cursor-pointer transition-colors">
+                        <label
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-primary text-primary hover:bg-surface-container text-[11px] font-semibold transition-colors ${
+                            isUploading ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                          }`}
+                        >
                           <Upload className="w-3 h-3 text-gold-dark" />
-                          <span>{customCover ? 'Ganti Foto' : 'Upload Foto'}</span>
+                          <span>
+                            {isUploading ? 'Menyimpan...' : customCover ? 'Ganti Foto' : 'Upload Foto'}
+                          </span>
                           <input
                             type="file"
                             accept="image/*"
+                            disabled={isUploading}
                             onChange={(e) => handleUploadPackageCover(pkg, e)}
                             className="hidden"
                           />
@@ -682,8 +727,9 @@ export default function AdminServicesPage() {
                         {customCover && (
                           <button
                             type="button"
+                            disabled={isUploading}
                             onClick={() => handleRemovePackageCover(pkg)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 cursor-pointer disabled:opacity-60"
                           >
                             <X className="w-3 h-3" />
                             <span>Reset</span>

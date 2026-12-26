@@ -13,24 +13,33 @@ let liveJoglo2027 = CATALOG_2027_JOGLO;
 export function syncCatalog2027FromBackend({ packages, components, jogloMenus } = {}) {
   if (Array.isArray(packages) && packages.length > 0) {
     const fallbackByCode = new Map(CATALOG_2027_PACKAGES.map((p) => [p.code, p]));
-    livePackages2027 = packages.map((p) => ({
-      ...(fallbackByCode.get(p.code) || {}),
-      ...p,
-      image: p.image || fallbackByCode.get(p.code)?.image || null,
-    }));
+    livePackages2027 = packages.map((p) => {
+      const resolvedImage = p.image_url || p.image || fallbackByCode.get(p.code)?.image || null;
+      return {
+        ...(fallbackByCode.get(p.code) || {}),
+        ...p,
+        image_url: p.image_url || null,
+        image: resolvedImage,
+      };
+    });
   }
   if (Array.isArray(components) && components.length > 0) {
     liveComponents2027 = components;
   }
   if (Array.isArray(jogloMenus) && jogloMenus.length > 0) {
-    liveJoglo2027 = jogloMenus.map((j) => ({
-      id: j.id,
-      name: j.name,
-      price: Number(j.price_per_portion ?? j.price ?? 0),
-      unit: j.unit || 'per porsi',
-      min_order: j.min_order ? Number(j.min_order) : null,
-      image: j.image || j.image_url || null,
-    }));
+    const hasJajanPasar = jogloMenus.some((j) => /jajan pasar/i.test(j.name || ''));
+    liveJoglo2027 = jogloMenus
+      .filter((j) => !(hasJajanPasar && /^tabur kelapa$/i.test((j.name || '').trim())))
+      .map((j) => ({
+        id: j.id,
+        name: /^jajan pasar$/i.test((j.name || '').trim())
+          ? 'Jajan Pasar Tabur Kelapa'
+          : j.name,
+        price: Number(j.price_per_portion ?? j.price ?? 0),
+        unit: j.unit || 'per porsi',
+        min_order: j.min_order ? Number(j.min_order) : null,
+        image: j.image || j.image_url || null,
+      }));
   }
 }
 
@@ -118,7 +127,7 @@ export function setPackageCoverImage(code, dataUrl) {
 export function getPackageCoverImage(pkg) {
   if (!pkg) return null;
   const customMap = getPackageCoverImagesMap();
-  return customMap[pkg.code] || pkg.image || null;
+  return pkg.image_url || pkg.image || customMap[pkg.code] || null;
 }
 
 export function getPackageByCode(code) {
@@ -153,7 +162,7 @@ export function getOptionsForComponent(comp) {
     return liveJoglo2027.filter((j) => j.price === comp.joglo_price_rp).map((j, idx) => ({
       id: `${comp.id}-${j.id}`,
       name: j.name,
-      category: `Gubukan Rp${Number(j.price).toLocaleString('id-ID')}`,
+      category: `Stall Joglo Rp${Number(j.price).toLocaleString('id-ID')}`,
       popular: idx < 2,
     }));
   }
@@ -265,8 +274,8 @@ export function getServiceFacilitiesForPackage(pkg) {
   if (!pkg) return [];
   if (pkg.group_name === 'Paket Bundling') {
     return [
-      'Hidangan prasmanan & pondokan gubokan lengkap sesuai kapasitas paket',
-      'Dekorasi meja buffet & pondokan gubokan standar Reza Catering',
+      'Hidangan prasmanan & stall joglo lengkap sesuai kapasitas paket',
+      'Dekorasi meja buffet & stall joglo standar Reza Catering',
       'Peralatan saji lengkap (chafing dish, piring, sendok, garpu, gelas)',
       'Tim pramusaji & koordinator lapangan profesional selama acara berlangsung',
     ];

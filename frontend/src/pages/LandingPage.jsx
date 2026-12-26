@@ -110,16 +110,15 @@ export default function LandingPage() {
           <div className="bg-surface-container-low border border-slate-border rounded-xl p-8 lg:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <h2 className="font-serif text-3xl sm:text-4xl text-primary font-bold">
-                Food Tasting di Rumah Produksi Higienis Banyu Urip
+                Food Tasting Reza Catering Surabaya
               </h2>
               <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
-                Kami percaya bahwa kepercayaan keluarga pengantin berakar dari rasa. Kunjungi Rumah Produksi kami di
-                <strong className="text-primary"> Jl. Banyu Urip Lor IIIC No. 4, Surabaya</strong> setiap Sabtu &amp; Minggu untuk sesi <strong className="text-primary">Gratis Test Food</strong> dan mencicipi langsung olahan lapis daging, rendang daging, sup kimlo hangat, serta es manado atau es dawet kami sebelum memutuskan.
+                Kami percaya bahwa kepercayaan keluarga pengantin berakar dari rasa. Sesuai SOP Reza Catering Surabaya, kami melayani sesi <strong className="text-primary">Gratis Test Food</strong> melalui pengiriman sampel menu dan kunjungan langsung ke lokasi acara (<strong className="text-primary">visit event</strong>) untuk mencicipi olahan <strong className="text-primary">nasi goreng, capcay, olahan sup, olahan ayam, serta ikan kakap asam manis</strong> sebelum Anda memutuskan.
               </p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-on-surface pt-2">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Konsultasi tatap muka gratis</span>
+                  <span>Pengiriman test food &amp; visit event</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -155,8 +154,8 @@ export default function LandingPage() {
                   className="w-full h-80 object-cover"
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
-                  <p className="font-serif text-lg font-semibold">Rumah Produksi & Kitchen Studio</p>
-                  <p className="text-xs text-gold-light">Jl. Banyu Urip Lor IIIC No. 4, Surabaya</p>
+                  <p className="font-serif text-lg font-semibold">Display Meja Prasmanan Reza Catering</p>
+                  <p className="text-xs text-gold-light">Pengiriman Test Food &amp; Visit Event Surabaya</p>
                 </div>
               </div>
             </div>
@@ -184,10 +183,10 @@ export default function LandingPage() {
               </div>
               <h3 className="font-serif text-xl font-bold text-primary">Konfigurasi Standar</h3>
               <p className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
-                1 Prasmanan + 2 Gubokan Joglo
+                1 Prasmanan + 2 Stall Joglo
               </p>
               <p className="text-sm text-slate-muted">
-                Pilihan paling seimbang untuk resepsi pernikahan gedung formal. Menyajikan hidangan prasmanan lengkap disertai dua jenis pondokan gubokan favorit tamu.
+                Pilihan paling seimbang untuk resepsi pernikahan gedung formal. Menyajikan hidangan prasmanan lengkap disertai dua jenis stall joglo favorit tamu.
               </p>
               <div className="pt-2">
                 <Link
@@ -206,10 +205,10 @@ export default function LandingPage() {
               </div>
               <h3 className="font-serif text-xl font-bold text-primary">Konfigurasi Hemat</h3>
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                1 Prasmanan + 1 Gubokan Joglo
+                1 Prasmanan + 1 Stall Joglo
               </p>
               <p className="text-sm text-slate-muted">
-                Dirancang untuk efisiensi anggaran tanpa mengorbankan kualitas dan kelezatan hidangan. Satu buffet utama bernutrisi dengan pelengkap satu gubokan kuah/dessert.
+                Dirancang untuk efisiensi anggaran tanpa mengorbankan kualitas dan kelezatan hidangan. Satu buffet utama bernutrisi dengan pelengkap satu stall joglo kuah/dessert.
               </p>
               <div className="pt-2">
                 <Link
@@ -231,7 +230,7 @@ export default function LandingPage() {
                 Intimate 18jt • Silver 25jt • Gold 42jt
               </p>
               <p className="text-sm text-slate-muted">
-                Bagi Anda yang menyukai paket pernikahan komplit siap saji termasuk prasmanan, gubokan joglo, dekorasi area FnB, dan pramusaji seragam.
+                Bagi Anda yang menyukai paket pernikahan komplit siap saji termasuk prasmanan, stall joglo, dekorasi area FnB, dan pramusaji seragam.
               </p>
               <div className="pt-2">
                 <Link

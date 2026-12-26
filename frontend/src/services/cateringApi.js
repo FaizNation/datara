@@ -100,7 +100,7 @@ function mapJogloMenu(menu) {
     id: menu.id,
     menu_id: menu.id,
     name: menu.name,
-    category: menu.category?.name || 'Gubukan Spesial',
+    category: menu.category?.name || 'Stall Joglo Spesial',
     price_per_portion: Number(menu.price_per_portion),
     description: menu.description || '',
     image_url: explicitImage,
@@ -139,7 +139,7 @@ function mapBundle(bundle) {
         ? itemLabels
         : [
             `Hidangan Prasmanan Utama Lengkap (estimasi ${estPortions} porsi tamu)`,
-            'Pondokan Gubokan Spesial Pendamping Resepsi',
+            'Stall Joglo Spesial Pendamping Resepsi',
             'Peralatan Buffet Rolltop, Pemanas & Dekorasi Meja Standar',
             'Tim Pramusaji Berseragam & Kru Operasional Lokasi',
           ],
@@ -150,6 +150,7 @@ function mapBundle(bundle) {
  * Map a backend catalog package (GET /api/catalog/packages) to Katalog 2027 UI shape.
  */
 function mapBackendPackage2027(pkg) {
+  const imageUrl = (pkg.image_url || pkg.image || '').trim() || null;
   return {
     id: pkg.id,
     code: pkg.code,
@@ -161,7 +162,8 @@ function mapBackendPackage2027(pkg) {
     capacity: pkg.capacity ? Number(pkg.capacity) : null,
     capacity_unit: pkg.capacity_unit || null,
     description: pkg.description || '',
-    image: null,
+    image_url: imageUrl,
+    image: imageUrl,
   };
 }
 
@@ -198,9 +200,20 @@ export async function fetchCatalogData() {
     .filter((m) => m.service?.code === 'prasmanan')
     .map(mapPrasmananService);
 
-  const jogloMenus = rawMenus
+  const rawJogloMenus = rawMenus
     .filter((m) => m.service?.code === 'joglo')
     .map(mapJogloMenu);
+
+  const hasJajanPasar = rawJogloMenus.some((m) =>
+    /jajan pasar/i.test(m.name || '')
+  );
+  const jogloMenus = rawJogloMenus
+    .filter((m) => !(hasJajanPasar && /^tabur kelapa$/i.test((m.name || '').trim())))
+    .map((m) =>
+      /^jajan pasar$/i.test((m.name || '').trim())
+        ? { ...m, name: 'Jajan Pasar Tabur Kelapa' }
+        : m
+    );
 
   const snackBox2027 = rawMenus
     .filter((m) => m.service?.code === 'snack_box')

@@ -36,7 +36,7 @@ function createInitialMessages() {
       sender: 'bot',
       text:
         `Halo! Saya ${CHATBOT_PERSONA.name}, asisten virtual Reza Catering.\n\n` +
-        'Saya siap membantu Anda mengecek daftar harga prasmanan & gubokan, menghitung porsi tamu dari jumlah undangan, ketentuan DP & kuota tanggal, atau cara melacak pesanan.',
+        'Saya siap membantu Anda mengecek daftar harga prasmanan & stall joglo, menghitung porsi tamu dari jumlah undangan, ketentuan DP & kuota tanggal, atau cara melacak pesanan.',
       actions: [{ label: 'Isi Kebutuhan Acara', to: '/recommendation' }],
       time: formatCurrentTime(),
     },

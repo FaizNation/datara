@@ -25,11 +25,37 @@ export function PackageComparisonTable({ groupKey }) {
 
   const resolvedList = groupPackages.map((p) => getResolvedPackageStructure(p.code));
 
-  const rowLabels = [];
+  const rowItems = [];
+  const seenKeys = new Set();
+  const isPrasmanan = groupKey === 'Paket Prasmanan';
+
   resolvedList.forEach((res) => {
     (res?.summaryLines || []).forEach((line) => {
-      if (!rowLabels.includes(line.label)) {
-        rowLabels.push(line.label);
+      if (seenKeys.has(line.label)) return;
+      seenKeys.add(line.label);
+
+      if (isPrasmanan && line.label === 'Aneka Nasi') {
+        rowItems.push({
+          key: 'Nasi Putih',
+          label: 'Nasi Putih',
+          check: (pkgRes) =>
+            (pkgRes?.fixedInclusions || []).some((inc) =>
+              inc.toLowerCase().includes('nasi putih')
+            ),
+        });
+        rowItems.push({
+          key: 'Aneka Nasi',
+          label: 'Olahan Nasi Goreng',
+          check: (pkgRes) =>
+            (pkgRes?.summaryLines || []).some((l) => l.label === 'Aneka Nasi'),
+        });
+      } else {
+        rowItems.push({
+          key: line.label,
+          label: line.label,
+          check: (pkgRes) =>
+            (pkgRes?.summaryLines || []).some((l) => l.label === line.label),
+        });
       }
     });
   });
@@ -127,16 +153,16 @@ export function PackageComparisonTable({ groupKey }) {
 
             {/* CLEAN ALTERNATING ROWS (WHITE & SOFT SLATE — NO CONFUSING CREAM CLUTTER) */}
             <tbody className="divide-y divide-slate-border text-sm">
-              {rowLabels.map((label, rIdx) => (
+              {rowItems.map((row, rIdx) => (
                 <tr
-                  key={label}
+                  key={row.key}
                   className={rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/75'}
                 >
                   <td className="py-3.5 px-5 font-medium text-primary border-r border-slate-border">
-                    {label}
+                    {row.label}
                   </td>
                   {resolvedList.map((res, idx) => {
-                    const found = (res?.summaryLines || []).some((l) => l.label === label);
+                    const found = row.check(res);
                     return (
                       <td
                         key={groupPackages[idx].code}

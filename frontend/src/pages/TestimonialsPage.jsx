@@ -26,7 +26,7 @@ export default function TestimonialsPage() {
       image: '/dokumentasi/1_2024_26JAN_CONVENTION%20HALL.jpg',
     },
     {
-      title: 'Jamuan Pernikahan & Gubokan',
+      title: 'Jamuan Pernikahan & Stall Joglo',
       venue: 'Masjid UNAIR Surabaya',
       dateLabel: '7 Januari 2024',
       image: '/dokumentasi/1_2024_7%20JAN_MASJID%20UNAIR.jpg',
@@ -182,7 +182,7 @@ export default function TestimonialsPage() {
             Ingin Sajian Resepsi Anda Dipuji Keluarga dan Tamu Undangan?
           </h3>
           <p className="text-xs sm:text-sm text-on-primary-container max-w-xl mx-auto">
-            Gunakan sistem rekomendasi cerdas kami untuk menentukan kombinasi menu prasmanan dan gubokan yang tepat sesuai anggaran Anda.
+            Gunakan sistem rekomendasi cerdas kami untuk menentukan kombinasi menu prasmanan dan stall joglo yang tepat sesuai anggaran Anda.
           </p>
           <div className="pt-2">
             <Link

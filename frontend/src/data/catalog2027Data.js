@@ -2286,15 +2286,7 @@ export const CATALOG_2027_JOGLO = [
   },
   {
     "id": "J04",
-    "name": "Jajan Pasar",
-    "price": 9000,
-    "price_label": "Rp9.000",
-    "unit": "per pax",
-    "min_order": 100
-  },
-  {
-    "id": "J05",
-    "name": "Tabur Kelapa",
+    "name": "Jajan Pasar Tabur Kelapa",
     "price": 9000,
     "price_label": "Rp9.000",
     "unit": "per pax",

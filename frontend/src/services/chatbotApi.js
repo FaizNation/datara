@@ -98,16 +98,16 @@ function generateLocalReply(rawMessage, catalog = {}) {
     }
   }
 
-  // 3. Gubokan / Joglo / Pondokan
-  if (q.includes('gubok') || q.includes('gubuk') || q.includes('joglo') || q.includes('pondok')) {
+  // 3. Stall Joglo / Gubokan / Pondokan
+  if (q.includes('stall') || q.includes('gubok') || q.includes('gubuk') || q.includes('joglo') || q.includes('pondok')) {
     if (jogloMenus.length > 0) {
       const list = jogloMenus
         .slice(0, 6)
         .map((m) => `• ${m.name}: Rp${Number(m.price_per_portion || 0).toLocaleString('id-ID')} / porsi`)
         .join('\n');
       return {
-        reply: `Berikut pilihan menu Gubokan Joglo & Pondokan favorit kami:\n${list}\n\nMenu gubokan dapat dikombinasikan bebas bersama prasmanan utama.`,
-        actions: [{ label: 'Lihat Foto & Menu Gubokan', to: '/menu' }],
+        reply: `Berikut pilihan menu Stall Joglo favorit kami:\n${list}\n\nMenu stall joglo dapat dikombinasikan bebas bersama prasmanan utama.`,
+        actions: [{ label: 'Lihat Foto & Menu Stall Joglo', to: '/menu' }],
       };
     }
   }
@@ -173,7 +173,7 @@ function generateLocalReply(rawMessage, catalog = {}) {
   if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi)\b/.test(q)) {
     return {
       reply:
-        'Halo! Saya Reza, asisten virtual Reza Catering. Saya siap membantu Anda mengecek harga prasmanan & gubokan, menghitung kebutuhan porsi tamu, mengecek syarat kunci tanggal, atau melacak kode booking. Ada yang ingin ditanyakan?',
+        'Halo! Saya Reza, asisten virtual Reza Catering. Saya siap membantu Anda mengecek harga prasmanan & stall joglo, menghitung kebutuhan porsi tamu, mengecek syarat kunci tanggal, atau melacak kode booking. Ada yang ingin ditanyakan?',
       actions: [{ label: 'Isi Kebutuhan Acara', to: '/recommendation' }],
     };
   }
@@ -196,7 +196,7 @@ function generateLocalReply(rawMessage, catalog = {}) {
   return {
     reply:
       'Terima kasih atas pertanyaannya! Saat ini Reza dapat membantu informasi seputar:\n' +
-      '• Daftar harga Paket Prasmanan, Gubokan Joglo, & Paket Bundling\n' +
+      '• Daftar harga Paket Prasmanan, Stall Joglo, & Paket Bundling\n' +
       '• Estimasi jumlah porsi dari jumlah undangan Anda\n' +
       '• Ketentuan kuota 3 acara/hari & minimal DP Rp1.000.000\n' +
       '• Pelacakan status kode booking\n\n' +

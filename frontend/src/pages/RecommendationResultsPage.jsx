@@ -360,7 +360,7 @@ export default function RecommendationResultsPage() {
                         : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                     }`}
                   >
-                    Prasmanan &amp; Gubokan ({customCount})
+                    Prasmanan &amp; Stall Joglo ({customCount})
                   </button>
                 )}
                 {bundleCount > 0 && (
